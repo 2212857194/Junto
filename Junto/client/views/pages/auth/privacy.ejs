@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="<%= htmlLang || currentLang || 'en' %>" dir="<%= dir || 'ltr' %>">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-i18n="privacy_policy">Privacy Policy - Junto</title>
+    </script>
+    <link rel="stylesheet" href="/css/components/auth.css" />
+  </head>
+  <body>
+    <!-- Include language and theme switchers -->
+    <%- include('../../partials/language-switcher', { currentLang: currentLang
+    || 'en', htmlLang: htmlLang || currentLang || 'en', dir: dir || 'ltr' }) %>
+
+    <div class="privacy-policy-container">
+      <div class="privacy-policy-card">
+        <div class="privacy-policy-header">
+          <h1 data-i18n="privacy_policy">Privacy Policy</h1>
+          <p data-i18n="last_updated">
+            Last Updated: <span id="current-date"></span>
+          </p>
+        </div>
+
+        <div class="privacy-policy-content">
+          <div class="privacy-policy-section">
+            <h3>
+              <i class="fas fa-file-contract"></i>
+              <span data-i18n="data_collection">1. Data Collection</span>
+            </h3>
+            <p data-i18n="data_collection_desc">
+              We collect personal information that you voluntarily provide to us
+              when you register on the platform, express an interest in
+              obtaining information about us or our products and services, when
+              you participate in activities on the platform, or otherwise
+              contact us.
+            </p>
+          </div>
+
+          <div class="privacy-policy-section">
+            <h3>
+              <i class="fas fa-cogs"></i>
+              <span data-i18n="use_of_information"
+                >2. Use of Your Information</span
+              >
+            </h3>
+            <p data-i18n="use_of_information_desc">
+              We use personal information collected via our platform for a
+              variety of business purposes described below. We process your
+              personal information for these purposes in reliance on our
+              legitimate business interests, in order to enter into or perform a
+              contract with you, with your consent, and/or for compliance with
+              our legal obligations.
+            </p>
+          </div>
+
+          <div class="privacy-policy-section">
+            <h3>
+              <i class="fas fa-users"></i>
+              <span data-i18n="information_sharing"
+                >3. Information Sharing</span
+              >
+            </h3>
+            <p data-i18n="information_sharing_desc">
+              We do not sell your personal information to third parties. We may
+              share data only with trusted partners who assist us in operating
+              our platform, and always under strict confidentiality agreements.
+            </p>
+          </div>
+
+          <div class="privacy-policy-section">
+            <h3>
+              <i class="fas fa-lock"></i>
+              <span data-i18n="security">4. Security</span>
+            </h3>
+            <p data-i18n="security_desc">
+              We take reasonable measures to help protect your personal
+              information from loss, theft, misuse, and unauthorized access. Our
+              security protocols include encryption, access controls, and
+              regular security audits.
+            </p>
+          </div>
+
+          <div class="privacy-policy-section">
+            <h3>
+              <i class="fas fa-user-check"></i>
+              <span data-i18n="your_rights">5. Your Rights</span>
+            </h3>
+            <p data-i18n="your_rights_desc">
+              You have the right to access and update your personal information.
+              You can also request deletion of your data or restrict its
+              processing in accordance with applicable privacy laws.
+            </p>
+          </div>
+        </div>
+
+        <a href="/auth/login" class="privacy-policy-back-link">
+          <i class="fas fa-arrow-left"></i>
+          <span data-i18n="back_to_login">Back to Login</span>
+        </a>
+      </div>
+    </div>
+
+    <script type="module">
+      import LanguageManager from "/js/modules/language.js";
+      import ThemeManager from "/js/modules/theme.js";
+
+      const languageManager = new LanguageManager();
+      const themeManager = new ThemeManager();
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const lang = btn.dataset.lang;
+          languageManager.applyLanguage(lang);
+        });
+      });
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        themeManager.toggleTheme();
+        updateThemeIcon();
+      });
+
+      function updateThemeIcon() {
+        const icon = document.getElementById("themeIcon");
+        const isDark =
+          document.documentElement.getAttribute("data-theme") === "dark";
+        icon.className = isDark ? "fas fa-sun" : "fas fa-moon";
+      }
+
+      updateThemeIcon();
+    </script>
+    <script>
+      document.getElementById("current-date").textContent =
+        new Date().toLocaleDateString();
+
+      document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".lang-btn").forEach((btn) => {
+          btn.addEventListener("click", function (e) {
+            e.preventDefault();
+            const lang = this.dataset.lang;
+            const url = new URL(window.location.href);
+            url.searchParams.set("lang", lang);
+            window.location.href = url.toString();
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

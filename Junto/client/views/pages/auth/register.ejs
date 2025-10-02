@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="<%= htmlLang || currentLang || 'en' %>" dir="<%= dir || 'ltr' %>">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register - Junto</title>
+    <link rel="stylesheet" href="/css/components/auth.css" />
+  </head>
+  <body>
+    <!-- Include language and theme switchers -->
+    <%- include('../../partials/language-switcher', { currentLang: currentLang
+    || 'en', htmlLang: htmlLang || currentLang || 'en', dir: dir || 'ltr' }) %>
+    <div class="register-container">
+      <div class="register-left-column">
+        <div class="register-card">
+          <div class="register-top">
+            <a class="register-logo-text" href="/" data-i18n="app_name"
+              >Junto</a
+            >
+            <a
+              href="/auth/login"
+              class="register-sign-up-link"
+              data-i18n="login"
+              >Login</a
+            >
+          </div>
+          <div class="register-log-in-text" data-i18n="sign_up">Sign up</div>
+
+          <% if (messages && messages.error && messages.error.length > 0) { %>
+          <div class="register-alert register-alert-error">
+            <i class="fas fa-exclamation-circle register-alert-icon"></i>
+            <span class="register-alert-message"><%= messages.error[0] %></span>
+          </div>
+          <% } %> <% if (messages.success) { %>
+          <div class="register-alert register-alert-success">
+            <i class="fas fa-check-circle register-alert-icon"></i>
+            <span class="register-alert-message"><%= messages.success %></span>
+          </div>
+          <% } %>
+
+          <form
+            class="register-auth-form"
+            action="/auth/register"
+            method="POST"
+            id="registerForm"
+          >
+            <div class="register-input-group register-name-group">
+              <label for="name" data-i18n="full_name">Full Name</label>
+              <i
+                class="fa-solid fa-user"
+                onclick="document.getElementById('name').focus()"
+              ></i>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                required
+                data-i18n-placeholder="enter_name"
+                placeholder="Enter your full name"
+              />
+            </div>
+
+            <div class="register-input-group register-email-group">
+              <label for="email" data-i18n="email_address"
+                >E-mail address</label
+              >
+              <i
+                class="fa-solid fa-at"
+                onclick="document.getElementById('email').focus()"
+              ></i>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                required
+                data-i18n-placeholder="enter_email"
+                placeholder="example@email.com"
+              />
+            </div>
+
+            <div class="register-input-group register-password-group">
+              <label for="password" data-i18n="password">Password</label>
+              <i
+                class="fa-solid fa-lock"
+                onclick="document.getElementById('password').focus()"
+              ></i>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                required
+                data-i18n-placeholder="enter_password"
+                placeholder="Enter password"
+                minlength="8"
+              />
+            </div>
+
+            <div class="register-input-group register-confirm-password-group">
+              <label for="confirmPassword" data-i18n="confirm_password"
+                >Confirm Password</label
+              >
+              <i
+                class="fa-solid fa-check"
+                onclick="document.getElementById('confirmPassword').focus()"
+              ></i>
+              <input
+                type="password"
+                id="confirmPassword"
+                name="confirmPassword"
+                required
+                data-i18n-placeholder="confirm_password"
+                placeholder="Re-enter password"
+              />
+            </div>
+
+            <div class="register-login-note-container">
+              <div class="register-form-options">
+                <label
+                  class="register-checkbox-container"
+                  id="registerTermsCheckbox"
+                >
+                  <input type="checkbox" name="terms" />
+                  <span class="register-checkmark"></span>
+                  <span data-i18n="by_registering"
+                    >By registering, you agree to our</span
+                  >
+                  <a
+                    href="/auth/terms"
+                    class="register-link"
+                    data-i18n="terms_of_use"
+                    >Terms of Use</a
+                  >
+                  <span data-i18n="and">and</span>
+                  <a
+                    href="/auth/privacy"
+                    class="register-link"
+                    data-i18n="privacy_policy"
+                    >Privacy Policy</a
+                  >
+                </label>
+                <div
+                  class="register-terms-error"
+                  id="registerTermsError"
+                  data-i18n="terms_required"
+                >
+                  You must agree to the Terms of Use and Privacy Policy
+                </div>
+              </div>
+              <div class="register-login-btn-container">
+                <button type="submit" class="register-login-btn">
+                  <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="register-newin">
+          <h4 data-i18n="sign_up_with">Or, sign up with</h4>
+          <div class="register-social-btn-group">
+            <a
+              href="/auth/google"
+              class="register-social-btn google"
+              style="text-decoration: none"
+            >
+              <i class="fa-brands fa-google"></i>
+              <span data-i18n="google_sign_in">Sign in with Google</span>
+            </a>
+            <a
+              href="/auth/github"
+              class="register-social-btn github"
+              style="text-decoration: none"
+            >
+              <i class="fa-brands fa-github"></i>
+              <span data-i18n="github_sign_in">Sign in with GitHub</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="register-event-card">
+        <div class="register-header">
+          <div></div>
+          <i
+            class="fa-solid fa-seedling"
+            style="font-size: 24px; color: var(--orange-color); z-index: 2"
+          ></i>
+        </div>
+        <div class="register-date" id="register-current-date-display">
+          <span data-i18n="current_time">Current Time</span>
+        </div>
+
+        <div class="register-event-content">
+          <div class="register-circle"></div>
+          <div class="register-details">
+            <span id="register-date-date"></span><br />
+            <span data-i18n="tripoli_libya">Tripoli, Libya</span><br />
+            <br />
+            <strong data-i18n="discover_world"
+              >Discover the world of smart virtual rooms</strong
+            >
+          </div>
+        </div>
+        <div class="register-footer">
+          <a class="register-join-btn" href="/">
+            <div class="register-join-text" data-i18n="learn_about">
+              Learn about Junto
+            </div>
+            <div class="register-join-line" style="width: 20px"></div>
+            <div class="register-join-arrow">
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import LanguageManager from "/js/modules/language.js";
+      import ThemeManager from "/js/modules/theme.js";
+
+      // Initialize managers
+      const languageManager = new LanguageManager();
+      const themeManager = new ThemeManager();
+
+      // Language switcher
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const lang = btn.dataset.lang;
+          languageManager.applyLanguage(lang);
+        });
+      });
+
+      // Theme switcher
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        themeManager.toggleTheme();
+        updateThemeIcon();
+      });
+
+      function updateThemeIcon() {
+        const icon = document.getElementById("themeIcon");
+        const isDark =
+          document.documentElement.getAttribute("data-theme") === "dark";
+        icon.className = isDark ? "fas fa-sun" : "fas fa-moon";
+      }
+
+      // Form validation for terms and conditions
+      document
+        .getElementById("registerForm")
+        .addEventListener("submit", function (e) {
+          const termsCheckbox = document.querySelector(
+            '#registerTermsCheckbox input[type="checkbox"]'
+          );
+          const termsError = document.getElementById("registerTermsError");
+
+          if (!termsCheckbox.checked) {
+            e.preventDefault();
+            termsCheckbox.parentElement.classList.add("error");
+            termsError.style.display = "block";
+          } else {
+            termsCheckbox.parentElement.classList.remove("error");
+            termsError.style.display = "none";
+          }
+        });
+
+      // Remove error when checkbox is checked
+      document
+        .querySelector('#registerTermsCheckbox input[type="checkbox"]')
+        .addEventListener("change", function () {
+          if (this.checked) {
+            this.parentElement.classList.remove("error");
+            document.getElementById("registerTermsError").style.display =
+              "none";
+          }
+        });
+    </script>
+    <script>
+      /**
+       * Function to update the current date and time in the event card.
+       */
+      function updateDateTime() {
+        const dateDisplayElement = document.getElementById(
+          "register-current-date-display"
+        );
+
+        const timeDisplayElement =
+          document.getElementById("register-date-date");
+
+        if (!dateDisplayElement || !timeDisplayElement) return;
+
+        const now = new Date();
+        const currentLang =
+          document.documentElement.getAttribute("lang") || "en";
+        const isArabic = currentLang === "ar";
+
+        // 1. Update Date
+        if (isArabic) {
+          // Arabic date formatting
+          const dayOfWeekOptions = { weekday: "short" };
+          const dayOfWeek = now.toLocaleDateString("ar-LY", dayOfWeekOptions);
+
+          const monthName = now.toLocaleDateString("ar-LY", { month: "short" });
+          const dayNumber = now.getDate();
+
+          const dateString = `${dayOfWeek} <span>${dayNumber} ${monthName}</span>`;
+
+          // 2. Update Time (Arabic - 12 hour format)
+          const timeOptions = {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+          };
+          const timeString = now.toLocaleTimeString("ar-LY", timeOptions);
+
+          // Update elements
+          timeDisplayElement.innerHTML = `${timeString}`;
+          dateDisplayElement.innerHTML = `${dateString}`;
+        } else {
+          // English date formatting (original code)
+          const dayOfWeekOptions = { weekday: "short" };
+          const dayOfWeek = now.toLocaleDateString("en-US", dayOfWeekOptions);
+
+          const day = now.getDate();
+          let suffix = "th";
+          if (day === 1 || day === 21 || day === 31) {
+            suffix = "st";
+          } else if (day === 2 || day === 22) {
+            suffix = "nd";
+          } else if (day === 3 || day === 23) {
+            suffix = "rd";
+          }
+
+          const monthName = now.toLocaleDateString("en-US", { month: "short" });
+          const dayNumber = now.getDate();
+
+          const dateString = `${dayOfWeek} <span>${monthName} ${dayNumber}${suffix}</span>`;
+
+          // 2. Update Time
+          const timeOptions = {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+          };
+          const timeString = now.toLocaleTimeString("en-US", timeOptions);
+
+          // Update elements
+          timeDisplayElement.innerHTML = `${timeString}`;
+          dateDisplayElement.innerHTML = `${dateString}`;
+        }
+      }
+
+      // Call the function on page load
+      document.addEventListener("DOMContentLoaded", updateDateTime);
+
+      // Update date and time every second
+      setInterval(updateDateTime, 1000);
+
+      // Listen for language changes
+      document.addEventListener("languageChanged", updateDateTime);
+
+      // Password strength indicator
+      document
+        .getElementById("password")
+        .addEventListener("input", function (e) {
+          const password = e.target.value;
+          const strengthBar = document.querySelector(".register-strength-bar");
+          let strength = 0;
+          // Check length
+          if (password.length >= 8) strength += 25;
+          // Check for mixed case
+          if (password.match(/[a-z]/) && password.match(/[A-Z]/))
+            strength += 25;
+          // Check for numbers
+          if (password.match(/\d/)) strength += 25;
+          // Check for special characters
+          if (password.match(/[^a-zA-Z\d]/)) strength += 25;
+          if (strengthBar) {
+            strengthBar.style.width = strength + "%";
+            strengthBar.style.backgroundColor =
+              strength < 50
+                ? "var(--error-color)"
+                : strength < 75
+                ? "var(--warning-color)"
+                : "var(--success-color)";
+          }
+        });
+
+      // Password confirmation validation
+      document
+        .getElementById("confirmPassword")
+        .addEventListener("input", function (e) {
+          const password = document.getElementById("password").value;
+          const confirmPassword = e.target.value;
+
+          if (confirmPassword && password !== confirmPassword) {
+            e.target.style.borderColor = "var(--error-color)";
+          } else {
+            e.target.style.borderColor = "#ddd";
+          }
+        });
+
+      // تحديث الصفحة عند تغيير اللغة
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", function (e) {
+          e.preventDefault();
+          const lang = this.dataset.lang;
+          const url = new URL(window.location.href);
+          url.searchParams.set("lang", lang);
+          window.location.href = url.toString();
+        });
+      });
+
+      // دالة لإدارة الترجمة
+      function updateTermsErrorText() {
+        const termsError = document.getElementById("registerTermsError");
+        const currentLang =
+          document.documentElement.getAttribute("lang") || "en";
+
+        if (termsError) {
+          if (currentLang === "ar") {
+            termsError.textContent =
+              "يجب الموافقة على شروط الاستخدام وسياسة الخصوصية";
+          } else {
+            termsError.textContent =
+              "You must agree to the Terms of Use and Privacy Policy";
+          }
+        }
+      }
+
+      // استدعاء الدالة عند تحميل الصفحة وعند تغيير اللغة
+      document.addEventListener("DOMContentLoaded", function () {
+        updateTermsErrorText();
+      });
+
+      // تحديث النص عند تغيير اللغة
+      document.addEventListener("languageChanged", function () {
+        updateTermsErrorText();
+      });
+    </script>
+  </body>
+</html>

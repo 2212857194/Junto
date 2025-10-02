@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="<%= htmlLang || currentLang || 'en' %>" dir="<%= dir || 'ltr' %>">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Junto</title>
+    <link rel="stylesheet" href="/css/components/auth.css" />
+  </head>
+  <body>
+    <!-- Include language and theme switchers -->
+    <%- include('../../partials/language-switcher', { currentLang: currentLang
+    || 'en', htmlLang: htmlLang || currentLang || 'en', dir: dir || 'ltr' }) %>
+    <div class="login-container">
+      <div class="login-left-column">
+        <div class="login-card">
+          <div class="login-top">
+            <a class="login-logo-text" href="/" data-i18n="app_name">Junto</a>
+            <a
+              href="/auth/register"
+              class="login-sign-up-link"
+              data-i18n="sign_up"
+              >Sign up</a
+            >
+          </div>
+          <div class="login-log-in-text" data-i18n="login">Log in</div>
+
+          <% if (messages && messages.error && messages.error.length > 0) { %>
+          <div class="login-alert login-alert-error">
+            <i class="fas fa-exclamation-circle login-alert-icon"></i>
+            <span class="login-alert-message"><%= messages.error[0] %></span>
+          </div>
+          <% } %> <% if (messages.success) { %>
+          <div class="login-alert login-alert-success">
+            <i class="fas fa-check-circle login-alert-icon"></i>
+            <span class="login-alert-message"><%= messages.success %></span>
+          </div>
+          <% } %>
+
+          <form class="login-auth-form" action="/auth/login" method="POST">
+            <div class="login-input-group login-email-group">
+              <label for="login-email" data-i18n="email_address"
+                >E-mail address</label
+              >
+              <i
+                class="fa-solid fa-at"
+                onclick="document.getElementById('login-email').focus()"
+              ></i>
+              <input
+                type="email"
+                id="login-email"
+                name="email"
+                data-i18n-placeholder="enter_email"
+                placeholder="Enter your email"
+                required
+              />
+            </div>
+
+            <div class="login-input-group login-password-group">
+              <label for="login-password" data-i18n="password">Password</label>
+              <i
+                class="fa-solid fa-lock"
+                onclick="document.getElementById('login-password').focus()"
+              ></i>
+              <input
+                type="password"
+                id="login-password"
+                name="password"
+                data-i18n-placeholder="enter_password"
+                placeholder="Enter password"
+                required
+              />
+            </div>
+
+            <div class="login-forgot-password">
+              <a href="/auth/forgot-password" data-i18n="forgot_your_password"
+                >Forgot your password?</a
+              >
+            </div>
+
+            <div class="login-form-options">
+              <label class="login-checkbox-container">
+                <input type="checkbox" name="remember" />
+                <span class="login-checkmark"></span>
+                <span data-i18n="remember_me">Remember me</span>
+              </label>
+            </div>
+
+            <div class="login-note-container">
+              <div class="login-form-option">
+                <span data-i18n="by_agreeing"
+                  >By logging in for Junto, you agree to our</span
+                >
+                <a
+                  href="/auth/terms"
+                  class="login-link"
+                  data-i18n="terms_of_use"
+                  >Terms of Use</a
+                >
+                <span data-i18n="and">and</span>
+                <a
+                  href="/auth/privacy"
+                  class="login-link"
+                  data-i18n="privacy_policy"
+                  >Privacy Policy</a
+                >
+              </div>
+              <div class="login-btn-container">
+                <button type="submit" class="login-btn">
+                  <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="login-newin">
+          <h4 data-i18n="sign_in_with">Or, sign in with</h4>
+          <div class="login-social-btn-group">
+            <a
+              href="/auth/google"
+              class="login-social-btn google"
+              style="text-decoration: none"
+            >
+              <i class="fa-brands fa-google"></i>
+              <span data-i18n="google_sign_in">Sign in with Google</span>
+            </a>
+            <a
+              href="/auth/github"
+              class="login-social-btn github"
+              style="text-decoration: none"
+            >
+              <i class="fa-brands fa-github"></i>
+              <span data-i18n="github_sign_in">Sign in with GitHub</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="login-event-card">
+        <div class="login-header">
+          <div></div>
+          <i
+            class="fa-solid fa-seedling"
+            style="font-size: 24px; color: var(--orange-color); z-index: 2"
+          ></i>
+        </div>
+        <div class="login-date" id="login-current-date-display">
+          <span data-i18n="current_time">Current Time</span>
+        </div>
+
+        <div class="login-event-content">
+          <div class="login-circle"></div>
+          <div class="login-details">
+            <span id="login-date-date"></span><br />
+            <span data-i18n="tripoli_libya">Tripoli, Libya</span><br />
+          </div>
+        </div>
+
+        <div class="login-footer">
+          <a class="login-join-btn" href="/auth/register">
+            <div class="login-join-text" data-i18n="join_us">Join us</div>
+            <div class="login-join-line" style="width: 20px"></div>
+            <div class="login-join-arrow">
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import LanguageManager from "/js/modules/language.js";
+      import ThemeManager from "/js/modules/theme.js";
+
+      // Initialize managers
+      const languageManager = new LanguageManager();
+      const themeManager = new ThemeManager();
+
+      // Language switcher
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const lang = btn.dataset.lang;
+          languageManager.applyLanguage(lang);
+        });
+      });
+
+      // Theme switcher
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        themeManager.toggleTheme();
+        updateThemeIcon();
+      });
+
+      function updateThemeIcon() {
+        const icon = document.getElementById("themeIcon");
+        const isDark =
+          document.documentElement.getAttribute("data-theme") === "dark";
+        icon.className = isDark ? "fas fa-sun" : "fas fa-moon";
+      }
+    </script>
+    <script>
+      /**
+       * Function to update the current date and time in the event card.
+       */
+      function updateDateTime() {
+        const dateDisplayElement = document.getElementById(
+          "login-current-date-display"
+        );
+
+        const timeDisplayElement = document.getElementById("login-date-date");
+
+        if (!dateDisplayElement || !timeDisplayElement) return;
+
+        const now = new Date();
+        const currentLang =
+          document.documentElement.getAttribute("lang") || "en";
+        const isArabic = currentLang === "ar";
+
+        // 1. Update Date
+        if (isArabic) {
+          // Arabic date formatting
+          const dayOfWeekOptions = { weekday: "short" };
+          const dayOfWeek = now.toLocaleDateString("ar-LY", dayOfWeekOptions);
+
+          const monthName = now.toLocaleDateString("ar-LY", { month: "short" });
+          const dayNumber = now.getDate();
+
+          const dateString = `${dayOfWeek} <span>${dayNumber} ${monthName}</span>`;
+
+          // 2. Update Time (Arabic - 12 hour format)
+          const timeOptions = {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+          };
+          const timeString = now.toLocaleTimeString("ar-LY", timeOptions);
+
+          // Update elements
+          timeDisplayElement.innerHTML = `${timeString}`;
+          dateDisplayElement.innerHTML = `${dateString}`;
+        } else {
+          // English date formatting (original code)
+          const dayOfWeekOptions = { weekday: "short" };
+          const dayOfWeek = now.toLocaleDateString("en-US", dayOfWeekOptions);
+
+          const day = now.getDate();
+          let suffix = "th";
+          if (day === 1 || day === 21 || day === 31) {
+            suffix = "st";
+          } else if (day === 2 || day === 22) {
+            suffix = "nd";
+          } else if (day === 3 || day === 23) {
+            suffix = "rd";
+          }
+
+          const monthName = now.toLocaleDateString("en-US", { month: "short" });
+          const dayNumber = now.getDate();
+
+          const dateString = `${dayOfWeek} <span>${monthName} ${dayNumber}${suffix}</span>`;
+
+          // 2. Update Time
+          const timeOptions = {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+          };
+          const timeString = now.toLocaleTimeString("en-US", timeOptions);
+
+          // Update elements
+          timeDisplayElement.innerHTML = `${timeString}`;
+          dateDisplayElement.innerHTML = `${dateString}`;
+        }
+      }
+
+      // Call the function on page load
+      document.addEventListener("DOMContentLoaded", updateDateTime);
+
+      // Update date and time every second
+      setInterval(updateDateTime, 1000);
+
+      // Listen for language changes
+      document.addEventListener("languageChanged", updateDateTime);
+
+      // أضف هذا script في صفحة login
+      document.addEventListener("DOMContentLoaded", function () {
+        // تحديث الصفحة عند تغيير اللغة
+        document.querySelectorAll(".lang-btn").forEach((btn) => {
+          btn.addEventListener("click", function (e) {
+            e.preventDefault();
+            const lang = this.dataset.lang;
+            const url = new URL(window.location.href);
+            url.searchParams.set("lang", lang);
+            window.location.href = url.toString();
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

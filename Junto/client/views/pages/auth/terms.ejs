@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="<%= htmlLang || currentLang || 'en' %>" dir="<%= dir || 'ltr' %>">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-i18n="terms_of_service">Terms of Service - Junto</title>
+    <link rel="stylesheet" href="/css/components/auth.css" />
+  </head>
+  <body>
+    <%- include('../../partials/language-switcher', { currentLang: currentLang
+    || 'en', htmlLang: htmlLang || currentLang || 'en', dir: dir || 'ltr' }) %>
+
+    <div class="terms-of-service-container">
+      <div class="terms-of-service-policy-card">
+        <div class="terms-of-service-policy-header">
+          <h1 data-i18n="terms_of_use">Terms of Service</h1>
+          <p data-i18n="last_updated">
+            Last Updated: <span id="current-date"></span>
+          </p>
+        </div>
+
+        <div class="terms-of-service-policy-content">
+          <div class="terms-of-service-policy-section">
+            <h3>
+              <i class="fas fa-gavel"></i>
+              <span data-i18n="acceptance_of_terms"
+                >1. Acceptance of Terms</span
+              >
+            </h3>
+            <p data-i18n="acceptance_of_terms_desc">
+              By accessing or using the Junto platform, you agree to be bound by
+              these Terms of Service and all applicable laws and regulations. If
+              you do not agree with any of these terms, you are prohibited from
+              using or accessing this site.
+            </p>
+          </div>
+
+          <div class="terms-of-service-policy-section">
+            <h3>
+              <i class="fas fa-user-shield"></i>
+              <span data-i18n="user_accounts">2. User Accounts</span>
+            </h3>
+            <p data-i18n="user_accounts_desc">
+              You must be at least 13 years of age to use the service. You are
+              responsible for maintaining the confidentiality of your account
+              and password. You agree to notify us immediately of any
+              unauthorized use of your account.
+            </p>
+          </div>
+
+          <div class="terms-of-service-policy-section">
+            <h3>
+              <i class="fas fa-handshake"></i>
+              <span data-i18n="user_responsibilities"
+                >3. User Responsibilities</span
+              >
+            </h3>
+            <p data-i18n="user_responsibilities_desc">
+              You are responsible for maintaining the confidentiality of your
+              account and password. You agree to accept responsibility for all
+              activities that occur under your account.
+            </p>
+          </div>
+
+          <div class="terms-of-service-policy-section">
+            <h3>
+              <i class="fas fa-user-secret"></i>
+              <span data-i18n="privacy_policy_ad">4. Privacy Policy</span>
+            </h3>
+            <p data-i18n="privacy_policy_desc">
+              Your privacy is important to us. Please read our Privacy Policy to
+              understand how we collect and use your information. By using
+              Junto, you consent to our collection and use of personal data as
+              outlined in the Privacy Policy.
+            </p>
+          </div>
+
+          <div class="terms-of-service-policy-section">
+            <h3>
+              <i class="fas fa-ban"></i>
+              <span data-i18n="prohibited_uses">5. Prohibited Uses</span>
+            </h3>
+            <p data-i18n="prohibited_uses_desc">
+              You may not use Junto for any illegal or unauthorized purpose. You
+              must not, in the use of the service, violate any laws in your
+              jurisdiction, including but not limited to copyright laws.
+            </p>
+          </div>
+        </div>
+
+        <a href="/auth/login" class="terms-of-service-back-link">
+          <i class="fas fa-arrow-left"></i>
+          <span data-i18n="back_to_login">Back to Login</span>
+        </a>
+      </div>
+    </div>
+
+    <script type="module">
+      import LanguageManager from "/js/modules/language.js";
+      import ThemeManager from "/js/modules/theme.js";
+
+      const languageManager = new LanguageManager();
+      const themeManager = new ThemeManager();
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const lang = btn.dataset.lang;
+          languageManager.applyLanguage(lang);
+        });
+      });
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        themeManager.toggleTheme();
+        updateThemeIcon();
+      });
+
+      function updateThemeIcon() {
+        const icon = document.getElementById("themeIcon");
+        const isDark =
+          document.documentElement.getAttribute("data-theme") === "dark";
+        icon.className = isDark ? "fas fa-sun" : "fas fa-moon";
+      }
+
+      updateThemeIcon();
+    </script>
+    <script>
+      document.getElementById("current-date").textContent =
+        new Date().toLocaleDateString();
+
+      document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".lang-btn").forEach((btn) => {
+          btn.addEventListener("click", function (e) {
+            e.preventDefault();
+            const lang = this.dataset.lang;
+            const url = new URL(window.location.href);
+            url.searchParams.set("lang", lang);
+            window.location.href = url.toString();
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

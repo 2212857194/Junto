@@ -1,0 +1,71 @@
+{
+    "app_name": "Junto",
+    "login": "Log in",
+    "sign_up": "Sign up",
+    "register": "Register",
+    "forgot_password": "Forgot Password",
+    "reset_password": "Reset Password",
+    "email_address": "E-mail address",
+    "password": "Password",
+    "confirm_password": "Confirm Password",
+    "full_name": "Full Name",
+    "remember_me": "Remember me",
+    "forgot_your_password": "Forgot your password?",
+    "back_to_login": "Back to Login",
+    "terms_of_use": "Terms of Use",
+    "privacy_policy": "Privacy Policy",
+    "by_agreeing": "By logging in, you agree to our",
+    "by_registering": "By registering, you agree to our",
+    "sign_in_with": "Or, sign in with",
+    "sign_up_with": "Or, sign up with",
+    "google_sign_in": "Sign in with Google",
+    "github_sign_in": "Sign in with GitHub",
+    "enter_email": "Enter your email",
+    "enter_password": "Enter password",
+    "enter_name": "Enter your full name",
+    "reset_instructions": "Enter your email address and we'll send you a link to reset your password.",
+    "set_new_password": "Set New Password",
+    "new_password": "New Password",
+    "confirm_new_password": "Confirm New Password",
+    "reset_password_btn": "Reset Password",
+    "join_us": "Join us",
+    "learn_about": "Learn about Junto",
+    "discover_world": "Discover the world of smart virtual rooms",
+    "current_time": "Current Time",
+    "tripoli_libya": "Tripoli, Libya",
+    
+    "last_updated": "Last Updated",
+    "remember_password": "Remember your password?",
+    "enter_new_password": "Enter new password",
+    "reset_instructions_short": "Enter your new password and confirm it.",
+    
+    "data_collection": "1. Data Collection",
+    "data_collection_desc": "We collect personal information that you voluntarily provide to us when you register on the platform, express an interest in obtaining information about us or our products and services, when you participate in activities on the platform, or otherwise contact us.",
+    
+    "use_of_information": "2. Use of Your Information",
+    "use_of_information_desc": "We use personal information collected via our platform for a variety of business purposes described below. We process your personal information for these purposes in reliance on our legitimate business interests, in order to enter into or perform a contract with you, with your consent, and/or for compliance with our legal obligations.",
+    
+    "information_sharing": "3. Information Sharing",
+    "information_sharing_desc": "We do not sell your personal information to third parties. We may share data only with trusted partners who assist us in operating our platform, and always under strict confidentiality agreements.",
+    
+    "security": "4. Security",
+    "security_desc": "We take reasonable measures to help protect your personal information from loss, theft, misuse, and unauthorized access. Our security protocols include encryption, access controls, and regular security audits.",
+    
+    "your_rights": "5. Your Rights",
+    "your_rights_desc": "You have the right to access and update your personal information. You can also request deletion of your data or restrict its processing in accordance with applicable privacy laws.",
+    
+    "terms_of_service": "Terms of Service",
+    "acceptance_of_terms": "1. Acceptance of Terms",
+    "acceptance_of_terms_desc": "By accessing or using the Junto platform, you agree to be bound by these Terms of Service and all applicable laws and regulations. If you do not agree with any of these terms, you are prohibited from using or accessing this site.",
+    
+    "user_accounts": "2. User Accounts",
+    "user_accounts_desc": "You must be at least 13 years of age to use the service. You are responsible for maintaining the confidentiality of your account and password. You agree to notify us immediately of any unauthorized use of your account.",
+    
+    "user_responsibilities": "3. User Responsibilities",
+    "user_responsibilities_desc": "You are responsible for maintaining the confidentiality of your account and password. You agree to accept responsibility for all activities that occur under your account.",
+    
+    "privacy_policy_desc": "Your privacy is important to us. Please read our Privacy Policy to understand how we collect and use your information. By using Junto, you consent to our collection and use of personal data as outlined in the Privacy Policy.",
+    
+    "prohibited_uses": "5. Prohibited Uses",
+    "prohibited_uses_desc": "You may not use Junto for any illegal or unauthorized purpose. You must not, in the use of the service, violate any laws in your jurisdiction, including but not limited to copyright laws."
+}

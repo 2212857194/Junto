@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Junto - منصة الاجتماعات الافتراضية</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/themes/light.css" />
+    <link rel="stylesheet" href="/css/components/home.css" />
+    <link rel="stylesheet" href="/css/components/navbar.css" />
+  </head>
+  <body>
+    <%- include('../partials/navbar', {user: user}) %>
+
+    <main class="home-container">
+      <!-- Hero Section -->
+      <section class="hero-section">
+        <div class="hero-background">
+          <div class="hero-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+          </div>
+        </div>
+
+        <div class="container">
+          <div class="hero-content">
+            <div class="hero-text">
+              <h1 class="hero-title">
+                اجتمع بذكاء،
+                <span class="highlight">تعاون بفعالية</span>
+              </h1>
+              <p class="hero-description">
+                منصة Junto تجمع أفضل أدوات الاجتماعات الافتراضية مع التعاون في
+                الوقت الفعلي، مساعد ذكي، وأمان متكامل لتحويل اجتماعاتك إلى تجارب
+                منتجة.
+              </p>
+
+              <div class="hero-buttons">
+                <% if (!isAuthenticated) { %>
+                <a href="/auth/register" class="btn btn-primary btn-large">
+                  <span>🚀</span>
+                  ابدأ مجاناً
+                </a>
+                <a href="/auth/login" class="btn btn-secondary btn-large">
+                  <span>🔐</span>
+                  تسجيل الدخول
+                </a>
+                <% } else { %>
+                <a href="/dashboard" class="btn btn-primary btn-large">
+                  <span>📊</span>
+                  لوحة التحكم
+                </a>
+                <a
+                  href="/meeting/quick-room"
+                  class="btn btn-secondary btn-large"
+                >
+                  <span>🎥</span>
+                  بدء اجتماع سريع
+                </a>
+                <% } %>
+              </div>
+
+              <% if (!isAuthenticated) { %>
+              <div class="social-auth">
+                <p class="social-text">أو سجل الدخول باستخدام:</p>
+                <div class="social-buttons">
+                  <a href="/auth/google" class="btn btn-google">
+                    <img src="/assets/icons/google.svg" alt="Google" />
+                    Google
+                  </a>
+                  <a href="/auth/github" class="btn btn-github">
+                    <img src="/assets/icons/github.svg" alt="GitHub" />
+                    GitHub
+                  </a>
+                </div>
+              </div>
+              <% } %>
+            </div>
+
+            <div class="hero-image">
+              <img
+                src="/assets/images/hero-meeting.svg"
+                alt="Virtual Meeting"
+              />
+              <div class="floating-elements">
+                <div class="floating-card card-1">
+                  <span>🎯</span>
+                  <p>جودة عالية</p>
+                </div>
+                <div class="floating-card card-2">
+                  <span>🔒</span>
+                  <p>آمن</p>
+                </div>
+                <div class="floating-card card-3">
+                  <span>⚡</span>
+                  <p>سريع</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features Section -->
+      <section class="features-section">
+        <div class="container">
+          <div class="section-header">
+            <h2>لماذا تختار Junto؟</h2>
+            <p>كل ما تحتاجه لاجتماعات ناجحة في مكان واحد</p>
+          </div>
+
+          <div class="features-grid">
+            <div class="feature-card">
+              <div class="feature-icon">🎥</div>
+              <h3>مكالمات فيديو عالية الجودة</h3>
+              <p>
+                جودة 4K مع تقنية WebRTC المتطورة، دعم حتى 50 مشاركاً في الاجتماع
+                الواحد
+              </p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">📝</div>
+              <h3>لوحة بيضاء تفاعلية</h3>
+              <p>تعاون في الرسم والكتابة بمشاركة الجميع في الوقت الفعلي</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">🤖</div>
+              <h3>مساعد ذكي للاجتماعات</h3>
+              <p>مساعد AI يلخص النقاط المهمة ويتابع المهام تلقائياً</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">🔒</div>
+              <h3>أمان متكامل</h3>
+              <p>تشفير end-to-end، غرف انتظار، وتحكم كامل في الصلاحيات</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">📁</div>
+              <h3>مشاركة الملفات</h3>
+              <p>مشارة الشاشة، المستندات، والعروض التقديمية بسلاسة</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-icon">🌍</div>
+              <h3>متعدد اللغات</h3>
+              <p>واجهة مستخدم بعدة لغات مع دعم كامل للغة العربية</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA Section -->
+      <section class="cta-section">
+        <div class="container">
+          <div class="cta-content">
+            <h2>جاهز لتحويل اجتماعاتك؟</h2>
+            <p>انضم إلى الآلاف من الفرق التي تثق بـ Junto للتعاون الفعال</p>
+            <a href="/auth/register" class="btn btn-primary btn-large">
+              انضم مجاناً الآن
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <%- include('../partials/footer') %> <%- include('../partials/scripts') %>
+  </body>
+</html>
