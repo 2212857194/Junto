@@ -1,0 +1,188 @@
+<!-- Main Content -->
+<main class="main-contain-main">
+  <!-- Hero Section with Background Image -->
+  <div class="main-contain-hero-section">
+    <!-- Gradient Overlay -->
+    <div class="main-contain-gradient-overlay"></div>
+    <!-- Welcome Content -->
+    <div class="main-contain-hero-content">
+      <div class="main-contain-hero-text">
+        <% // Compute a display name robustly from possible user shapes const
+        _displayName = (user && ( (user.user_metadata && (
+        user.user_metadata.name || user.user_metadata.full_name ||
+        user.user_metadata.firstName || user.user_metadata.first_name )) ||
+        user.name )) || (user && user.email) || 'Guest'; const _userId = (user
+        && user.id) || ''; %>
+        <h1 id="greeting" class="main-contain-greeting">
+          <span id="greeting-prefix" data-i18n="greeting_morning"
+            >صباح الخير،</span
+          >
+          <span id="user-name"><%= _displayName %></span>
+        </h1>
+        <p id="current-date" class="main-contain-current-date">
+          <span id="date-prefix" data-i18n="today_is">اليوم هو</span>
+          <span id="current-date-text">الثلاثاء، 25 أكتوبر 2023</span>
+        </p>
+        <script>
+          // Expose current user id and name to client for personal queries and provide
+          // a client-side fallback to populate greeting and date if server-side rendering
+          // did not produce visible text (e.g., due to CSS or client-side localization).
+          window.CURRENT_USER_ID = "<%= _userId %>";
+          window.CURRENT_USER_NAME = <%- JSON.stringify(_displayName) %>;
+
+          (function populateGreetingAndDate() {
+            try {
+              // Populate user name if missing
+              const nameEl = document.getElementById('user-name');
+              if (nameEl && (!nameEl.textContent || nameEl.textContent.trim() === '')) {
+                nameEl.textContent = window.CURRENT_USER_NAME;
+              }
+
+              // Populate current date text in human-readable Arabic format
+              const dateTextEl = document.getElementById('current-date-text');
+              if (dateTextEl) {
+                const now = new Date();
+                const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                // Force Arabic locale for date display
+                const formatted = now.toLocaleDateString('ar', opts);
+                // Only set the dynamic part; keep the date prefix separate for i18n
+                dateTextEl.textContent = `${formatted}`;
+              }
+
+              // Ensure greeting prefix exists (صباح الخير/مساء الخير) — don't overwrite i18n-managed prefix
+              const greetingPrefixEl = document.getElementById('greeting-prefix');
+              if (greetingPrefixEl) {
+                const h = new Date().getHours();
+                const prefix = h < 12 ? 'صباح الخير،' : 'مساء الخير،';
+                if (!greetingPrefixEl.textContent || greetingPrefixEl.textContent.trim().length < 1) {
+                  greetingPrefixEl.textContent = prefix;
+                }
+              }
+            } catch (e) {
+              console.warn('populateGreetingAndDate error', e);
+            }
+          })();
+        </script>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Area -->
+  <div class="main-contain-content-area">
+    <!-- Quick Actions Grid -->
+    <div class="main-contain-actions-grid">
+      <button
+        id="startInstantBtn"
+        class="glass main-contain-action-btn main-contain-action-btn-orange"
+        onclick="
+          (function () {
+            if (typeof window.loadContent === 'function')
+              window.loadContent('/user-dashboard/create-room');
+            else window.location.href = '/user-dashboard/create-room';
+          })()
+        "
+      >
+        <div class="main-contain-action-icon main-contain-action-icon-orange">
+          <i class="fas fa-video w-6 h-6 text-white"></i>
+        </div>
+        <h3 class="main-contain-action-title" data-i18n="start_instant_meeting">
+          Start Instant Meeting
+        </h3>
+        <p
+          class="main-contain-action-desc"
+          data-i18n="start_instant_meeting_desc"
+        >
+          Begin a meeting right now
+        </p>
+      </button>
+      <button
+        id="scheduleMeetingBtn"
+        class="glass main-contain-action-btn main-contain-action-btn-orange"
+        onclick="
+          (function () {
+            if (typeof window.loadContent === 'function')
+              window.loadContent('/user-dashboard/calendar');
+            else window.location.href = '/user-dashboard/calendar';
+          })()
+        "
+      >
+        <div class="main-contain-action-icon main-contain-action-icon-orange">
+          <i class="fas fa-calendar-alt w-6 h-6 text-white"></i>
+        </div>
+        <h3 class="main-contain-action-title" data-i18n="schedule_meeting">
+          Schedule Meeting
+        </h3>
+        <p class="main-contain-action-desc" data-i18n="schedule_meeting_desc">
+          Plan a meeting for later
+        </p>
+      </button>
+      <button
+        id="joinMeetingBtn"
+        class="glass main-contain-action-btn main-contain-action-btn-blue"
+        onclick="
+          (function () {
+            window
+              .joinRoomPrompt('أدخل رابط الغرفة الكامل أو المعرف')
+              .then((roomLink) => {
+                if (!roomLink) return;
+                const isUrl = /^https?:\/\//i.test(roomLink);
+                let targetUrl = roomLink;
+                if (!isUrl) {
+                  if (typeof extractRoomId === 'function') {
+                    const id = extractRoomId(roomLink);
+                    if (id) targetUrl = `/room/${id}/join`;
+                    else {
+                      alert('معرّف غرفة غير صالح');
+                      return;
+                    }
+                  } else {
+                    targetUrl = `/room/${encodeURIComponent(roomLink)}/join`;
+                  }
+                }
+                window.open(targetUrl, '_blank');
+              });
+          })()
+        "
+      >
+        <div class="main-contain-action-icon main-contain-action-icon-blue">
+          <i class="fas fa-link w-6 h-6 text-white"></i>
+        </div>
+        <h3 class="main-contain-action-title" data-i18n="join_meeting">
+          Join Meeting
+        </h3>
+        <p class="main-contain-action-desc" data-i18n="join_meeting_desc">
+          Enter with meeting ID
+        </p>
+      </button>
+      <button
+        id="personalRoomBtn"
+        class="glass main-contain-action-btn main-contain-action-btn-blue"
+        onclick="
+          (function () {
+            if (typeof window.loadContent === 'function')
+              window.loadContent('/user-dashboard/personal-room');
+            else window.location.href = '/user-dashboard/personal-room';
+          })()
+        "
+      >
+        <div class="main-contain-action-icon main-contain-action-icon-blue">
+          <i class="fas fa-home w-6 h-6 text-white"></i>
+        </div>
+        <h3 class="main-contain-action-title" data-i18n="go_to_personal_room">
+          Go to Personal Room
+        </h3>
+        <p class="main-contain-action-desc" data-i18n="personal_room_desc">
+          Your permanent meeting space
+        </p>
+      </button>
+    </div>
+  </div>
+</main>
+<script type="module">
+  import LanguageManager from "../js/i18n/i18n.js";
+  import ThemeManager from "../js/modules/theme.js";
+
+  // Initialize managers
+  const languageManager = new LanguageManager();
+  const themeManager = new ThemeManager();
+</script>

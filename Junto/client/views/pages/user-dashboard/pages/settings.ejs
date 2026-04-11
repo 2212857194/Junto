@@ -1,0 +1,432 @@
+<%
+const settings = {
+    ...userSettings,
+    ...profile,
+    devices: userDevices || [],
+    email: user.email
+};
+%>
+
+<div class="settings-page">
+  <h1 class="settings-title">
+    <i class="fas fa-cog"></i>
+    <span data-i18n="settings">الإعدادات</span>
+  </h1>
+
+  <div class="settings-container">
+    <div class="tabs-navigation">
+      <button
+        data-tab="general-appearance"
+        class="tab-button tab-button-active"
+        data-i18n="general_appearance_tab"
+      >
+        عام والمظهر
+      </button>
+      <button
+        data-tab="audio-video-calls"
+        class="tab-button"
+        data-i18n="audio_video_calls_tab"
+      >
+        الصوت والفيديو والمكالمات
+      </button>
+      <button
+        data-tab="privacy-security"
+        class="tab-button"
+        data-i18n="privacy_security_tab"
+      >
+        الخصوصية والأمان
+      </button>
+    </div>
+
+    <div id="general-appearance" class="tab-content active">
+      <h2 class="tab-section-title">
+        <i class="fas fa-paint-brush"></i>
+        <span data-i18n="appearance_settings">إعدادات المظهر</span>
+      </h2>
+      <form id="appearance-form" class="settings-form" data-setting-type="appearance">
+        <div class="input-group">
+          <label for="language-select" class="input-label">
+            <span data-i18n="the_language">اللغة</span>
+          </label>
+          <select id="language-select" name="language" class="settings-select">
+            <option value="ar" <%= settings.language === 'ar' ? 'selected' : '' %> data-i18n="language_arabic">العربية</option>
+            <option value="en" <%= settings.language === 'en' ? 'selected' : '' %> data-i18n="language_english">الإنجليزية</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label for="theme-select" class="input-label">
+            <span data-i18n="theme">السمة</span>
+          </label>
+          <select id="theme-select" name="theme" class="settings-select">
+            <option value="light" <%= settings.theme === 'light' ? 'selected' : '' %> data-i18n="light_mode">فاتح</option>
+            <option value="dark" <%= settings.theme === 'dark' ? 'selected' : '' %> data-i18n="dark_mode">داكن</option>
+            <option value="system" <%= settings.theme === 'system' ? 'selected' : '' %> data-i18n="system">النظام</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label for="timezone" class="input-label">
+            <span data-i18n="timezone">المنطقة الزمنية</span>
+          </label>
+          <input type="text" id="timezone" name="timezone" value="<%= settings.timezone || 'UTC' %>"
+            class="settings-input"
+            data-i18n-placeholder="timezone_placeholder"
+            placeholder="مثال: Asia/Riyadh"
+          />
+        </div>
+        
+        <h2 class="tab-section-title">
+          <i class="fas fa-eye"></i>
+          <span data-i18n="accessibility_settings">إعدادات إمكانية الوصول</span>
+        </h2>
+        
+        <div class="input-group">
+          <label for="font_size" class="input-label">
+            <span data-i18n="font_size">حجم الخط</span>
+          </label>
+          <select id="font_size" name="font_size" class="settings-select">
+            <option value="small" <%= settings.font_size === 'small' ? 'selected' : '' %> data-i18n="small">صغير</option>
+            <option value="medium" <%= settings.font_size === 'medium' ? 'selected' : '' %> data-i18n="medium">متوسط</option>
+            <option value="large" <%= settings.font_size === 'large' ? 'selected' : '' %> data-i18n="large">كبير</option>
+          </select>
+        </div>
+        
+        <div class="toggle-group">
+          <label for="high_contrast_mode" class="toggle-label">
+            <span data-i18n="high_contrast_mode">وضع التباين العالي</span>
+          </label>
+          <input type="checkbox" id="high_contrast_mode" name="high_contrast_mode"
+            <%= settings.high_contrast_mode ? 'checked' : '' %>
+            class="toggle-checkbox"
+          />
+        </div>
+
+        <div class="toggle-group">
+          <label for="reduced_motion" class="toggle-label">
+            <span data-i18n="reduced_motion">تقليل الحركة</span>
+          </label>
+          <input type="checkbox" id="reduced_motion" name="reduced_motion"
+            <%= settings.reduced_motion ? 'checked' : '' %>
+            class="toggle-checkbox"
+          />
+        </div>
+
+        <button type="submit" class="settings-button">
+          <i class="fas fa-save"></i>
+          <span data-i18n="save_changes">حفظ التغييرات</span>
+        </button>
+      </form>
+    </div>
+
+    <div id="audio-video-calls" class="tab-content">
+      <h2 class="tab-section-title">
+        <i class="fas fa-microphone"></i>
+        <span data-i18n="audio_settings">إعدادات الصوت</span>
+      </h2>
+      <form id="calls-form" class="settings-form" data-setting-type="calls">
+        <div class="input-group">
+          <label for="default_mic" class="input-label">
+            <span data-i18n="default_microphone">الميكروفون الافتراضي</span>
+          </label>
+          <select id="default_mic" name="default_mic" class="settings-select">
+            <option value="" <%= !settings.default_mic ? 'selected' : '' %> data-i18n="select_device_placeholder">-- اختيار جهاز --</option>
+          </select>
+        </div>
+        
+        <div class="input-group">
+          <label for="default_speakers" class="input-label">
+            <span data-i18n="default_speakers">السماعات الافتراضية</span>
+          </label>
+          <select id="default_speakers" name="default_speakers" class="settings-select">
+            <option value="" <%= !settings.default_speakers ? 'selected' : '' %> data-i18n="select_device_placeholder">-- اختيار جهاز --</option>
+          </select>
+        </div>
+
+        <div class="toggle-group">
+          <label for="noise_cancellation_enabled" class="toggle-label">
+            <span data-i18n="noise_cancellation">إلغاء الضوضاء</span>
+          </label>
+          <input type="checkbox" id="noise_cancellation_enabled" name="noise_cancellation_enabled"
+            <%= settings.noise_cancellation_enabled ? 'checked' : '' %>
+            class="toggle-checkbox"
+          />
+        </div>
+        
+        <div class="toggle-group">
+          <label for="echo_cancellation" class="toggle-label">
+            <span data-i18n="echo_cancellation">إلغاء الصدى</span>
+          </label>
+          <input type="checkbox" id="echo_cancellation" name="echo_cancellation"
+            <%= settings.echo_cancellation ? 'checked' : '' %>
+            class="toggle-checkbox"
+          />
+        </div>
+
+        <div class="toggle-group">
+          <label for="auto_adjust_mic_volume" class="toggle-label">
+            <span data-i18n="auto_adjust_mic_volume">الضبط التلقائي لمستوى صوت الميكروفون</span>
+          </label>
+          <input type="checkbox" id="auto_adjust_mic_volume" name="auto_adjust_mic_volume"
+            <%= settings.auto_adjust_mic_volume ? 'checked' : '' %>
+            class="toggle-checkbox"
+          />
+        </div>
+
+        <h2 class="tab-section-title">
+          <i class="fas fa-video"></i>
+          <span data-i18n="video_settings">إعدادات الفيديو</span>
+        </h2>
+
+        <div class="input-group">
+          <label for="default_camera" class="input-label">
+            <span data-i18n="default_camera">الكاميرا الافتراضية</span>
+          </label>
+          <select id="default_camera" name="default_camera" class="settings-select">
+            <option value="" <%= !settings.default_camera ? 'selected' : '' %> data-i18n="select_device_placeholder">-- اختيار جهاز --</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label for="video_quality_preference" class="input-label">
+            <span data-i18n="video_quality_preference">جودة الفيديو المفضلة</span>
+          </label>
+          <select id="video_quality_preference" name="video_quality_preference" class="settings-select">
+            <option value="auto" <%= settings.video_quality_preference === 'auto' ? 'selected' : '' %> data-i18n="auto">تلقائي</option>
+            <option value="sd" <%= settings.video_quality_preference === 'sd' ? 'selected' : '' %> data-i18n="sd_standard">SD (قياسي)</option>
+            <option value="hd" <%= settings.video_quality_preference === 'hd' ? 'selected' : '' %> data-i18n="hd_high">HD (عالي)</option>
+            <option value="full_hd" <%= settings.video_quality_preference === 'full_hd' ? 'selected' : '' %> data-i18n="full_hd_ultra">Full HD (فائق)</option>
+          </select>
+        </div>
+
+        <div class="toggle-group">
+          <label for="hd_video_enabled" class="toggle-label">
+            <span data-i18n="enable_hd_video">تمكين فيديو عالي الدقة (HD)</span>
+          </label>
+          <input type="checkbox" id="hd_video_enabled" name="hd_video_enabled"
+            <%= settings.hd_video_enabled ? 'checked' : '' %>
+            class="toggle-checkbox"
+          />
+        </div>
+
+        <div class="toggle-group">
+          <label for="mirror_video" class="toggle-label">
+            <span data-i18n="mirror_video">عكس الفيديو الخاص بي</span>
+          </label>
+          <input type="checkbox" id="mirror_video" name="mirror_video"
+            <%= settings.mirror_video ? 'checked' : '' %>
+            class="toggle-checkbox"
+          />
+        </div>
+
+        <div class="toggle-group">
+          <label for="virtual_background_enabled" class="toggle-label">
+            <span data-i18n="enable_virtual_background">تمكين الخلفية الافتراضية</span>
+          </label>
+          <input type="checkbox" id="virtual_background_enabled" name="virtual_background_enabled"
+            <%= settings.virtual_background_enabled ? 'checked' : '' %>
+            class="toggle-checkbox"
+          />
+        </div>
+
+        <div id="virtual-background-url-container" class="input-group <%= settings.virtual_background_enabled ? '' : 'hidden' %>">
+          <label for="virtual_background_url" class="input-label">
+            <span data-i18n="virtual_background_url_label">رابط صورة الخلفية الافتراضية</span>
+          </label>
+          <input type="url" id="virtual_background_url" name="virtual_background_url"
+            value="<%= settings.virtual_background_url || '' %>"
+            class="settings-input"
+            placeholder="https://example.com/background.jpg"
+          />
+        </div>
+        
+        <h2 class="tab-section-title">
+          <i class="fas fa-hand-pointer"></i>
+          <span data-i18n="meeting_behavior">سلوك الاجتماع</span>
+        </h2>
+
+        <div class="toggle-group">
+          <label for="auto_mute_on_join" class="toggle-label">
+            <span data-i18n="auto_mute_on_join">كتم صوتي عند الانضمام إلى اجتماع</span>
+          </label>
+          <input type="checkbox" id="auto_mute_on_join" name="auto_mute_on_join"
+            <%= settings.auto_mute_on_join ? 'checked' : '' %>
+            class="toggle-checkbox"
+          />
+        </div>
+        
+        <div class="toggle-group">
+          <label for="auto_video_off_on_join" class="toggle-label">
+            <span data-i18n="auto_video_off_on_join">إيقاف الفيديو الخاص بي عند الانضمام إلى اجتماع</span>
+          </label>
+          <input type="checkbox" id="auto_video_off_on_join" name="auto_video_off_on_join"
+            <%= settings.auto_video_off_on_join ? 'checked' : '' %>
+            class="toggle-checkbox"
+          />
+        </div>
+
+        <div class="toggle-group">
+          <label for="show_meeting_preview" class="toggle-label">
+            <span data-i18n="show_meeting_preview">إظهار معاينة الاجتماع قبل الانضمام</span>
+          </label>
+          <input type="checkbox" id="show_meeting_preview" name="show_meeting_preview"
+            <%= settings.show_meeting_preview ? 'checked' : '' %>
+            class="toggle-checkbox"
+          />
+        </div>
+        
+        <div class="toggle-group">
+          <label for="always_show_controls" class="toggle-label">
+            <span data-i18n="always_show_controls">إظهار أدوات التحكم في الاجتماع دائماً</span>
+          </label>
+          <input type="checkbox" id="always_show_controls" name="always_show_controls"
+            <%= settings.always_show_controls ? 'checked' : '' %>
+            class="toggle-checkbox"
+          />
+        </div>
+
+        <div class="input-group">
+          <label for="default_layout_mode" class="input-label">
+            <span data-i18n="default_layout_mode">وضع العرض الافتراضي للاجتماع</span>
+          </label>
+          <select id="default_layout_mode" name="default_layout_mode" class="settings-select">
+            <option value="grid" <%= settings.default_layout_mode === 'grid' ? 'selected' : '' %> data-i18n="grid_view">عرض شبكي</option>
+            <option value="speaker" <%= settings.default_layout_mode === 'speaker' ? 'selected' : '' %> data-i18n="speaker_view">عرض المتحدث</option>
+            <option value="sidebar" <%= settings.default_layout_mode === 'sidebar' ? 'selected' : '' %> data-i18n="sidebar_view">عرض شريطي</option>
+          </select>
+        </div>
+
+        <button type="submit" class="settings-button">
+          <i class="fas fa-save"></i>
+          <span data-i18n="save_changes">حفظ التغييرات</span>
+        </button>
+      </form>
+    </div>
+
+    <div id="privacy-security" class="tab-content">
+      <h2 class="tab-section-title">
+        <i class="fas fa-user-secret"></i>
+        <span data-i18n="visibility_settings">إعدادات الرؤية</span>
+      </h2>
+      <form id="privacy-form" class="settings-form" data-setting-type="privacy">
+        <div class="input-group">
+          <label for="privacy_setting" class="input-label">
+            <span data-i18n="who_can_see_status">من يمكنه رؤية حالتي (متصل/غير متصل)؟</span>
+          </label>
+          <select id="privacy_setting" name="privacy_setting" class="settings-select">
+            <option value="public" <%= settings.privacy_setting === 'public' ? 'selected' : '' %> data-i18n="everyone_public">الجميع (عام)</option>
+            <option value="friends" <%= settings.privacy_setting === 'friends' ? 'selected' : '' %> data-i18n="friends">أصدقائي</option>
+            <option value="private" <%= settings.privacy_setting === 'private' ? 'selected' : '' %> data-i18n="no_one_private">لا أحد (خاص)</option>
+          </select>
+        </div>
+        
+        <h2 class="tab-section-title">
+          <i class="fas fa-bell"></i>
+          <span data-i18n="notification_settings">إعدادات الإشعارات</span>
+        </h2>
+        
+        <div class="toggle-group">
+          <label for="notification_email" class="toggle-label">
+            <span data-i18n="email_notifications">استلام إشعارات عبر البريد الإلكتروني</span>
+          </label>
+          <input type="checkbox" id="notification_email" name="notification_email"
+            <%= settings.notification_email ? 'checked' : '' %>
+            class="toggle-checkbox"
+          />
+        </div>
+        
+        <div class="toggle-group">
+          <label for="notification_push" class="toggle-label">
+            <span data-i18n="push_notifications">استلام إشعارات الدفع (Push)</span>
+          </label>
+          <input type="checkbox" id="notification_push" name="notification_push"
+            <%= settings.notification_push ? 'checked' : '' %>
+            class="toggle-checkbox"
+          />
+        </div>
+        
+        <div class="toggle-group">
+          <label for="notification_sound" class="toggle-label">
+            <span data-i18n="sound_notifications">تشغيل صوت للإشعارات الجديدة</span>
+          </label>
+          <input type="checkbox" id="notification_sound" name="notification_sound"
+            <%= settings.notification_sound ? 'checked' : '' %>
+            class="toggle-checkbox"
+          />
+        </div>
+
+        <button type="submit" class="settings-button">
+          <i class="fas fa-save"></i>
+          <span data-i18n="save_changes">حفظ التغييرات</span>
+        </button>
+      </form>
+
+      <h2 class="tab-section-title">
+        <i class="fas fa-key"></i>
+        <span data-i18n="change_password_title">تغيير كلمة المرور</span>
+      </h2>
+      <div class="password-section">
+        <form id="password-form" class="settings-form" data-setting-type="password">
+          <div class="input-group">
+            <label for="current_password" class="input-label">
+              <span data-i18n="current_password">كلمة المرور الحالية</span>
+            </label>
+            <input type="password" id="current_password" name="current_password" required
+              class="settings-input"
+            />
+          </div>
+
+          <div class="input-group">
+            <label for="new_password" class="input-label">
+              <span data-i18n="new_password">كلمة المرور الجديدة</span>
+            </label>
+            <input type="password" id="new_password" name="new_password" required
+              class="settings-input"
+            />
+          </div>
+
+          <div class="input-group">
+            <label for="confirm_password" class="input-label">
+              <span data-i18n="confirm_new_password">تأكيد كلمة المرور الجديدة</span>
+            </label>
+            <input type="password" id="confirm_password" name="confirm_password" required
+              class="settings-input"
+            />
+          </div>
+
+          <button type="submit" class="settings-button settings-button-secondary">
+            <i class="fas fa-key"></i>
+            <span data-i18n="update_password">تحديث كلمة المرور</span>
+          </button>
+        </form>
+      </div>
+      
+      <h2 class="tab-section-title">
+        <i class="fas fa-desktop"></i>
+        <span data-i18n="active_devices_title">الأجهزة النشطة</span>
+      </h2>
+      <div class="devices-section">
+        <% if (settings.devices && settings.devices.length > 0) { %>
+            <% settings.devices.filter(d => d.is_active).forEach(device => { %>
+                <div class="device-item" data-device-id="<%= device.device_id %>">
+                    <div class="device-info">
+                        <i class="fas fa-laptop device-icon"></i>
+                        <div class="device-details">
+                            <h4><%= device.device_name || 'جهاز غير معروف' %></h4>
+                            <p><%= device.ip_address %> - آخر تسجيل دخول: <%= new Date(device.last_login).toLocaleString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) %></p>
+                        </div>
+                    </div>
+                  <div class="device-actions">
+                    <button class="device-signout-btn settings-button settings-button-small" data-device-id="<%= device.device_id %>">تسجيل الخروج من هذا الجهاز</button>
+                  </div>
+                </div>
+            <% }) %>
+        <% } else { %>
+            <p class="no-devices" data-i18n="no_active_devices">لا توجد أجهزة نشطة حاليًا.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- LanguageManager and ThemeManager are bootstrapped in the main dashboard layout to avoid duplicate loads -->
+<link rel="stylesheet" href="/css/components/user-dashboard/settings.css">

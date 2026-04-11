@@ -1,18 +1,20 @@
-// Theme management module
+// client/public/js/modules/theme.js - UPDATED
+
 class ThemeManager {
   constructor() {
-    this.currentTheme = localStorage.getItem("theme") || "light";
+    // Priority: server-provided settings → fallback. Do not persist on client; DB is source of truth.
+    this.currentTheme =
+      (window.APP_SETTINGS && window.APP_SETTINGS.theme) || "light";
     this.init();
   }
 
   init() {
-    this.applyTheme(this.currentTheme);
-    this.createThemeToggle();
+    this.applyTheme(this.currentTheme, false); // false = لا تحديث التخزين
   }
 
-  applyTheme(theme) {
+  applyTheme(theme, updateStorage = true) {
+    // Do not persist on client; server/database must persist user's choice.
     this.currentTheme = theme;
-    localStorage.setItem("theme", theme);
     document.documentElement.setAttribute("data-theme", theme);
 
     // Load theme CSS
@@ -22,7 +24,7 @@ class ThemeManager {
     window.dispatchEvent(
       new CustomEvent("themeChanged", {
         detail: { theme: theme },
-      })
+      }),
     );
   }
 
@@ -41,15 +43,12 @@ class ThemeManager {
     document.head.appendChild(link);
   }
 
-  createThemeToggle() {
-    // This will be used by the UI components
-    console.log("Theme toggle created - current theme:", this.currentTheme);
-  }
-
   toggleTheme() {
     const newTheme = this.currentTheme === "light" ? "dark" : "light";
     this.applyTheme(newTheme);
   }
 }
 
+// جعل المدير متاحاً globally
+window.themeManager = new ThemeManager();
 export default ThemeManager;

@@ -1,829 +1,1222 @@
-import passport from "../config/passport.js";
-import User from "../models/User.js";
-import crypto from "crypto";
-import { supabase } from "../config/database.js";
-import bcrypt from "bcryptjs";
+import verificationStore from "../services/verificationStore.js";
+import emailVerificationService from "../services/emailVerificationService.js";
 import emailService from "../services/emailService.js";
 
-// تعريف كائن الرسائل
+// Repositories
+import jwt from "jsonwebtoken";
+import bcrypt from "bcrypt";
+import AuthUsersRepository from "../infra/drizzle/repositories/AuthUsersRepository.js";
+import SocialAccountsRepository from "../infra/drizzle/repositories/SocialAccountsRepository.js";
+import UserProfileRepository from "../infra/drizzle/repositories/UserProfileRepository.js";
+import AuthCredentialsRepository from "../infra/drizzle/repositories/AuthCredentialsRepository.js";
+
+// كائن الرسائل متعدد اللغات
 const messages = {
-  // رسائل التسجيل
-  email_required: {
-    en: "Email address is required",
-    ar: "البريد الإلكتروني مطلوب",
+  ar: {
+    login_error: "خطأ في تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور.",
+    login_success: "تم تسجيل الدخول بنجاح!",
+    passwords_not_match: "كلمتا المرور غير متطابقتين.",
+    registration_success: "تم التسجيل بنجاح!",
+    registration_error: "حدث خطأ أثناء التسجيل.",
+    check_email_for_verification:
+      "يرجى التحقق من بريدك الإلكتروني لإكمال التسجيل.",
+    phone_required: "رقم الهاتف مطلوب.",
+    otp_sent: "تم إرسال رمز التحقق إلى هاتفك.",
+    phone_otp_required: "رقم الهاتف ورمز التحقق مطلوبان.",
+    invalid_provider: "مزود مصادقة غير مدعوم.",
+    missing_fields: "جميع الحقول مطلوبة.",
+    password_short: "كلمة المرور يجب أن تكون 6 أحرف على الأقل.",
+    email_required: "البريد الإلكتروني مطلوب.",
+    password_required: "كلمتا المرور مطلوبتان.",
+    reset_sent: "تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.",
+    email_send_failed:
+      "فشل في إرسال رسالة التأكيد. يرجى التحقق من إعدادات البريد الإلكتروني.",
+    email_in_use: "هذا البريد الإلكتروني مستخدم بالفعل.",
+    password_pwned:
+      "تم العثور على كلمة المرور في اختراقات بيانات؛ الرجاء اختيار كلمة مرور أخرى.",
+    password_requirements:
+      "كلمة المرور يجب أن تكون 8 أحرف على الأقل وتحتوي على حرف كبير وصغير ورقم ورمز.",
+    accept_terms_required: "يجب قبول شروط الخدمة وسياسة الخصوصية.",
+    reset_success: "تم تحديث كلمة المرور بنجاح.",
+    unexpected_error: "حدث خطأ غير متوقع. يرجى المحاولة لاحقاً.",
+    verification_success: "تم التحقق من بريدك الإلكتروني بنجاح!",
   },
-  password_required: {
-    en: "Password is required",
-    ar: "كلمة المرور مطلوبة",
-  },
-  passwords_not_match: {
-    en: "Passwords do not match",
-    ar: "كلمات المرور غير متطابقة",
-  },
-  password_min_length: {
-    en: "Password must be at least 6 characters",
-    ar: "كلمة المرور يجب أن تكون 6 أحرف على الأقل",
-  },
-  email_already_used: {
-    en: "This email is already in use",
-    ar: "هذا البريد الإلكتروني مستخدم بالفعل",
-  },
-  registration_success: {
-    en: "Account created successfully",
-    ar: "تم إنشاء الحساب بنجاح",
-  },
-  registration_error: {
-    en: "An error occurred while creating the account. Please try again later.",
-    ar: "حدث خطأ أثناء إنشاء الحساب. الرجاء المحاولة لاحقاً.",
-  },
-
-  // رسائل تسجيل الدخول
-  login_success: {
-    en: "Logged in successfully",
-    ar: "تم تسجيل الدخول بنجاح",
-  },
-  invalid_email_password: {
-    en: "Invalid email or password",
-    ar: "البريد الإلكتروني أو كلمة المرور غير صحيحة",
-  },
-  google_login_success: {
-    en: "Successfully logged in with Google",
-    ar: "تم تسجيل الدخول بنجاح عبر Google",
-  },
-  github_login_success: {
-    en: "Successfully logged in with GitHub",
-    ar: "تم تسجيل الدخول بنجاح عبر GitHub",
-  },
-  google_auth_error: {
-    en: "An error occurred during Google authentication",
-    ar: "حدث خطأ أثناء المصادقة مع Google",
-  },
-  github_auth_error: {
-    en: "An error occurred during GitHub authentication",
-    ar: "حدث خطأ أثناء المصادقة مع GitHub",
-  },
-  auth_failed: {
-    en: "Authentication failed. Please check your email and password.",
-    ar: "فشل تسجيل الدخول. الرجاء التحقق من البريد الإلكتروني وكلمة المرور.",
-  },
-
-  // رسائل نسيان كلمة المرور
-  reset_email_sent: {
-    en: "If there is an account with this email, a reset link will be sent.",
-    ar: "إذا كان هناك حساب بهذا البريد، سيتم إرسال رابط إعادة التعيين.",
-  },
-  provider_account_message: {
-    en: "Your account is registered with {provider}. Please use the {provider} login option.",
-    ar: "حسابك مسجل عبر {provider}. الرجاء استخدام خيار تسجيل الدخول عبر {provider}.",
-  },
-  reset_link_sent: {
-    en: "Password reset link has been sent to your email.",
-    ar: "تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.",
-  },
-  request_processing_error: {
-    en: "An error occurred while processing your request",
-    ar: "حدث خطأ أثناء معالجة طلبك",
-  },
-  invalid_reset_token: {
-    en: "Password reset token is invalid or has expired.",
-    ar: "رمز إعادة تعيين كلمة المرور غير صالح أو منتهي الصلاحية.",
-  },
-  password_reset_success: {
-    en: "Password reset successfully. You can now log in with your new password.",
-    ar: "تم إعادة تعيين كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.",
-  },
-  reset_password_error: {
-    en: "An error occurred while resetting the password",
-    ar: "حدث خطأ أثناء إعادة تعيين كلمة المرور",
-  },
-  social_account_error: {
-    en: "This account is registered with a social provider. Please use social login.",
-    ar: "هذا الحساب مسجل عبر وسيط اجتماعي. الرجاء استخدام تسجيل الدخول الاجتماعي.",
-  },
-  google_email_error: {
-    en: "Cannot access email from Google",
-    ar: "لا يمكن الوصول إلى البريد الإلكتروني من Google",
-  },
-  no_account_found: {
-    en: "No account found with this email address",
-    ar: "لا يوجد حساب مسجل بهذا البريد الإلكتروني",
-  },
-  invalid_credentials: {
-    en: "Invalid email or password",
-    ar: "البريد الإلكتروني أو كلمة المرور غير صحيحة",
-  },
-  missing_credentials: {
-    en: "Email and password are required",
-    ar: "البريد الإلكتروني وكلمة المرور مطلوبان",
+  en: {
+    login_error: "Login error. Please check your email and password.",
+    login_success: "Login successful!",
+    passwords_not_match: "Passwords do not match.",
+    registration_success: "Registration successful!",
+    registration_error: "An error occurred during registration.",
+    check_email_for_verification:
+      "Please check your email to complete verification.",
+    phone_required: "Phone number is required.",
+    otp_sent: "Verification code has been sent to your phone.",
+    phone_otp_required: "Phone number and verification code are required.",
+    invalid_provider: "Unsupported authentication provider.",
+    missing_fields: "All fields are required.",
+    password_short: "Password must be at least 6 characters.",
+    email_required: "Email is required.",
+    password_required: "Password fields are required.",
+    reset_sent: "Password reset link has been sent to your email.",
+    email_send_failed:
+      "Failed to send confirmation email. Please check your email settings.",
+    email_in_use: "This email is already in use.",
+    password_pwned:
+      "This password has appeared in data breaches; please choose a different password.",
+    password_requirements:
+      "Password must be at least 8 characters and include uppercase, lowercase, a number and a symbol.",
+    accept_terms_required:
+      "You must accept the Terms of Service and Privacy Policy.",
+    reset_success: "Password updated successfully.",
+    unexpected_error: "An unexpected error occurred. Please try again later.",
+    verification_success: "Your email has been verified successfully!",
   },
 };
 
-// 🔧 إصلاح دالة getCurrentLanguage
-const getCurrentLanguage = (req, res = null) => {
-  // الأولوية: res.locals -> req.lang -> query parameter -> cookies -> default
-  let lang;
-
-  if (res?.locals?.currentLang) {
-    lang = res.locals.currentLang;
-  } else if (req?.lang) {
-    lang = req.lang;
-  } else if (req?.query?.lang) {
-    lang = req.query.lang;
-  } else if (req?.cookies?.lang) {
-    lang = req.cookies.lang;
-  } else {
-    lang = "en";
+// دالة للحصول على الرسائل المترجمة
+const getTranslatedMessage = (key, req, res) => {
+  try {
+    // Prefer i18n provided by middleware if available
+    if (res && typeof res.__ === "function") {
+      return res.__(key);
+    }
+  } catch (e) {
+    // fall back to inline messages
   }
 
-  return ["en", "ar"].includes(lang) ? lang : "en";
-};
-
-// في authController.js، ضمن دالة translateFlashMessage
-
-const translateFlashMessage = (message, lang) => {
-  const translations = {
-    // =================================================================
-    //  الترجمات من الإنجليزية إلى العربية (المفتاح هو النص الإنجليزي)
-    // =================================================================
-
-    "Email address is required": {
-      en: "Email address is required",
-      ar: "البريد الإلكتروني مطلوب",
-    },
-    "Password is required": {
-      en: "Password is required",
-      ar: "كلمة المرور مطلوبة",
-    },
-    "Passwords do not match": {
-      en: "Passwords do not match",
-      ar: "كلمات المرور غير متطابقة",
-    },
-    "Password must be at least 6 characters": {
-      en: "Password must be at least 6 characters",
-      ar: "كلمة المرور يجب أن تكون 6 أحرف على الأقل",
-    },
-    "This email is already in use": {
-      en: "This email is already in use",
-      ar: "هذا البريد الإلكتروني مستخدم بالفعل",
-    },
-    "Account created successfully": {
-      en: "Account created successfully",
-      ar: "تم إنشاء الحساب بنجاح",
-    },
-    "An error occurred while creating the account. Please try again later.": {
-      en: "An error occurred while creating the account. Please try again later.",
-      ar: "حدث خطأ أثناء إنشاء الحساب. الرجاء المحاولة لاحقاً.",
-    },
-    "Logged in successfully": {
-      en: "Logged in successfully",
-      ar: "تم تسجيل الدخول بنجاح",
-    },
-    // الرسالة المصححة (مفتاح invalid_email_password)
-    "Invalid email or password": {
-      en: "Invalid email or password",
-      ar: "البريد الإلكتروني أو كلمة المرور غير صحيحة",
-    },
-    "Invalid credentials": {
-      en: "Invalid credentials",
-      ar: "بيانات الاعتماد غير صالحة",
-    },
-    // الرسالة المصححة (مفتاح missing_credentials)
-    "Email and password are required": {
-      en: "Email and password are required",
-      ar: "البريد الإلكتروني وكلمة المرور مطلوبان",
-    },
-    "Successfully logged in with Google": {
-      en: "Successfully logged in with Google",
-      ar: "تم تسجيل الدخول بنجاح باستخدام Google",
-    },
-    "Successfully logged in with GitHub": {
-      en: "Successfully logged in with GitHub",
-      ar: "تم تسجيل الدخول بنجاح باستخدام GitHub",
-    },
-    "An error occurred during Google authentication": {
-      en: "An error occurred during Google authentication",
-      ar: "حدث خطأ أثناء مصادقة Google",
-    },
-    "An error occurred during GitHub authentication": {
-      en: "An error occurred during GitHub authentication",
-      ar: "حدث خطأ أثناء مصادقة GitHub",
-    },
-    "Authentication failed. Please check your email and password.": {
-      en: "Authentication failed. Please check your email and password.",
-      ar: "فشلت المصادقة. الرجاء التحقق من البريد الإلكتروني وكلمة المرور.",
-    },
-    // الرسالة التي أدت إلى الخطأ السابق (social_account_error)
-    "This account is registered with a social provider. Please use social login.":
-      {
-        en: "This account is registered with a social provider. Please use social login.",
-        ar: "هذا الحساب مسجل عبر وسيط اجتماعي. الرجاء استخدام تسجيل الدخول الاجتماعي.",
-      },
-    // الرسالة المصححة (مفتاح google_email_error)
-    "Cannot access email from Google": {
-      en: "Cannot access email from Google",
-      ar: "لا يمكن الوصول إلى البريد الإلكتروني من Google",
-    },
-    "No account found with this email address": {
-      en: "No account found with this email address",
-      ar: "لم يتم العثور على حساب بهذا البريد الإلكتروني",
-    },
-    "If there is an account with this email, a reset link will be sent.": {
-      en: "If there is an account with this email, a reset link will be sent.",
-      ar: "إذا كان هناك حساب بهذا البريد الإلكتروني، فسيتم إرسال رابط إعادة تعيين كلمة المرور.",
-    },
-    "Password reset link has been sent to your email.": {
-      en: "Password reset link has been sent to your email.",
-      ar: "تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.",
-    },
-    "An error occurred while processing your request": {
-      en: "An error occurred while processing your request",
-      ar: "حدث خطأ أثناء معالجة طلبك",
-    },
-    "Password reset token is invalid or has expired.": {
-      en: "Password reset token is invalid or has expired.",
-      ar: "رمز إعادة تعيين كلمة المرور غير صالح أو انتهت صلاحيته.",
-    },
-    "Password reset successfully. You can now log in with your new password.": {
-      en: "Password reset successfully. You can now log in with your new password.",
-      ar: "تم إعادة تعيين كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.",
-    },
-    "An error occurred while resetting the password": {
-      en: "An error occurred while resetting the password",
-      ar: "حدث خطأ أثناء إعادة تعيين كلمة المرور",
-    },
-    // الرسالة التي تحتوي على متغير (تستخدم الترجمة الجزئية فقط)
-    "Your account is registered with {provider}. Please use the {provider} login option.":
-      {
-        en: "Your account is registered with {provider}. Please use the login option.",
-        ar: "حسابك مسجل لدى {provider}. الرجاء استخدام خيار تسجيل الدخول .",
-      },
-
-    // =================================================================
-    //  الترجمات العكسية (المفتاح هو النص العربي) - مهم لعمل getTranslatedMessage
-    // =================================================================
-
-    "البريد الإلكتروني مطلوب": {
-      en: "Email address is required",
-      ar: "البريد الإلكتروني مطلوب",
-    },
-    "كلمة المرور مطلوبة": {
-      en: "Password is required",
-      ar: "كلمة المرور مطلوبة",
-    },
-    "كلمات المرور غير متطابقة": {
-      en: "Passwords do not match",
-      ar: "كلمات المرور غير متطابقة",
-    },
-    "كلمة المرور يجب أن تكون 6 أحرف على الأقل": {
-      en: "Password must be at least 6 characters",
-      ar: "كلمة المرور يجب أن تكون 6 أحرف على الأقل",
-    },
-    "هذا البريد الإلكتروني مستخدم بالفعل": {
-      en: "This email is already in use",
-      ar: "هذا البريد الإلكتروني مستخدم بالفعل",
-    },
-    "تم إنشاء الحساب بنجاح": {
-      en: "Account created successfully",
-      ar: "تم إنشاء الحساب بنجاح",
-    },
-    "حدث خطأ أثناء إنشاء الحساب. الرجاء المحاولة لاحقاً.": {
-      en: "An error occurred while creating the account. Please try again later.",
-      ar: "حدث خطأ أثناء إنشاء الحساب. الرجاء المحاولة لاحقاً.",
-    },
-    "تم تسجيل الدخول بنجاح": {
-      en: "Logged in successfully",
-      ar: "تم تسجيل الدخول بنجاح",
-    },
-    "البريد الإلكتروني أو كلمة المرور غير صحيحة": {
-      en: "Invalid email or password",
-      ar: "البريد الإلكتروني أو كلمة المرور غير صحيحة",
-    },
-    "بيانات الاعتماد غير صالحة": {
-      en: "Invalid credentials",
-      ar: "بيانات الاعتماد غير صالحة",
-    },
-    "البريد الإلكتروني وكلمة المرور مطلوبان": {
-      en: "Email and password are required",
-      ar: "البريد الإلكتروني وكلمة المرور مطلوبان",
-    },
-    "تم تسجيل الدخول بنجاح باستخدام Google": {
-      en: "Successfully logged in with Google",
-      ar: "تم تسجيل الدخول بنجاح باستخدام Google",
-    },
-    "تم تسجيل الدخول بنجاح باستخدام GitHub": {
-      en: "Successfully logged in with GitHub",
-      ar: "تم تسجيل الدخول بنجاح باستخدام GitHub",
-    },
-    "حدث خطأ أثناء مصادقة Google": {
-      en: "An error occurred during Google authentication",
-      ar: "حدث خطأ أثناء مصادقة Google",
-    },
-    "حدث خطأ أثناء مصادقة GitHub": {
-      en: "An error occurred during GitHub authentication",
-      ar: "حدث خطأ أثناء مصادقة GitHub",
-    },
-    "فشلت المصادقة. الرجاء التحقق من البريد الإلكتروني وكلمة المرور.": {
-      en: "Authentication failed. Please check your email and password.",
-      ar: "فشلت المصادقة. الرجاء التحقق من البريد الإلكتروني وكلمة المرور.",
-    },
-    "هذا الحساب مسجل عبر وسيط اجتماعي. الرجاء استخدام تسجيل الدخول الاجتماعي.":
-      {
-        en: "This account is registered with a social provider. Please use social login.",
-        ar: "هذا الحساب مسجل عبر وسيط اجتماعي. الرجاء استخدام تسجيل الدخول الاجتماعي.",
-      },
-    "لا يمكن الوصول إلى البريد الإلكتروني من Google": {
-      en: "Cannot access email from Google",
-      ar: "لا يمكن الوصول إلى البريد الإلكتروني من Google",
-    },
-    "لم يتم العثور على حساب بهذا البريد الإلكتروني": {
-      en: "No account found with this email address",
-      ar: "لم يتم العثور على حساب بهذا البريد الإلكتروني",
-    },
-    "إذا كان هناك حساب بهذا البريد الإلكتروني، فسيتم إرسال رابط إعادة تعيين كلمة المرور.":
-      {
-        en: "If there is an account with this email, a reset link will be sent.",
-        ar: "إذا كان هناك حساب بهذا البريد الإلكتروني، فسيتم إرسال رابط إعادة تعيين كلمة المرور.",
-      },
-    "تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.": {
-      en: "Password reset link has been sent to your email.",
-      ar: "تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.",
-    },
-    "حدث خطأ أثناء معالجة طلبك": {
-      en: "An error occurred while processing your request",
-      ar: "حدث خطأ أثناء معالجة طلبك",
-    },
-    "رمز إعادة تعيين كلمة المرور غير صالح أو انتهت صلاحيته.": {
-      en: "Password reset token is invalid or has expired.",
-      ar: "رمز إعادة تعيين كلمة المرور غير صالح أو انتهت صلاحيته.",
-    },
-    "تم إعادة تعيين كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.":
-      {
-        en: "Password reset successfully. You can now log in with your new password.",
-        ar: "تم إعادة تعيين كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.",
-      },
-    "حدث خطأ أثناء إعادة تعيين كلمة المرور": {
-      en: "An error occurred while resetting the password",
-      ar: "حدث خطأ أثناء إعادة تعيين كلمة المرور",
-    },
-    // الرسالة التي تحتوي على متغير (تستخدم الترجمة الجزئية فقط)
-    "حسابك مسجل لدى {provider}. الرجاء استخدام خيار تسجيل الدخول عبر {provider}.":
-      {
-        en: "Your account is registered with {provider}. Please use the {provider} login option.",
-        ar: "حسابك مسجل لدى {provider}. الرجاء استخدام خيار تسجيل الدخول عبر {provider}.",
-      },
-  };
-
-  return translations[message]?.[lang] || message;
-};
-
-// 🔧 إصلاح دالة translateFlashMessages
-const translateFlashMessages = (req, res, messages) => {
-  const currentLang = getCurrentLanguage(req, res);
-  const translatedMessages = {};
-
-  if (!messages) return translatedMessages;
-
-  Object.keys(messages).forEach((type) => {
-    translatedMessages[type] = messages[type].map((msg) => {
-      return translateFlashMessage(msg, currentLang);
-    });
-  });
-
-  return translatedMessages;
-};
-
-// دالة مساعدة لاستخدام translateFlashMessage مباشرة
-const getTranslatedMessage = (messageKey, req, res, placeholders = {}) => {
-  const currentLang = getCurrentLanguage(req, res);
-
-  // الحصول على الرسالة الإنجليزية من كائن messages
-  const englishMessage = messages[messageKey]?.en || messageKey;
-
-  let message = translateFlashMessage(englishMessage, currentLang);
-
-  // استبدال العناصر النائبة إن وجدت
-  Object.keys(placeholders).forEach((placeholder) => {
-    message = message.replace(`{${placeholder}}`, placeholders[placeholder]);
-  });
-
-  return message;
+  const lang = req?.query?.lang || req?.cookies?.lang || "en";
+  return messages[lang]?.[key] || messages["en"][key] || key;
 };
 
 const authController = {
-  // عرض صفحة تسجيل الدخول
-  showLogin: (req, res) => {
-    const currentLang = getCurrentLanguage(req, res);
-    const flashMessages = req.flash();
-    const translatedMessages = translateFlashMessages(req, res, flashMessages);
-
-    res.render("pages/auth/login", {
-      title: currentLang === "ar" ? "تسجيل الدخول" : "Login",
-      currentLang: currentLang,
-      htmlLang: currentLang,
-      dir: currentLang === "ar" ? "rtl" : "ltr",
-      messages: translatedMessages,
-    });
-  },
-
-  // عرض صفحة التسجيل
-  showRegister: (req, res) => {
-    const currentLang = getCurrentLanguage(req, res);
-    const flashMessages = req.flash();
-    const translatedMessages = translateFlashMessages(req, res, flashMessages);
-
-    res.render("pages/auth/register", {
-      title: currentLang === "ar" ? "إنشاء حساب جديد" : "Create New Account",
-      currentLang: currentLang,
-      dir: currentLang === "ar" ? "rtl" : "ltr",
-      messages: translatedMessages,
-    });
-  },
-
-  // إضافة دالة عرض صفحة نسيان كلمة المرور
-  showForgotPassword: (req, res) => {
-    const currentLang = getCurrentLanguage(req, res);
-    const flashMessages = req.flash();
-    const translatedMessages = translateFlashMessages(req, res, flashMessages);
-
-    res.render("pages/auth/forgot-password", {
-      title: currentLang === "ar" ? "نسيت كلمة المرور" : "Forgot Password",
-      currentLang: currentLang,
-      dir: currentLang === "ar" ? "rtl" : "ltr",
-      messages: translatedMessages,
-    });
-  },
-
-  // تحديث دالة showResetPassword
-  showResetPassword: async (req, res) => {
+  // 1. معالجة تسجيل الدخول العادي (البريد الإلكتروني/كلمة المرور)
+  // authController.js - inside authController.login:
+  login: async (req, res) => {
     try {
-      const currentLang = getCurrentLanguage(req, res);
-      const flashMessages = req.flash();
-      const translatedMessages = translateFlashMessages(
-        req,
-        res,
-        flashMessages
-      );
+      const { email, password } = req.body;
 
-      const { data: user, error } = await supabase
-        .from("users")
-        .select("*")
-        .eq("resetPasswordToken", req.params.token)
-        .gt("resetPasswordExpires", new Date().toISOString())
-        .single();
-
-      if (error || !user) {
-        req.flash(
-          "error",
-          getTranslatedMessage("invalid_reset_token", req, res)
-        );
-        return res.redirect("/auth/forgot-password");
+      if (!email || !password) {
+        console.error("❌ [LOGIN ERROR] Missing email or password fields");
+        req.flash("error", getTranslatedMessage("missing_fields", req, res));
+        return res.redirect("/auth/login");
       }
 
-      res.render("pages/auth/reset-password", {
-        token: req.params.token,
-        currentLang: currentLang,
-        dir: currentLang === "ar" ? "rtl" : "ltr",
-        messages: translatedMessages,
-      });
-    } catch (error) {
-      console.error("Reset password error:", error);
-      req.flash(
-        "error",
-        getTranslatedMessage("request_processing_error", req, res)
+      // Attempt local authentication using Drizzle repositories
+      const user = await AuthUsersRepository.findByEmail(email);
+      if (!user) {
+        console.error("❌ [LOGIN ERROR] User not found for email:", email);
+        req.flash("error", getTranslatedMessage("login_error", req, res));
+        return res.redirect("/auth/login");
+      }
+
+      const creds = await AuthCredentialsRepository.findByUserId(user.id);
+      if (!creds || !creds.password_hash) {
+        console.error(
+          "❌ [LOGIN ERROR] No local credentials for user:",
+          user.id,
+        );
+        req.flash("error", getTranslatedMessage("login_error", req, res));
+        return res.redirect("/auth/login");
+      }
+
+      const valid = await bcrypt.compare(password, creds.password_hash);
+      if (!valid) {
+        console.error("❌ [LOGIN ERROR] Invalid password for:", user.email);
+        req.flash("error", getTranslatedMessage("login_error", req, res));
+        return res.redirect("/auth/login");
+      }
+
+      // Create a local JWT (with required claims) and set it as an httpOnly cookie
+      const role =
+        user.role ||
+        user.user_metadata?.role ||
+        user.raw_user_meta_data?.role ||
+        "user";
+      const accountLevel =
+        user.account_level || user.user_metadata?.account_level || "registered";
+
+      const token = jwt.sign(
+        { userId: user.id, role: role, account_level: accountLevel },
+        process.env.JWT_SECRET || "secret",
+        { expiresIn: "7d" },
       );
-      res.redirect("/auth/forgot-password");
+
+      // Set canonical access token used across the app (sb-access-token)
+      res.cookie("sb-access-token", token, {
+        maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+        path: "/",
+      });
+
+      // Backward compatibility: also set auth_token for old clients
+      res.cookie("auth_token", token, {
+        maxAge: 1000 * 60 * 60 * 24 * 7,
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+        path: "/",
+      });
+
+      req.flash("success", getTranslatedMessage("login_success", req, res));
+
+      try {
+        // Normalize metadata and build flattened user for session
+        const u = user || {};
+        const userMeta = u.user_metadata || u.raw_user_meta_data || {};
+        const name =
+          u.name || userMeta?.full_name || userMeta?.name || u.email || "";
+        const flattenedUser = {
+          id: u.id,
+          name,
+          email: u.email,
+          avatar:
+            userMeta?.avatar_url || userMeta?.picture || u.avatar_url || null,
+          isAuthenticated: true,
+        };
+
+        try {
+          req.session.user = flattenedUser;
+        } catch (e) {
+          console.warn(
+            "Warning: failed to persist user to session:",
+            e.message,
+          );
+        }
+
+        // Create a durable server-side session and set session_id cookie
+        try {
+          const SessionsRepository =
+            await import("../infra/drizzle/repositories/SessionsRepository.js").then(
+              (m) => m.default,
+            );
+          const session = await SessionsRepository.create({
+            user_id: u.id,
+            data: flattenedUser,
+            expires_at: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7),
+          });
+          if (session && session.id) {
+            res.cookie("session_id", session.id, {
+              maxAge: 1000 * 60 * 60 * 24 * 7,
+              httpOnly: true,
+              secure: process.env.NODE_ENV === "production",
+              sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+              path: "/",
+            });
+            // store sessionId in express-session for compatibility
+            try {
+              req.session.sessionId = session.id;
+            } catch (e) {}
+          }
+        } catch (e) {
+          console.error(
+            "[LOGIN ERROR] Failed to persist durable session:",
+            e.message || e,
+          );
+        }
+
+        const isAdmin =
+          String(u.role || "").toLowerCase() === "admin" ||
+          u.is_super_admin === true ||
+          String(userMeta.role || "").toLowerCase() === "admin" ||
+          String(userMeta.user_role || "").toLowerCase() === "admin" ||
+          userMeta.is_super_admin === true;
+
+        if (isAdmin) return res.redirect("/admin-dashboard");
+        return res.redirect("/user-dashboard");
+      } catch (e) {
+        console.error("❌ [LOGIN ERROR] Role detection error:", e.message);
+        return res.redirect("/home");
+      }
+    } catch (error) {
+      console.error("❌ [LOGIN ERROR] Unexpected login error:", error.message);
+      req.flash("error", "حدث خطأ غير متوقع أثناء تسجيل الدخول.");
+      res.redirect("/auth/login");
     }
   },
 
-  // معالجة التسجيل مع تسجيل الدخول التلقائي
+  // 2. معالجة التسجيل العادي (البريد الإلكتروني/كلمة المرور) - محدث
   register: async (req, res) => {
     try {
-      const { name, email, password, confirmPassword } = req.body;
-      const currentLang = getCurrentLanguage(req, res);
+      const { email, password, confirmPassword, name, accept_terms } = req.body;
 
-      // التحقق من الحقول المطلوبة
-      if (!email) {
-        req.flash("error", getTranslatedMessage("email_required", req, res));
+      if (!email || !password || !confirmPassword || !name) {
+        console.error("❌ [REGISTER ERROR] Missing required fields");
+        req.flash("error", getTranslatedMessage("missing_fields", req, res));
         return res.redirect("/auth/register");
       }
 
-      if (!password) {
-        req.flash("error", getTranslatedMessage("password_required", req, res));
+      // Require explicit acceptance of Terms of Service / Privacy Policy
+      if (!accept_terms && accept_terms !== "true" && accept_terms !== true) {
+        console.error("❌ [REGISTER ERROR] Terms not accepted");
+        req.flash(
+          "error",
+          getTranslatedMessage("accept_terms_required", req, res) ||
+            "You must accept the Terms of Service and Privacy Policy.",
+        );
         return res.redirect("/auth/register");
       }
 
-      // التحقق من كلمات المرور
       if (password !== confirmPassword) {
+        console.error("❌ [REGISTER ERROR] Passwords do not match");
         req.flash(
           "error",
-          getTranslatedMessage("passwords_not_match", req, res)
+          getTranslatedMessage("passwords_not_match", req, res),
         );
         return res.redirect("/auth/register");
       }
 
-      // التحقق من طول كلمة المرور
-      if (password.length < 6) {
+      // Stronger password policy
+      const pwMinLength = 8;
+      const hasUpper = /[A-Z]/.test(password);
+      const hasLower = /[a-z]/.test(password);
+      const hasNumber = /\d/.test(password);
+      const hasSymbol = /[^A-Za-z0-9]/.test(password);
+      if (
+        password.length < pwMinLength ||
+        !hasUpper ||
+        !hasLower ||
+        !hasNumber ||
+        !hasSymbol
+      ) {
+        console.error(
+          "❌ [REGISTER ERROR] Password does not meet complexity requirements",
+        );
         req.flash(
           "error",
-          getTranslatedMessage("password_min_length", req, res)
+          getTranslatedMessage("password_requirements", req, res) ||
+            "Password must be at least 8 characters and include uppercase, lowercase, a number and a symbol.",
         );
         return res.redirect("/auth/register");
       }
 
-      // التحقق من وجود المستخدم
-      const existingUser = await User.findByEmail(email);
-      if (existingUser) {
+      // Local registration: create local user, profile and credentials
+      try {
+        // Create auth_users record
+        const accLevel = "registered";
+        const userData = {
+          email,
+          name,
+          role: "user",
+          account_level: accLevel,
+          is_sso_user: false,
+          created_at: new Date(),
+          updated_at: new Date(),
+        };
+
+        let existingUser = await AuthUsersRepository.findByEmail(email);
+        if (existingUser) {
+          console.error("❌ [REGISTER ERROR] Email already in use:", email);
+          req.flash(
+            "error",
+            getTranslatedMessage("email_in_use", req, res) ||
+              "Email is already in use",
+          );
+          return res.redirect("/auth/register");
+        }
+
+        // Check password against HaveIBeenPwned (k-anonymity) before creating the account
+        try {
+          const crypto = await import("crypto");
+          const sha1 = crypto
+            .createHash("sha1")
+            .update(password, "utf8")
+            .digest("hex")
+            .toUpperCase();
+          const prefix = sha1.substring(0, 5);
+          const suffix = sha1.substring(5);
+          const hibpRes = await fetch(
+            `https://api.pwnedpasswords.com/range/${prefix}`,
+          );
+          if (hibpRes.ok) {
+            const text = await hibpRes.text();
+            const found = text
+              .split("\n")
+              .some(
+                (line) => line.split(":")[0].trim().toUpperCase() === suffix,
+              );
+            if (found) {
+              console.error(
+                "❌ [REGISTER ERROR] Password found in HIBP breaches",
+              );
+              req.flash(
+                "error",
+                getTranslatedMessage("password_pwned", req, res) ||
+                  "This password has appeared in data breaches. Please choose a different password.",
+              );
+              return res.redirect("/auth/register");
+            }
+          } else {
+            console.warn(
+              "⚠️ [REGISTER WARNING] HIBP lookup failed; proceeding with registration",
+            );
+          }
+        } catch (hibpErr) {
+          console.warn(
+            "⚠️ [REGISTER WARNING] Error checking HIBP:",
+            hibpErr.message || hibpErr,
+          );
+        }
+
+        const createdUser = await AuthUsersRepository.create(userData);
+
+        // Create user profile
+        try {
+          await UserProfileRepository.create({
+            user_id: createdUser.id,
+            full_name: name,
+            email: email,
+            created_at: new Date(),
+            updated_at: new Date(),
+          });
+        } catch (profileErr) {
+          console.warn(
+            "⚠️ [REGISTER WARNING] Profile creation warning:",
+            profileErr.message,
+          );
+        }
+
+        // Create credentials (password hash)
+        try {
+          const hash = await bcrypt.hash(password, 12);
+          const existingCred = await AuthCredentialsRepository.findByUserId(
+            createdUser.id,
+          );
+          if (existingCred) {
+            await AuthCredentialsRepository.updateByUserId(createdUser.id, {
+              password_hash: hash,
+            });
+          } else {
+            await AuthCredentialsRepository.create({
+              user_id: createdUser.id,
+              password_hash: hash,
+              created_at: new Date(),
+              updated_at: new Date(),
+            });
+          }
+        } catch (credErr) {
+          console.error(
+            "❌ [REGISTER ERROR] Failed to create credentials:",
+            credErr.message,
+          );
+          req.flash(
+            "error",
+            getTranslatedMessage("registration_error", req, res),
+          );
+          return res.redirect("/auth/register");
+        }
+
+        // Instead of immediate auto-login, require email verification.
+        try {
+          // ensure updated_at is set on the newly created user (no 'unverified' enum in schema)
+          await AuthUsersRepository.update(createdUser.id, {
+            updated_at: new Date(),
+          });
+
+          const tokenRecord = await verificationStore.createToken(
+            createdUser.id,
+            email,
+            24 * 60, // 24 hours
+          );
+
+          const verificationUrl = `${
+            process.env.BASE_URL || `${req.protocol}://${req.get("host")}`
+          }/auth/verify-email?token=${tokenRecord.token}`;
+
+          const sent = await emailVerificationService.sendVerificationEmail(
+            email,
+            verificationUrl,
+            name,
+            req.query.lang || req.cookies?.lang || "en",
+          );
+
+          if (!sent) {
+            console.warn(
+              "⚠️ [REGISTER WARNING] Failed to send verification email",
+            );
+            req.flash(
+              "info",
+              getTranslatedMessage("check_email_for_verification", req, res),
+            );
+            return res.redirect("/auth/login");
+          }
+
+          req.flash(
+            "success",
+            getTranslatedMessage("check_email_for_verification", req, res),
+          );
+          return res.redirect("/auth/login");
+        } catch (e) {
+          console.error(
+            "❌ [REGISTER ERROR] Failed during verification flow:",
+            e && e.message,
+          );
+          req.flash(
+            "error",
+            getTranslatedMessage("registration_error", req, res),
+          );
+          return res.redirect("/auth/register");
+        }
+      } catch (err) {
+        console.error(
+          "❌ [REGISTER ERROR] Unexpected registration error:",
+          err.message,
+        );
         req.flash(
           "error",
-          getTranslatedMessage("email_already_used", req, res)
+          getTranslatedMessage("registration_error", req, res),
         );
         return res.redirect("/auth/register");
       }
 
-      // إنشاء مستخدم جديد
-      const newUser = await User.create({
-        name,
-        email,
-        password,
-        user_metadata: { role: "user" },
-      });
-
-      req.logIn(newUser, (err) => {
-        if (err) throw err;
-        req.flash(
-          "success",
-          getTranslatedMessage("registration_success", req, res)
-        );
-        res.redirect("/home");
-      });
+      req.flash(
+        "success",
+        getTranslatedMessage("registration_success", req, res),
+      );
+      res.redirect("/user-dashboard");
     } catch (error) {
-      console.error("Registration error:", error);
+      console.error(
+        "❌ [REGISTER ERROR] Unexpected registration error:",
+        error.message,
+      );
       req.flash("error", getTranslatedMessage("registration_error", req, res));
       res.redirect("/auth/register");
     }
   },
 
-  // تسجيل الدخول محلي مع وظيفة Remember Me
-  login: (req, res, next) => {
-    const currentLang = getCurrentLanguage(req, res);
+  // 3. دالة موحدة لبدء المصادقة الاجتماعية (OAuth Providers)
+  socialLogin: async (req, res) => {
+    const { provider } = req.params;
+    const allowedProviders = ["google", "github", "discord"];
 
-    passport.authenticate("local", (err, user, info) => {
-      if (err) return next(err);
-      if (!user) {
-        let errorMessageKey = info?.message || "invalid_email_password";
-        let errorMessage = getTranslatedMessage(errorMessageKey, req, res);
+    if (!allowedProviders.includes(provider)) {
+      console.error("❌ [SOCIAL LOGIN ERROR] Invalid provider:", provider);
+      req.flash("error", getTranslatedMessage("invalid_provider", req, res));
+      return res.redirect("/auth/login");
+    }
 
-        // ملاحظة: إذا كنت لا تستخدم info.message كـ key، فيجب عليك إرجاع key من passport.js
-        // وليس النص الكامل. في حالتك، أنت تُرجع 'social_account_error' كـ key
-        // لذلك هذا الإصلاح مناسب.
+    // Build provider URL using the same server-side helper logic as `/auth-accounts`
+    try {
+      const frontendBase =
+        process.env.FRONTEND_URL || `${req.protocol}://${req.get("host")}`;
+      const redirectTo = `${frontendBase.replace(/\/$/, "")}/auth/accounts`;
 
-        req.flash("error", errorMessage);
+      let url = null;
+      if (provider === "google") {
+        const params = new URLSearchParams({
+          client_id: process.env.GOOGLE_CLIENT_ID,
+          redirect_uri: process.env.GOOGLE_REDIRECT_URI,
+          response_type: "code",
+          scope: "openid email profile",
+          access_type: "offline",
+          prompt: "consent",
+        });
+        url = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
+      } else if (provider === "github") {
+        const params = new URLSearchParams({
+          client_id: process.env.GITHUB_CLIENT_ID,
+          redirect_uri: process.env.GITHUB_REDIRECT_URI,
+          scope: "read:user user:email",
+          allow_signup: "true",
+        });
+        url = `https://github.com/login/oauth/authorize?${params.toString()}`;
+      } else if (provider === "discord") {
+        const params = new URLSearchParams({
+          client_id: process.env.DISCORD_CLIENT_ID,
+          redirect_uri: process.env.DISCORD_REDIRECT_URI,
+          response_type: "code",
+          scope: "identify email",
+        });
+        url = `https://discord.com/api/oauth2/authorize?${params.toString()}`;
+      }
+
+      if (!url) {
+        req.flash("error", getTranslatedMessage("invalid_provider", req, res));
         return res.redirect("/auth/login");
       }
-      req.logIn(user, (err) => {
-        if (err) return next(err);
 
-        if (req.body.remember) {
-          req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000;
-        } else {
-          req.session.cookie.expires = false;
-        }
-
-        req.flash("success", getTranslatedMessage("login_success", req, res));
-
-        if (user.user_metadata?.role === "admin") {
-          return res.redirect("/admin/dashboard");
-        } else {
-          return res.redirect("/home");
-        }
-      });
-    })(req, res, next);
+      return res.redirect(url);
+    } catch (error) {
+      console.error(
+        "❌ [SOCIAL LOGIN ERROR] Unexpected OAuth error:",
+        error.message,
+      );
+      req.flash("error", getTranslatedMessage("unexpected_error", req, res));
+      res.redirect("/auth/login");
+    }
   },
 
-  // تسجيل الخروج
-  logout: (req, res) => {
-    req.logout((err) => {
-      if (err) {
-        return next(err);
+  // 4. معالجة callback من المصادقة الاجتماعية
+  handleCallback: async (req, res) => {
+    try {
+      // Expect server-side OAuth flow to set `auth_token` cookie.
+      const token =
+        req.cookies && (req.cookies.auth_token || req.cookies["auth_token"]);
+      if (!token) {
+        console.error(
+          "❌ [CALLBACK ERROR] No auth token present after OAuth callback",
+        );
+        req.flash("error", "فشل في المصادقة الاجتماعية.");
+        return res.redirect("/auth/login");
       }
+
+      let payload;
+      try {
+        payload = jwt.verify(token, process.env.JWT_SECRET || "secret");
+      } catch (e) {
+        console.error("❌ [CALLBACK ERROR] Invalid auth token:", e.message);
+        req.flash("error", "فشل في المصادقة الاجتماعية.");
+        return res.redirect("/auth/login");
+      }
+
+      const userId = payload.id || payload.sub || payload.user_id;
+      if (!userId) {
+        req.flash("error", "فشل في المصادقة الاجتماعية.");
+        return res.redirect("/auth/login");
+      }
+
+      // Load user from local DB and sync basic details
+      const user = await AuthUsersRepository.findById(userId);
+      if (!user) {
+        req.flash("error", "فشل في المصادقة الاجتماعية.");
+        return res.redirect("/auth/login");
+      }
+
+      // Build flattened user for session
+      let userMeta = user.user_metadata || user.raw_user_meta_data || {};
+      if (typeof userMeta === "string") {
+        try {
+          userMeta = JSON.parse(userMeta);
+        } catch (e) {
+          userMeta = {};
+        }
+      }
+
+      const flattenedUser = {
+        id: user.id,
+        name:
+          user.name ||
+          userMeta?.full_name ||
+          userMeta?.name ||
+          user.email ||
+          "",
+        email: user.email,
+        avatar:
+          userMeta?.avatar_url || userMeta?.picture || user.avatar_url || null,
+        isAuthenticated: true,
+      };
+
+      try {
+        req.session.user = flattenedUser;
+      } catch (e) {
+        console.warn("Warning: failed to persist user to session:", e.message);
+      }
+
+      // Ensure profile exists
+      const profile = await UserProfileRepository.findByUserId(user.id);
+      if (!profile) {
+        await UserProfileRepository.create({
+          user_id: user.id,
+          full_name: flattenedUser.name,
+          email: flattenedUser.email,
+          avatar_url: flattenedUser.avatar,
+          created_at: new Date(),
+          updated_at: new Date(),
+        });
+      }
+
+      const isAdmin =
+        String(user.role || "").toLowerCase() === "admin" ||
+        user.is_super_admin === true ||
+        String(userMeta.role || "").toLowerCase() === "admin" ||
+        String(userMeta.user_role || "").toLowerCase() === "admin" ||
+        userMeta.is_super_admin === true;
+
+      req.flash("success", "تم تسجيل الدخول بنجاح!");
+
+      if (isAdmin) {
+        return res.redirect("/admin-dashboard");
+      }
+
+      return res.redirect("/home");
+    } catch (error) {
+      console.error(
+        "❌ [CALLBACK ERROR] Unexpected callback error:",
+        error.message,
+      );
+      req.flash("error", "حدث خطأ أثناء معالجة المصادقة.");
+      res.redirect("/auth/login");
+    }
+  },
+
+  // 8. معالجة تسجيل الخروج - محدث
+  logout: async (req, res) => {
+    try {
+      // Clear local auth token cookie and destroy session
+      res.clearCookie("auth_token");
+      try {
+        req.session.destroy((err) => {
+          if (err) {
+            console.error(
+              "❌ [LOGOUT ERROR] Session destruction error:",
+              err.message,
+            );
+          }
+          res.redirect("/");
+        });
+      } catch (e) {
+        console.error(
+          "❌ [LOGOUT ERROR] Session destroy exception:",
+          e.message,
+        );
+        return res.redirect("/");
+      }
+    } catch (error) {
+      console.error(
+        "❌ [LOGOUT ERROR] Unexpected logout error:",
+        error.message,
+      );
       res.redirect("/");
-    });
+    }
   },
 
-  // تسجيل الدخول بـ Google
-  googleAuth: passport.authenticate("google", {
-    scope: ["profile", "email"],
-  }),
-
-  // رد الاتصال من Google
-  googleCallback: (req, res, next) => {
-    const currentLang = getCurrentLanguage(req, res);
-
-    passport.authenticate("google", (err, user, info) => {
-      if (err) {
-        console.error("Google auth error:", err);
-        req.flash("error", getTranslatedMessage("google_auth_error", req, res));
-        return res.redirect("/auth/login");
-      }
-      if (!user) {
-        req.flash("error", getTranslatedMessage("auth_failed", req, res));
-        return res.redirect("/auth/login");
-      }
-      req.logIn(user, (err) => {
-        if (err) return next(err);
-        req.flash(
-          "success",
-          getTranslatedMessage("google_login_success", req, res)
-        );
-
-        if (user.user_metadata?.role === "admin") {
-          return res.redirect("/admin/dashboard");
-        } else {
-          return res.redirect("/home");
+  // 8b. تسجيل الخروج من جميع الأجهزة (حذف جميع الجلسات المرتبطة بالمستخدم)
+  logoutAll: async (req, res) => {
+    try {
+      let userId = req.user?.id || null;
+      if (!userId) {
+        // try to obtain from jwt cookie as fallback
+        const token =
+          req.cookies["sb-access-token"] || req.cookies["auth_token"];
+        if (token) {
+          try {
+            const payload = jwt.verify(
+              token,
+              process.env.JWT_SECRET || "secret",
+            );
+            userId = payload.userId || payload.id || null;
+          } catch (e) {}
         }
-      });
-    })(req, res, next);
+      }
+
+      if (!userId) {
+        req.flash("error", "غير مصرح");
+        return res.redirect("/");
+      }
+
+      try {
+        const SessionsRepository =
+          await import("../infra/drizzle/repositories/SessionsRepository.js").then(
+            (m) => m.default,
+          );
+        await SessionsRepository.deleteByUserId(userId);
+      } catch (e) {
+        console.warn("[LOGOUT ALL] Failed to remove sessions:", e && e.message);
+      }
+
+      // Clear cookies and destroy express session
+      res.clearCookie("sb-access-token");
+      res.clearCookie("auth_token");
+      res.clearCookie("sb-refresh-token");
+      res.clearCookie("session_id");
+
+      try {
+        req.session.destroy(() => {});
+      } catch (e) {}
+
+      req.flash("success", "تم تسجيل الخروج من جميع الأجهزة.");
+      return res.redirect("/");
+    } catch (error) {
+      console.error("❌ [LOGOUT ALL ERROR]", error && error.message);
+      return res.redirect("/");
+    }
   },
 
-  // تسجيل الدخول بـ GitHub
-  githubAuth: passport.authenticate("github", {
-    scope: ["user:email"],
-  }),
-
-  // رد الاتصال من GitHub
-  githubCallback: (req, res, next) => {
-    const currentLang = getCurrentLanguage(req, res);
-
-    passport.authenticate("github", (err, user, info) => {
-      if (err) {
-        console.error("GitHub auth error:", err);
-        req.flash("error", getTranslatedMessage("github_auth_error", req, res));
+  // 14. حذف الحساب بشكل دائم (يتطلب التحقق بكلمة المرور المحلية)
+  deleteAccount: async (req, res) => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        req.flash("error", "غير مصرح");
         return res.redirect("/auth/login");
       }
-      if (!user) {
-        req.flash("error", getTranslatedMessage("auth_failed", req, res));
-        return res.redirect("/auth/login");
-      }
-      req.logIn(user, (err) => {
-        if (err) return next(err);
+
+      const { password } = req.body;
+      const creds = await AuthCredentialsRepository.findByUserId(userId);
+      if (!creds || !creds.password_hash) {
+        // For SSO-only accounts we refuse deletion without contacting support
         req.flash(
-          "success",
-          getTranslatedMessage("github_login_success", req, res)
+          "error",
+          "لا يمكن حذف الحساب المرتبط بحساب خارجي دون التحقق. يرجى إزالة الحساب المرتبط أولاً أو الاتصال بالدعم.",
         );
+        return res.redirect("/user-dashboard/settings");
+      }
 
-        const userRole = user.role || user.user_metadata?.role;
-        if (userRole === "admin") {
-          return res.redirect("/admin/dashboard");
-        } else {
-          return res.redirect("/home");
+      const valid = await bcrypt.compare(password || "", creds.password_hash);
+      if (!valid) {
+        req.flash("error", getTranslatedMessage("login_error", req, res));
+        return res.redirect("/user-dashboard/settings");
+      }
+
+      // Delete related records via repositories
+      try {
+        const SessionsRepository =
+          await import("../infra/drizzle/repositories/SessionsRepository.js").then(
+            (m) => m.default,
+          );
+        const SocialAccountsRepository =
+          await import("../infra/drizzle/repositories/SocialAccountsRepository.js").then(
+            (m) => m.default,
+          );
+        const UserProfileRepository =
+          await import("../infra/drizzle/repositories/UserProfileRepository.js").then(
+            (m) => m.default,
+          );
+
+        await SessionsRepository.deleteByUserId(userId);
+        const social = await SocialAccountsRepository.findByUserId(userId);
+        if (Array.isArray(social)) {
+          for (const s of social) {
+            try {
+              await SocialAccountsRepository.delete(s.id);
+            } catch (e) {}
+          }
         }
-      });
-    })(req, res, next);
+        const profile = await UserProfileRepository.findByUserId(userId);
+        if (profile && profile.profile_id) {
+          await UserProfileRepository.delete(profile.profile_id);
+        }
+
+        // delete credentials and the auth user
+        await AuthCredentialsRepository.deleteByUserId(userId);
+        await AuthUsersRepository.delete(userId);
+      } catch (err) {
+        console.error(
+          "❌ [DELETE ACCOUNT ERROR] Failed to remove related data:",
+          err && err.message,
+        );
+        req.flash("error", "فشل في حذف الحساب. حاول مرة أخرى لاحقاً.");
+        return res.redirect("/user-dashboard/settings");
+      }
+
+      // clear cookies and session
+      res.clearCookie("sb-access-token");
+      res.clearCookie("auth_token");
+      res.clearCookie("sb-refresh-token");
+      res.clearCookie("session_id");
+      try {
+        req.session.destroy(() => {});
+      } catch (e) {}
+
+      req.flash("success", "تم حذف الحساب بنجاح.");
+      return res.redirect("/");
+    } catch (error) {
+      console.error("❌ [DELETE ACCOUNT ERROR]", error && error.message);
+      req.flash("error", getTranslatedMessage("unexpected_error", req, res));
+      return res.redirect("/user-dashboard/settings");
+    }
   },
 
-  // وظيفة نسيان كلمة المرور
+  // 9. استعادة كلمة المرور - محدث
   forgotPassword: async (req, res) => {
     try {
       const { email } = req.body;
-      const currentLang = getCurrentLanguage(req, res);
 
-      // التحقق من وجود البريد الإلكتروني
       if (!email) {
+        console.error("❌ [FORGOT PASSWORD ERROR] Email required");
         req.flash("error", getTranslatedMessage("email_required", req, res));
         return res.redirect("/auth/forgot-password");
       }
 
-      const user = await User.findByEmail(email);
+      try {
+        // Create a password reset token using our verification store and send reset URL
+        const user = await AuthUsersRepository.findByEmail(email);
+        // Always show the generic message regardless of whether the user exists
+        const genericMsg = getTranslatedMessage("reset_sent", req, res);
 
-      if (!user) {
-        req.flash(
-          "success",
-          getTranslatedMessage("reset_email_sent", req, res)
+        if (!user) {
+          console.log(
+            "ℹ️ [FORGOT PASSWORD] User not found, showing generic message",
+          );
+          req.flash("info", genericMsg);
+          return res.render("pages/auth/forgot-password", {
+            messages: {
+              error: req.flash("error"),
+              info: req.flash("info"),
+              success: req.flash("success"),
+            },
+            currentLang: req.query.lang || req.cookies?.lang || "en",
+            htmlLang: req.query.lang || req.cookies?.lang || "en",
+            dir:
+              (req.query.lang || req.cookies?.lang || "en") === "ar"
+                ? "rtl"
+                : "ltr",
+          });
+        }
+
+        const tokenRecord = await verificationStore.createToken(
+          user.id,
+          email,
+          60, // expiry in minutes
         );
-        return res.redirect("/auth/forgot-password");
-      }
 
-      // ✅ الكشف عن نوع الحساب
-      if (user.provider !== "local") {
-        const providerName =
-          user.provider === "google"
-            ? "Google"
-            : user.provider === "github"
-            ? "GitHub"
-            : user.provider;
-        req.flash(
-          "error",
-          getTranslatedMessage("provider_account_message", req, res, {
-            provider: providerName,
-          })
+        const resetUrl = `${
+          process.env.BASE_URL || `${req.protocol}://${req.get("host")}`
+        }/auth/reset-password?token=${tokenRecord.token}`;
+
+        await emailService.sendPasswordReset(
+          email,
+          resetUrl,
+          req.query.lang || req.cookies?.lang || "en",
         );
-        return res.redirect("/auth/forgot-password");
+
+        console.log("✅ [FORGOT PASSWORD] Reset email sent via local flow");
+        req.flash("info", genericMsg);
+        return res.render("pages/auth/forgot-password", {
+          messages: {
+            error: req.flash("error"),
+            info: req.flash("info"),
+            success: req.flash("success"),
+          },
+          currentLang: req.query.lang || req.cookies?.lang || "en",
+          htmlLang: req.query.lang || req.cookies?.lang || "en",
+          dir:
+            (req.query.lang || req.cookies?.lang || "en") === "ar"
+              ? "rtl"
+              : "ltr",
+        });
+      } catch (error) {
+        console.error(
+          "❌ [FORGOT PASSWORD ERROR] Unexpected error:",
+          error.message,
+        );
+        req.flash(
+          "info",
+          "تم استلام طلبك. إذا كان البريد الإلكتروني مسجلاً، فسيتم إرسال رابط الاستعادة.",
+        );
+        return res.render("pages/auth/forgot-password", {
+          messages: {
+            error: req.flash("error"),
+            info: req.flash("info"),
+            success: req.flash("success"),
+          },
+          currentLang: req.query.lang || req.cookies?.lang || "en",
+          htmlLang: req.query.lang || req.cookies?.lang || "en",
+          dir:
+            (req.query.lang || req.cookies?.lang || "en") === "ar"
+              ? "rtl"
+              : "ltr",
+        });
       }
-
-      // إنشاء رمز إعادة التعيين
-      const resetToken = crypto.randomBytes(32).toString("hex");
-      const resetTokenExpiry = Date.now() + 3600000; // ساعة واحدة
-
-      // تحديث المستخدم في قاعدة البيانات باستخدام Supabase
-      const { error } = await supabase
-        .from("users")
-        .update({
-          resetPasswordToken: resetToken,
-          resetPasswordExpires: new Date(resetTokenExpiry).toISOString(),
-        })
-        .eq("id", user.id);
-
-      if (error) {
-        throw error;
-      }
-
-      // إرسال البريد الإلكتروني
-      const resetUrl = `${req.protocol}://${req.get(
-        "host"
-      )}/auth/reset-password/${resetToken}`;
-      await emailService.sendPasswordReset(email, resetUrl);
-
-      req.flash("success", getTranslatedMessage("reset_link_sent", req, res));
-      res.redirect("/auth/forgot-password");
     } catch (error) {
-      console.error("Forgot password error:", error);
-      req.flash(
-        "error",
-        getTranslatedMessage("request_processing_error", req, res)
+      console.error(
+        "❌ [FORGOT PASSWORD ERROR] Unexpected error:",
+        error.message,
       );
-      res.redirect("/auth/forgot-password");
+      req.flash(
+        "info",
+        "تم استلام طلبك. إذا كان البريد الإلكتروني مسجلاً، فسيتم إرسال رابط الاستعادة.",
+      );
+      return res.render("pages/auth/forgot-password", {
+        messages: {
+          error: req.flash("error"),
+          info: req.flash("info"),
+          success: req.flash("success"),
+        },
+        currentLang: req.query.lang || req.cookies?.lang || "en",
+        htmlLang: req.query.lang || req.cookies?.lang || "en",
+        dir:
+          (req.query.lang || req.cookies?.lang || "en") === "ar"
+            ? "rtl"
+            : "ltr",
+      });
     }
   },
 
-  // معالجة إعادة تعيين كلمة المرور
+  // 10. تحديث كلمة المرور
   resetPassword: async (req, res) => {
     try {
-      const currentLang = getCurrentLanguage(req, res);
       const { password, confirmPassword } = req.body;
 
-      // التحقق من تطابق كلمات المرور
+      if (!password || !confirmPassword) {
+        console.error("❌ [RESET PASSWORD ERROR] Password fields required");
+        req.flash("error", getTranslatedMessage("password_required", req, res));
+        return res.redirect("/auth/reset-password");
+      }
+
       if (password !== confirmPassword) {
+        console.error("❌ [RESET PASSWORD ERROR] Passwords do not match");
         req.flash(
           "error",
-          getTranslatedMessage("passwords_not_match", req, res)
+          getTranslatedMessage("passwords_not_match", req, res),
         );
-        return res.redirect(`/auth/reset-password/${req.params.token}`);
+        return res.redirect("/auth/reset-password");
       }
 
-      // التحقق من طول كلمة المرور
-      if (password.length < 6) {
-        req.flash(
-          "error",
-          getTranslatedMessage("password_min_length", req, res)
+      try {
+        // If user is authenticated, update their password.
+        let userId = req.user?.id || null;
+
+        // If not authenticated, expect a token param (from verificationStore)
+        const token = req.query.token || req.body.token;
+        if (!userId && !token) {
+          req.flash(
+            "error",
+            getTranslatedMessage("unexpected_error", req, res),
+          );
+          return res.redirect("/auth/reset-password");
+        }
+
+        if (!userId) {
+          const { data, error } = await verificationStore.findByToken(token);
+          if (error || !data) {
+            req.flash(
+              "error",
+              getTranslatedMessage("unexpected_error", req, res),
+            );
+            return res.redirect("/auth/reset-password");
+          }
+
+          if (new Date(data.expires_at) < new Date()) {
+            req.flash("error", "رابط الاستعادة منتهي الصلاحية.");
+            return res.redirect("/auth/reset-password");
+          }
+
+          userId = data.user_id;
+
+          // remove token after use
+          await verificationStore.deleteById(data.id);
+        }
+
+        const hash = await bcrypt.hash(password, 12);
+        const existing = await AuthCredentialsRepository.findByUserId(userId);
+        if (existing) {
+          await AuthCredentialsRepository.updateByUserId(userId, {
+            password_hash: hash,
+          });
+        } else {
+          await AuthCredentialsRepository.create({
+            user_id: userId,
+            password_hash: hash,
+            created_at: new Date(),
+            updated_at: new Date(),
+          });
+        }
+
+        console.log("✅ [RESET PASSWORD] Password updated successfully");
+        // Auto-login the user by issuing a new JWT
+        try {
+          const accUser = await AuthUsersRepository.findById(userId);
+          const role = accUser?.role || accUser?.user_metadata?.role || "user";
+          const accountLevel = accUser?.account_level || "registered";
+          const token = jwt.sign(
+            { userId: userId, role: role, account_level: accountLevel },
+            process.env.JWT_SECRET || "secret",
+            { expiresIn: "7d" },
+          );
+
+          res.cookie("sb-access-token", token, {
+            maxAge: 1000 * 60 * 60 * 24 * 7,
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+            path: "/",
+          });
+
+          // Backward compatibility
+          res.cookie("auth_token", token, {
+            maxAge: 1000 * 60 * 60 * 24 * 7,
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+            path: "/",
+          });
+        } catch (e) {
+          console.error(
+            "❌ [RESET PASSWORD] Failed to issue token after reset:",
+            e.message,
+          );
+        }
+
+        req.flash("success", getTranslatedMessage("reset_success", req, res));
+        return res.redirect("/user-dashboard");
+      } catch (error) {
+        console.error(
+          "❌ [RESET PASSWORD ERROR] Unexpected error:",
+          error.message,
         );
-        return res.redirect(`/auth/reset-password/${req.params.token}`);
+        req.flash("error", getTranslatedMessage("unexpected_error", req, res));
+        return res.redirect("/auth/reset-password");
       }
+    } catch (error) {
+      console.error(
+        "❌ [RESET PASSWORD ERROR] Unexpected error:",
+        error.message,
+      );
+      req.flash("error", getTranslatedMessage("unexpected_error", req, res));
+      res.redirect("/auth/reset-password");
+    }
+  },
 
-      const { data: user, error: findError } = await supabase
-        .from("users")
-        .select("*")
-        .eq("resetPasswordToken", req.params.token)
-        .gt("resetPasswordExpires", new Date().toISOString())
-        .single();
-
-      if (findError || !user) {
-        req.flash(
-          "error",
-          getTranslatedMessage("invalid_reset_token", req, res)
-        );
-        return res.redirect("/auth/forgot-password");
-      }
-
-      // تجزئة كلمة المرور الجديدة
-      const hashedPassword = await bcrypt.hash(password, 12);
-
-      // تحديث كلمة المرور وإزالة رمز إعادة التعيين
-      const { error: updateError } = await supabase
-        .from("users")
-        .update({
-          password: hashedPassword,
-          resetPasswordToken: null,
-          resetPasswordExpires: null,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", user.id);
-
-      if (updateError) {
-        throw updateError;
-      }
-
-      req.flash(
-        "success",
-        getTranslatedMessage("password_reset_success", req, res)
+  // 11. عرض صفحة حسابات المصادقة
+  showAuthAccounts: (req, res) => {
+    try {
+      res.render("pages/auth/auth-accounts", {
+        messages: {
+          error: req.flash("error"),
+          success: req.flash("success"),
+          info: req.flash("info"),
+        },
+        currentLang: req.query.lang || req.cookies?.lang || "en",
+        htmlLang: req.query.lang || req.cookies?.lang || "en",
+        dir:
+          (req.query.lang || req.cookies?.lang || "en") === "ar"
+            ? "rtl"
+            : "ltr",
+      });
+    } catch (error) {
+      console.error(
+        "❌ [SHOW AUTH ACCOUNTS ERROR] Rendering error:",
+        error.message,
       );
       res.redirect("/auth/login");
-    } catch (error) {
-      console.error("Reset password error:", error);
+    }
+  },
+
+  // 12. التحقق من البريد الإلكتروني عبر رمز - محدث
+  verifyEmail: async (req, res) => {
+    try {
+      const { token } = req.query;
+      if (!token) {
+        console.error("❌ [VERIFY EMAIL ERROR] Token required");
+        req.flash("error", getTranslatedMessage("invalid_provider", req, res));
+        return res.redirect("/auth/login");
+      }
+
+      const { data, error } = await verificationStore.findByToken(token);
+      if (error || !data) {
+        console.error("❌ [VERIFY EMAIL ERROR] Token not found or invalid");
+        req.flash("error", getTranslatedMessage("unexpected_error", req, res));
+        return res.redirect("/auth/login");
+      }
+
+      // check expiration
+      if (new Date(data.expires_at) < new Date()) {
+        console.error("❌ [VERIFY EMAIL ERROR] Token expired");
+        req.flash("error", "رابط التحقق منتهي الصلاحية. يرجى طلب رابط جديد.");
+        return res.redirect("/auth/login");
+      }
+
+      // Mark user email as confirmed in local DB
+      await AuthUsersRepository.confirmEmail(data.user_id);
+
+      // remove token
+      await verificationStore.deleteById(data.id);
+
+      // Sync local auth_users account_level
+      try {
+        const accUser = await AuthUsersRepository.findById(data.user_id);
+        if (accUser) {
+          await AuthUsersRepository.update(data.user_id, {
+            account_level: "verified_email",
+            updated_at: new Date(),
+          });
+        }
+      } catch (syncErr) {
+        console.error(
+          "⚠️ [VERIFY EMAIL WARNING] Failed to update local account_level:",
+          syncErr.message,
+        );
+      }
+
+      console.log("✅ [VERIFY EMAIL] Email verified successfully");
       req.flash(
-        "error",
-        getTranslatedMessage("reset_password_error", req, res)
+        "success",
+        getTranslatedMessage("verification_success", req, res),
       );
-      res.redirect("/auth/forgot-password");
+      return res.redirect("/");
+    } catch (error) {
+      console.error("❌ [VERIFY EMAIL ERROR] Unexpected error:", error.message);
+      req.flash("error", getTranslatedMessage("unexpected_error", req, res));
+      return res.redirect("/auth/login");
+    }
+  },
+
+  // Verify a password reset token (used by client to pre-validate token)
+  verifyResetToken: async (req, res) => {
+    try {
+      const { token } = req.query;
+      if (!token)
+        return res
+          .status(400)
+          .json({ success: false, error: "Token required" });
+
+      const { data, error } = await verificationStore.findByToken(token);
+      if (error || !data)
+        return res
+          .status(404)
+          .json({ success: false, error: "Token not found" });
+
+      if (new Date(data.expires_at) < new Date())
+        return res.status(410).json({ success: false, error: "Token expired" });
+
+      return res.json({ success: true, message: "Token valid" });
+    } catch (err) {
+      console.error("❌ [VERIFY RESET TOKEN ERROR]", err && err.message);
+      return res.status(500).json({ success: false, error: err.message });
+    }
+  },
+
+  // 13. Issue short-lived email verification code for sensitive operations
+  issueEmailVerification: async (req, res) => {
+    try {
+      // Expect authenticateToken middleware to set req.user
+      const user = req.user;
+      if (!user)
+        return res.status(401).json({ success: false, error: "Unauthorized" });
+
+      const { email } = req.body;
+      const targetEmail = email || user.email;
+
+      const tokenRecord = await verificationStore.createToken(
+        user.id,
+        targetEmail,
+        15,
+      ); // 15 minutes
+
+      if (!tokenRecord) {
+        return res.status(500).json({
+          success: false,
+          error: "Failed to create verification token",
+        });
+      }
+
+      const verificationUrl = `${req.protocol}://${req.get(
+        "host",
+      )}/auth/verify-email?token=${tokenRecord.token}`;
+
+      const fullname =
+        user.user_metadata?.full_name ||
+        user.user_metadata?.fullName ||
+        user.email;
+      const sent = await emailVerificationService.sendVerificationEmail(
+        targetEmail,
+        verificationUrl,
+        fullname,
+        req.query.lang || req.cookies?.lang || "en",
+      );
+
+      if (!sent) {
+        return res
+          .status(500)
+          .json({ success: false, error: "Failed to send verification email" });
+      }
+
+      return res.json({ success: true, message: "Verification email sent" });
+    } catch (error) {
+      console.error("❌ [ISSUE EMAIL VERIFICATION ERROR]", error.message);
+      return res.status(500).json({ success: false, error: error.message });
     }
   },
 };

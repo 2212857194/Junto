@@ -1,0 +1,224 @@
+{
+  "missing_fields": "جميع الحقول مطلوبة.",
+  "login_error": "خطأ في تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور.",
+  "login_success": "تم تسجيل الدخول بنجاح!",
+  "passwords_not_match": "كلمتا المرور غير متطابقتين.",
+  "registration_success": "تم التسجيل بنجاح!",
+  "registration_error": "حدث خطأ أثناء التسجيل.",
+  "check_email_for_verification": "يرجى التحقق من بريدك الإلكتروني لإكمال التسجيل.",
+  "phone_required": "رقم الهاتف مطلوب.",
+  "otp_sent": "تم إرسال رمز التحقق إلى هاتفك.",
+  "phone_otp_required": "رقم الهاتف ورمز التحقق مطلوبان.",
+  "invalid_provider": "مزود مصادقة غير مدعوم.",
+  "password_short": "كلمة المرور يجب أن تكون 6 أحرف على الأقل.",
+  "email_required": "البريد الإلكتروني مطلوب.",
+  "password_required": "كلمتا المرور مطلوبتان.",
+  "reset_sent": "تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.",
+  "email_send_failed": "فشل في إرسال رسالة التأكيد. يرجى التحقق من إعدادات البريد الإلكتروني.",
+  "reset_success": "تم تحديث كلمة المرور بنجاح.",
+  "unexpected_error": "حدث خطأ غير متوقع. يرجى المحاولة لاحقاً.",
+  "verification_success": "تم التحقق من بريدك الإلكتروني بنجاح!",
+
+  "auth": {
+    "user_not_found": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+    "login_success": "لقد تم تسجيل دخولك بنجاح."
+  },
+
+  "workspace": {
+    "not_authorized": "أنت غير مخول لعرض هذه المساحة."
+  }
+  ,
+  "access_denied_page": "ليس لديك صلاحية الوصول لهذه الصفحة.",
+  "already_logged_in": "أنت مسجل الدخول بالفعل.",
+  "login_required": "يرجى تسجيل الدخول للوصول لهذه الصفحة.",
+  "session_expired": "انتهت صلاحية الجلسة، يرجى تسجيل الدخول مجدداً.",
+  "unexpected_auth_error": "حدث خطأ غير متوقع في المصادقة.",
+  "unauthorized": "غير مصرح",
+  "internal_server_error": "خطأ في الخادم الداخلي",
+  "missing_tokens": "الرموز مفقودة",
+  "failed_set_session": "فشل في تعيين جلسة العمل",
+  "added_to_waiting_room": "تم إضافتك إلى غرفة الانتظار",
+  "meeting_not_started": "الاجتماع لم يبدأ بعد",
+  "access_denied": "تم رفض الوصول",
+  "unknown_access_error": "خطأ غير معروف في نظام الوصول",
+  "access_control_error": "خطأ في نظام التحكم بالوصول",
+  "guest_auth_required": "مصادقة مطلوبة - يرجى تسجيل الدخول أو تقديم اسم ضيف",
+  "access_token_required": "رمز الوصول مطلوب",
+  "invalid_access_token": "رمز الوصول غير صالح أو منتهي الصلاحية",
+  "auth_error": "خطأ في المصادقة",
+  "user_id_required": "معرّف المستخدم مطلوب",
+  "missing_required_fields_workspace_event": "الحقول المطلوبة مفقودة: workspace_id, title, start_time, end_time",
+  "failed_create_workspace_event": "فشل في إنشاء حدث مساحة العمل",
+  "event_id_required": "معرّف الحدث مطلوب",
+  "workspace_event_not_found": "لم يتم العثور على حدث مساحة العمل",
+  "failed_update_workspace_event": "فشل في تحديث حدث مساحة العمل",
+  "workspace_event_deleted": "تم حذف حدث مساحة العمل بنجاح",
+  "failed_delete_workspace_event": "فشل في حذف حدث مساحة العمل",
+  "workspace_id_required": "معرّف مساحة العمل مطلوب",
+  "access_denied_workspace_events": "تم رفض الوصول إلى أحداث مساحة العمل",
+  "failed_fetch_workspace_events": "فشل في جلب أحداث مساحة العمل"
+  ,
+  "only_images_allowed": "يُسمح فقط بملفات الصور (jpeg, jpg, png, gif, webp)",
+  "failed_fetch_user_profile": "فشل في جلب الملف الشخصي",
+  "file_not_selected": "لم يتم اختيار ملف",
+  "avatar_update_success": "تم تحديث صورة الملف الشخصي بنجاح",
+  "avatar_upload_failed": "فشل في تحميل الصورة",
+  "banner_update_success": "تم تحديث صورة البانر بنجاح",
+  "banner_upload_failed": "فشل في تحميل صورة البانر",
+  "account_deletion_scheduled": "تم جدولة حذف الحساب بعد 30 يوماً",
+  "account_deletion_schedule_failed": "فشل في جدولة حذف الحساب",
+  "cancel_deletion_success": "تم إلغاء طلب حذف الحساب بنجاح",
+  "cancel_deletion_failed": "فشل في إلغاء طلب حذف الحساب",
+  "profile_update_success": "تم تحديث الملف الشخصي بنجاح.",
+  "profile_update_failed": "فشل في تحديث الملف الشخصي.",
+  "failed_fetch_settings": "فشل في جلب الإعدادات.",
+  "invalid_language": "اللغة غير صالحة.",
+  "invalid_theme": "السمة غير صالحة.",
+  "settings_update_success": "تم تحديث الإعدادات بنجاح.",
+  "settings_update_failed": "فشل في تحديث الإعدادات.",
+  "failed_fetch_connected_accounts": "فشل في جلب الحسابات المرتبطة.",
+  "user_data_not_found": "لم يتم العثور على بيانات المستخدم",
+  "failed_fetch_user_data": "خطأ في جلب بيانات المستخدم",
+  "personal_room_title": "الغرفة الشخصية",
+  "personal_room_description": "غرفتك الشخصية الدائمة مع رابط ثابت",
+  "start": "بدء",
+  "copy": "نسخ",
+  "copy_invitation": "نسخ معلومات الدعوة",
+  "participant_summary": "ملخص المشاركين",
+
+  "password_protected": "محمية بكلمة مرور",
+  "password_protected_desc": "حماية غرفتك الشخصية بكلمة مرور.",
+  "change_password": "تغيير كلمة المرور",
+  "new_password": "كلمة مرور جديدة",
+  "save": "حفظ",
+
+  "allow_guests": "السماح للزوار",
+  "allow_guests_desc": "السماح للزوار غير المسجلين بالانضمام إلى الغرفة.",
+
+  "chat_enabled": "تفعيل الدردشة",
+  "chat_enabled_desc": "تمكين الدردشة داخل الغرفة للمشاركين.",
+
+  "recording_enabled": "تفعيل التسجيل",
+  "recording_enabled_desc": "السماح بتسجيل الاجتماع.",
+
+  "mute_on_join": "كتم الصوت عند الانضمام",
+  "mute_on_join_desc": "سيتم كتم صوت المشاركين افتراضياً عند انضمامهم.",
+
+  "hide_video_on_join": "إخفاء الفيديو عند الانضمام",
+  "hide_video_on_join_desc": "إذا تم التمكين، سيكون فيديو المشاركين مغلقًا افتراضيًا.",
+
+  "entry_permissions": "أذونات الدخول",
+  "open": "مفتوحة",
+  "restricted": "مقيدة",
+  "manual_approval": "موافقة يدوية",
+
+  "enable_waiting_room": "تمكين غرفة الانتظار",
+  "enable_waiting_room_desc": "تضع المشاركين في غرفة انتظار حتى تسمح لهم بالدخول يدوياً.",
+
+  "default_audio": "الصوت الافتراضي",
+  "default_audio_desc": "تمكين/تعطيل الصوت للمشاركين عند الانضمام.",
+
+  "default_video": "الفيديو الافتراضي",
+  "default_video_desc": "تمكين/تعطيل الفيديو للمشاركين عند الانضمام.",
+
+  "room_link": "رابط الغرفة",
+  "user_dashboard": {
+    "personal_room": {
+      "failed_load": "فشل تحميل بيانات الغرفة الشخصية",
+      "please_login": "الرجاء تسجيل الدخول للوصول إلى الغرفة الشخصية",
+      "not_authorized": "غير مصرح لك بالوصول إلى الغرفة الشخصية",
+      "default_user_name": "المستخدم",
+      "copy_link_label": "نسخ الرابط",
+      "inactive": "غير نشطة",
+      "active_with_count": "نشطة ({count} مشارك)",
+      "participants_now": "{count} مشارك حالياً",
+      "setting_updated": "تم تحديث الإعداد بنجاح",
+      "setting_update_failed": "فشل تحديث الإعداد",
+      "setting_update_error": "خطأ في تحديث الإعداد",
+      "password_too_short": "كلمة المرور يجب أن تكون 4 أحرف على الأقل",
+      "password_saved": "تم حفظ كلمة المرور بنجاح",
+      "password_save_failed": "فشل حفظ كلمة المرور",
+      "password_save_error": "خطأ في حفظ كلمة المرور",
+      "link_copied": "تم نسخ الرابط",
+      "invitation_subject_label": "الموضوع:",
+      "invitation_link_label": "الرابط:",
+      "invitation_time_label": "الوقت: في أي وقت (غرفة دائمة)",
+      "invitation_join_request": "يرجى الانضمام إلى الاجتماع باستخدام الرابط أعلاه.",
+      "invitation_copied": "تم نسخ الدعوة",
+      "invitation_copy_failed": "فشل نسخ الدعوة",
+      "access_failed": "فشل الوصول للغرفة الشخصية. يرجى تسجيل الدخول أو إعادة المحاولة.",
+      "not_found": "لم يتم العثور على الغرفة الشخصية",
+      "error_accessing": "خطأ في الوصول إلى الغرفة الشخصية"
+    },
+    "settings": {
+      "saving": "جاري الحفظ...",
+      "saved_success": "تم حفظ الإعدادات بنجاح!",
+      "save_failure": "فشل في حفظ الإعدادات.",
+      "save_unexpected_error": "حدث خطأ غير متوقع أثناء حفظ الإعدادات.",
+      "media": {
+        "enumeration_not_supported": "عدم دعم جرد أجهزة الوسائط."
+      },
+      "device": {
+        "select_placeholder": "-- اختيار جهاز --",
+        "unknown": "جهاز غير معروف",
+        "default_label": "الجهاز الافتراضي للنظام",
+        "fallback_mic": "ميكروفون النظام الافتراضي",
+        "fallback_camera": "كاميرا النظام الافتراضية",
+        "fallback_speakers": "سماعات النظام الافتراضية"
+      },
+      "password_mismatch": "كلمة المرور الجديدة وتأكيدها غير متطابقين.",
+      "changing_password": "جاري التغيير...",
+      "password_changed": "تم تغيير كلمة المرور بنجاح.",
+      "password_change_failure": "فشل في تغيير كلمة المرور.",
+      "password_change_unexpected": "حدث خطأ غير متوقع أثناء تغيير كلمة المرور."
+    },
+    "user_dashboard": {
+      "greeting": {
+        "morning": "صباح الخير",
+        "afternoon": "مساء الخير",
+        "evening": "مساء الخير"
+      },
+      "today_is": "اليوم",
+      "ai_reply": "أفهم أنك بحاجة إلى مساعدة. دعني أساعدك في ذلك."
+    },
+    "actions": {
+      "start_instant": "بدء اجتماع فوري",
+      "schedule": "جدولة اجتماع",
+      "go_personal": "الذهاب إلى الغرفة الشخصية"
+    },
+    "prompt": {
+      "enter_meeting": "أدخل معرف الاجتماع أو الرابط:"
+    }
+    ,
+    "profile": {
+      "avatar_updated": "تم تحديث الصورة الرمزية بنجاح",
+      "avatar_update_failed": "فشل تحديث الصورة",
+      "avatar_update_error": "حدث خطأ أثناء تحديث الصورة",
+      "avatar_upload_success": "تم رفع الصورة بنجاح",
+      "avatar_upload_failed": "فشل رفع الصورة",
+      "avatar_upload_error": "حدث خطأ أثناء رفع الصورة",
+      "banner_updated_success": "تم تحديث صورة البانر بنجاح",
+      "banner_update_failed": "فشل تحديث صورة البانر",
+      "banner_upload_error": "حدث خطأ أثناء رفع صورة البانر",
+      "changes_saved": "تم حفظ التغييرات بنجاح",
+      "save_changes_failed": "فشل حفظ التغييرات",
+      "save_changes_error": "حدث خطأ أثناء حفظ التغييرات. يرجى المحاولة مرة أخرى.",
+      "confirm_delete_prompt": "يرجى كتابة 'DELETE' للتأكيد",
+      "account_deleted": "تم حذف الحساب بنجاح",
+      "account_delete_failed": "فشل حذف الحساب",
+      "account_delete_error": "حدث خطأ أثناء حذف الحساب"
+    },
+    "chatbot": {
+      "welcome": "مرحباً! أنا المساعد الذكي لـ Junto. كيف يمكنني مساعدتك اليوم؟\n\n• إنشاء غرف الاجتماعات والانضمام إليها\n• إنشاء وإدارة مساحات العمل\n• حل مشاكل الصوت والفيديو\n• استخدام ميزات النظام المختلفة\n\nما الذي تود معرفته؟",
+      "send_error": "حدث خطأ في الإرسال",
+      "unable_connect": "تعذر الاتصال بالخادم. يرجى المحاولة مرة أخرى."
+    }
+    ,
+    "datetime": {
+      "am": "صباحاً",
+      "pm": "مساءً",
+      "tripoli": "طرابلس، ليبيا",
+      "tripoli_en": "طرابلس، ليبيا"
+    }
+  }
+}

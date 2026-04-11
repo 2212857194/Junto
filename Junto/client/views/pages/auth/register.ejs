@@ -1,15 +1,16 @@
 <!DOCTYPE html>
-<html lang="<%= htmlLang || currentLang || 'en' %>" dir="<%= dir || 'ltr' %>">
+<html lang="<%= htmlLang || currentLang || 'ar' %>" dir="<%= dir || 'ltr' %>">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Register - Junto</title>
     <link rel="stylesheet" href="/css/components/auth.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
   </head>
   <body>
-    <!-- Include language and theme switchers -->
-    <%- include('../../partials/language-switcher', { currentLang: currentLang
-    || 'en', htmlLang: htmlLang || currentLang || 'en', dir: dir || 'ltr' }) %>
     <div class="register-container">
       <div class="register-left-column">
         <div class="register-card">
@@ -40,7 +41,7 @@
 
           <form
             class="register-auth-form"
-            action="/auth/register"
+            action="/api/v1/auth/register"
             method="POST"
             id="registerForm"
           >
@@ -93,6 +94,13 @@
                 placeholder="Enter password"
                 minlength="8"
               />
+              <span
+                class="toggle-password"
+                id="togglePassword"
+                title="Show password"
+              >
+                <i class="fa-solid fa-eye" id="togglePasswordIcon"></i>
+              </span>
             </div>
 
             <div class="register-input-group register-confirm-password-group">
@@ -111,6 +119,13 @@
                 data-i18n-placeholder="confirm_password"
                 placeholder="Re-enter password"
               />
+              <span
+                class="toggle-password"
+                id="toggleConfirmPassword"
+                title="Show password"
+              >
+                <i class="fa-solid fa-eye" id="toggleConfirmPasswordIcon"></i>
+              </span>
             </div>
 
             <div class="register-login-note-container">
@@ -119,7 +134,7 @@
                   class="register-checkbox-container"
                   id="registerTermsCheckbox"
                 >
-                  <input type="checkbox" name="terms" />
+                  <input type="checkbox" name="accept_terms" value="true" />
                   <span class="register-checkmark"></span>
                   <span data-i18n="by_registering"
                     >By registering, you agree to our</span
@@ -147,44 +162,604 @@
                 </div>
               </div>
               <div class="register-login-btn-container">
-                <button type="submit" class="register-login-btn">
-                  <i class="fa-solid fa-arrow-right"></i>
+                <button
+                  type="submit"
+                  id="register-submit-btn"
+                  class="register-login-btn"
+                  disabled
+                >
+                  <i
+                    class="fa-solid fa-arrow-right"
+                    id="register-submit-icon"
+                  ></i>
                 </button>
               </div>
             </div>
           </form>
-        </div>
 
-        <div class="register-newin">
-          <h4 data-i18n="sign_up_with">Or, sign up with</h4>
-          <div class="register-social-btn-group">
-            <a
-              href="/auth/google"
-              class="register-social-btn google"
-              style="text-decoration: none"
-            >
-              <i class="fa-brands fa-google"></i>
-              <span data-i18n="google_sign_in">Sign in with Google</span>
-            </a>
-            <a
-              href="/auth/github"
-              class="register-social-btn github"
-              style="text-decoration: none"
-            >
-              <i class="fa-brands fa-github"></i>
-              <span data-i18n="github_sign_in">Sign in with GitHub</span>
-            </a>
-          </div>
+          <script>
+            (function () {
+              const emailInput = document.getElementById("email");
+              const nameInput = document.getElementById("name");
+              const passwordInput = document.getElementById("password");
+              const confirmInput = document.getElementById("confirmPassword");
+              const submitBtn = document.getElementById("register-submit-btn");
+              const submitIcon = document.getElementById(
+                "register-submit-icon"
+              );
+              const termsCheckbox = document.querySelector(
+                '#registerTermsCheckbox input[type="checkbox"]'
+              );
+              const termsError = document.getElementById("registerTermsError");
+
+              // central form state
+              let state = {
+                isEmailValid: false,
+                isEmailAvailable: false,
+                isEmailPending: false,
+                isEmailChecked: false,
+                isEmailDisposable: false,
+                emailErrorMessage: null,
+                isNameValid: false,
+                isPasswordValid: false,
+                isPasswordSafe: false,
+                isPasswordPending: false,
+              };
+
+              // UI helpers
+              const termsLabel = document.getElementById(
+                "registerTermsCheckbox"
+              );
+
+              function getFieldMsgNode(el) {
+                const wrapper = el.closest(".register-input-group");
+                if (!wrapper) return null;
+                let node = wrapper.querySelector(".register-field-msg");
+                if (!node) {
+                  node = document.createElement("div");
+                  node.className = "register-field-msg";
+                  wrapper.appendChild(node);
+                }
+                return node;
+              }
+
+              function setFieldStatus(el, status, message) {
+                el.setAttribute("data-valid", status);
+                if (message) {
+                  el.setAttribute("data-msg", message);
+                  // provide immediate tooltip feedback
+                  el.title = message;
+                } else {
+                  el.removeAttribute("data-msg");
+                  el.removeAttribute("title");
+                }
+
+                // accessibility hint
+                if (
+                  ["invalid", "taken", "disposable", "pwned"].includes(status)
+                ) {
+                  el.setAttribute("aria-invalid", "true");
+                } else {
+                  el.removeAttribute("aria-invalid");
+                }
+
+                // visible inline message
+                const node = getFieldMsgNode(el);
+                if (node) {
+                  if (message) {
+                    node.textContent = message;
+                    node.className = "register-field-msg " + status;
+                    node.style.display = "block";
+                  } else {
+                    node.textContent = "";
+                    node.style.display = "none";
+                  }
+                }
+
+                // status icon (right side of input): spinner/check/cross
+const wrapper = el.closest(".register-input-group");
+if (wrapper) {
+  // فحص ما إذا كان الحقل هو حقل كلمة مرور أو تأكيد كلمة مرور
+  const isPasswordField = el.id === "password" || el.id === "confirmPassword";
+
+  let icon = wrapper.querySelector(".field-status-icon");
+  if (!icon) {
+    icon = document.createElement("span");
+    icon.className = "field-status-icon";
+    wrapper.appendChild(icon);
+  }
+
+  // إذا كان الحقل كلمة مرور، نقوم بإخفاء أيقونة الحالة تماماً لإفساح المجال للعين
+  if (isPasswordField) {
+    icon.innerHTML = "";
+    icon.style.display = "none";
+  } else {
+    // 1. توليد محتوى الأيقونة للحقول الأخرى (مثل الإيميل والاسم)
+    if (status === "checking") {
+      icon.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+    } else if (["available", "ok", "safe"].includes(status)) {
+      icon.innerHTML = '<i class="fa-solid fa-check-circle" style="color:var(--color-success);"></i>';
+    } else if (["invalid", "taken", "disposable", "pwned", "error"].includes(status)) {
+      icon.innerHTML = '<i class="fa-solid fa-times-circle" style="color:var(--color-error)"></i>';
+    }
+
+    // 2. تطبيق التنسيق البرمجي بـ important
+    const innerIcon = icon.querySelector('i');
+    if (innerIcon && status && status !== "") {
+      icon.style.setProperty("display", "contents", "important");
+      innerIcon.style.setProperty("background", "none", "important");
+      innerIcon.style.setProperty("position", "absolute", "important");
+
+      if (document.documentElement.dir === "rtl" || document.body.dir === "rtl") {
+        innerIcon.style.setProperty("right", "auto", "important");
+        innerIcon.style.setProperty("left", "4px", "important");
+      } else {
+        innerIcon.style.setProperty("left", "auto", "important");
+        innerIcon.style.setProperty("right", "4px", "important");
+      }
+    } else {
+      icon.innerHTML = "";
+      icon.style.display = "none";
+    }
+  }
+}
+              }
+
+              function updateSubmitState() {
+                const isFormValid =
+                  state.isEmailValid &&
+                  state.isEmailAvailable &&
+                  !state.isEmailDisposable &&
+                  state.isNameValid &&
+                  state.isPasswordValid &&
+                  state.isPasswordSafe &&
+                  termsCheckbox.checked;
+
+                submitBtn.disabled = !isFormValid;
+                // visually indicate enabled state
+                submitBtn.classList.toggle("enabled", isFormValid);
+                submitBtn.classList.toggle("disabled", !isFormValid);
+                submitBtn.title = isFormValid
+                  ? "Create account"
+                  : getDisabledReason();
+                // visible reason under the submit button
+                if (typeof disabledReasonNode !== "undefined") {
+                  if (!isFormValid) {
+                    disabledReasonNode.textContent = getDisabledReason();
+                    disabledReasonNode.style.display = "block";
+                  } else {
+                    disabledReasonNode.textContent = "";
+                    disabledReasonNode.style.display = "none";
+                  }
+                }
+              }
+
+              function getDisabledReason() {
+                if (!state.isEmailValid) return "Invalid email format";
+                if (state.isEmailPending)
+                  return "Checking email availability...";
+                if (state.isEmailValid && !state.isEmailChecked)
+                  return "Checking email availability...";
+                if (state.emailErrorMessage) return state.emailErrorMessage;
+                if (state.isEmailDisposable)
+                  return "Temporary emails are not allowed";
+                if (!state.isEmailAvailable) return "Email already in use";
+                if (!state.isNameValid) return "Please enter your name";
+                if (!state.isPasswordValid)
+                  return "Password does not meet requirements";
+                if (state.isPasswordPending)
+                  return "Checking password safety...";
+                if (!state.isPasswordSafe)
+                  return "This password was found in a breach";
+                if (!termsCheckbox.checked) return "You must accept terms";
+                return "Form incomplete";
+              }
+
+              // Debounce helper
+              function debounce(fn, wait) {
+                let t = null;
+                return function (...args) {
+                  clearTimeout(t);
+                  t = setTimeout(() => fn.apply(this, args), wait);
+                };
+              }
+
+              // Email validation + debounce + abort
+              const emailRegex =
+                /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+              let emailAbort = null;
+              const disposableDomains = new Set([
+                "tempmail.com",
+                "10minutemail.com",
+                "mailinator.com",
+                "guerrillamail.com",
+                "yopmail.com",
+                "trashmail.com",
+              ]);
+
+              const checkEmail = debounce(async function () {
+                const email = (emailInput.value || "").trim().toLowerCase();
+                state.isEmailPending = true;
+                state.isEmailAvailable = false;
+                state.isEmailDisposable = false;
+                state.isEmailChecked = false;
+
+                if (!email || !emailRegex.test(email)) {
+                  state.isEmailValid = false;
+                  state.isEmailPending = false;
+                  setFieldStatus(emailInput, "invalid", "Invalid email format");
+                  updateSubmitState();
+                  return;
+                }
+
+                state.isEmailValid = true;
+                setFieldStatus(emailInput, "checking", "Checking availability");
+                updateSubmitState();
+
+                // Local disposable domain quick check
+                const domain = email.split("@")[1] || "";
+                if (disposableDomains.has(domain)) {
+                  state.isEmailDisposable = true;
+                  state.isEmailPending = false;
+                  state.isEmailChecked = true;
+                  setFieldStatus(
+                    emailInput,
+                    "disposable",
+                    "Temporary emails are not allowed"
+                  );
+                  updateSubmitState();
+                  return;
+                }
+
+                // Abort previous request
+                try {
+                  if (emailAbort) emailAbort.abort();
+                } catch (e) {}
+                emailAbort = new AbortController();
+
+                try {
+                  const resp = await fetch(
+                    `/api/v1/auth/check-email?email=${encodeURIComponent(
+                      email
+                    )}`,
+                    { signal: emailAbort.signal }
+                  );
+
+                  // handle HTTP error and non-JSON responses
+                  if (!resp.ok) {
+                    const txt = await resp.text().catch(() => null);
+                    const msg =
+                      txt &&
+                      typeof txt === "string" &&
+                      txt.trim().startsWith("<")
+                        ? "Server error"
+                        : txt || resp.statusText;
+                    state.isEmailPending = false;
+                    state.isEmailChecked = true;
+                    state.isEmailAvailable = false;
+                    state.emailErrorMessage = msg;
+                    setFieldStatus(emailInput, "error", "Error checking email");
+                    updateSubmitState();
+                    return;
+                  }
+
+                  const contentType = (
+                    resp.headers.get("content-type") || ""
+                  ).toLowerCase();
+                  if (!contentType.includes("application/json")) {
+                    const txt = await resp.text().catch(() => null);
+                    state.isEmailPending = false;
+                    state.isEmailChecked = true;
+                    state.isEmailAvailable = false;
+                    state.emailErrorMessage = txt || "Invalid server response";
+                    setFieldStatus(emailInput, "error", "Error checking email");
+                    updateSubmitState();
+                    return;
+                  }
+
+                  let json = null;
+                  try {
+                    json = await resp.json();
+                  } catch (parseErr) {
+                    state.isEmailPending = false;
+                    state.isEmailChecked = true;
+                    state.isEmailAvailable = false;
+                    state.emailErrorMessage =
+                      parseErr.message || "Invalid JSON response";
+                    setFieldStatus(emailInput, "error", "Error checking email");
+                    updateSubmitState();
+                    return;
+                  }
+
+                  state.isEmailPending = false;
+                  state.isEmailChecked = true;
+                  if (json && json.success) {
+                    state.isEmailAvailable = !!json.available;
+                    state.isEmailDisposable = !!json.disposable;
+                    if (state.isEmailDisposable) {
+                      state.emailErrorMessage =
+                        json.message || "Temporary emails are not allowed";
+                      setFieldStatus(
+                        emailInput,
+                        "disposable",
+                        state.emailErrorMessage
+                      );
+                    } else if (state.isEmailAvailable) {
+                      state.emailErrorMessage = null;
+                      setFieldStatus(
+                        emailInput,
+                        "available",
+                        "Email available"
+                      );
+                    } else {
+                      state.emailErrorMessage =
+                        json.message || "Email already taken";
+                      setFieldStatus(
+                        emailInput,
+                        "taken",
+                        state.emailErrorMessage
+                      );
+                    }
+                  } else {
+                    state.emailErrorMessage =
+                      (json && json.message) || "Error checking email";
+                    setFieldStatus(
+                      emailInput,
+                      "error",
+                      state.emailErrorMessage
+                    );
+                  }
+                } catch (e) {
+                  if (e.name === "AbortError") {
+                    // ignore
+                    return;
+                  } else {
+                    state.isEmailPending = false;
+                    state.isEmailAvailable = false;
+                    state.isEmailChecked = true;
+                    state.emailErrorMessage =
+                      e.message || "Error checking email";
+                    setFieldStatus(
+                      emailInput,
+                      "error",
+                      state.emailErrorMessage
+                    );
+                  }
+                }
+                updateSubmitState();
+              }, 500);
+
+              // Name validation (debounced)
+              const checkName = debounce(function () {
+                const val = (nameInput.value || "").trim();
+                state.isNameValid = val.length >= 2;
+                setFieldStatus(nameInput, state.isNameValid ? "ok" : "invalid");
+                updateSubmitState();
+              }, 300);
+
+              // Password strength and HIBP check
+              let pwnedAbort = null;
+              const checkPasswordLocal = function () {
+                const val = passwordInput.value || "";
+                const lengthOk = val.length >= 8;
+                const hasUpper = /[A-Z]/.test(val);
+                const hasLower = /[a-z]/.test(val);
+                const hasNumber = /\d/.test(val);
+                const hasSymbol = /[^A-Za-z0-9]/.test(val);
+                state.isPasswordValid =
+                  lengthOk && hasUpper && hasLower && hasNumber && hasSymbol;
+                passwordInput.setAttribute(
+                  "data-strength",
+                  state.isPasswordValid ? "strong" : "weak"
+                );
+
+                // visible status for password
+                if (state.isPasswordValid) {
+                  setFieldStatus(
+                    passwordInput,
+                    "ok",
+                    "Password meets requirements"
+                  );
+                } else {
+                  setFieldStatus(
+                    passwordInput,
+                    "invalid",
+                    "Password must be 8+ chars, include upper, lower, number and symbol"
+                  );
+                }
+
+                confirmInput.setAttribute(
+                  "data-match",
+                  val && val === confirmInput.value ? "ok" : "nok"
+                );
+
+                // confirm visual
+                if (val && val === confirmInput.value) {
+                  setFieldStatus(confirmInput, "ok", "Passwords match");
+                } else if (confirmInput.value) {
+                  setFieldStatus(
+                    confirmInput,
+                    "invalid",
+                    "Passwords do not match"
+                  );
+                } else {
+                  setFieldStatus(confirmInput, "");
+                }
+
+                updateSubmitState();
+              };
+
+              // immediate check if user leaves the email field
+              emailInput.addEventListener("blur", () => {
+                checkEmail();
+              });
+
+              // status message near submit to explain why form is disabled
+              const btnContainer = document.querySelector(
+                ".register-login-btn-container"
+              );
+              const disabledReasonNode = document.createElement("div");
+              disabledReasonNode.id = "register-disabled-reason";
+              disabledReasonNode.className = "register-disabled-reason";
+              // btnContainer.appendChild(disabledReasonNode);
+              const checkPasswordPwned = debounce(async function () {
+                const val = passwordInput.value || "";
+                if (!val || !state.isPasswordValid) {
+                  state.isPasswordSafe = false;
+                  state.isPasswordPending = false;
+                  updateSubmitState();
+                  return;
+                }
+
+                state.isPasswordPending = true;
+                setFieldStatus(
+                  passwordInput,
+                  "checking",
+                  "Checking password safety"
+                );
+                updateSubmitState();
+
+                // compute SHA1 prefix client-side using Web Crypto
+                try {
+                  const enc = new TextEncoder();
+                  const data = enc.encode(val);
+                  const hashBuffer = await crypto.subtle.digest("SHA-1", data);
+                  const hashArray = Array.from(new Uint8Array(hashBuffer));
+                  const sha1 = hashArray
+                    .map((b) => b.toString(16).padStart(2, "0"))
+                    .join("")
+                    .toUpperCase();
+                  const prefix = sha1.substring(0, 5);
+                  const suffix = sha1.substring(5);
+
+                  try {
+                    if (pwnedAbort) pwnedAbort.abort();
+                  } catch (e) {}
+                  pwnedAbort = new AbortController();
+
+                  const resp = await fetch(
+                    `/api/v1/auth/check-password-pwned?prefix=${prefix}`,
+                    { signal: pwnedAbort.signal }
+                  );
+                  const json = await resp.json();
+                  if (json && json.success) {
+                    // Check if suffix present
+                    const found = json.matches.some(
+                      (line) =>
+                        line.split(":")[0].trim().toUpperCase() === suffix
+                    );
+                    state.isPasswordSafe = !found;
+                    state.isPasswordPending = false;
+                    setFieldStatus(
+                      passwordInput,
+                      found ? "pwned" : "safe",
+                      found
+                        ? "Password appeared in breaches"
+                        : "Password seems safe"
+                    );
+                  } else {
+                    state.isPasswordSafe = true; // fail open
+                    state.isPasswordPending = false;
+                    setFieldStatus(
+                      passwordInput,
+                      "safe",
+                      "Could not confirm breach status"
+                    );
+                  }
+                } catch (e) {
+                  if (e.name === "AbortError") {
+                    return;
+                  }
+                  state.isPasswordSafe = true; // fail open if HIBP unreachable
+                  state.isPasswordPending = false;
+                  setFieldStatus(
+                    passwordInput,
+                    "safe",
+                    "Could not confirm breach status"
+                  );
+                }
+                updateSubmitState();
+              }, 600);
+
+              // Event listeners
+              emailInput.addEventListener("input", () => {
+                checkEmail();
+              });
+              nameInput.addEventListener("input", () => {
+                checkName();
+              });
+              passwordInput.addEventListener("input", () => {
+                checkPasswordLocal();
+                checkPasswordPwned();
+              });
+              confirmInput.addEventListener("input", () => {
+                checkPasswordLocal();
+                updateSubmitState();
+              });
+              termsCheckbox.addEventListener("change", () => {
+                if (termsCheckbox.checked) {
+                  termsLabel.classList.remove("error");
+                  termsError.style.display = "none";
+                }
+                updateSubmitState();
+              });
+
+              // Show loader on submit
+              const form = document.getElementById("registerForm");
+              form.addEventListener("submit", (e) => {
+                if (!termsCheckbox.checked) {
+                  e.preventDefault();
+                  termsError.style.display = "block";
+                  termsLabel.classList.add("error");
+                  return;
+                }
+                termsLabel.classList.remove("error");
+                submitBtn.disabled = true;
+                submitIcon.className = "fa-solid fa-spinner fa-spin";
+              });
+
+              // toggle password visibility
+              function toggleVisibility(inputId, iconId) {
+                const input = document.getElementById(inputId);
+                const icon = document.getElementById(iconId);
+                if (!input || !icon) return;
+                if (input.type === "password") {
+                  input.type = "text";
+                  icon.classList.replace("fa-eye", "fa-eye-slash");
+                } else {
+                  input.type = "password";
+                  icon.classList.replace("fa-eye-slash", "fa-eye");
+                }
+              }
+
+              document
+                .getElementById("togglePassword")
+                .addEventListener("click", () =>
+                  toggleVisibility("password", "togglePasswordIcon")
+                );
+              document
+                .getElementById("toggleConfirmPassword")
+                .addEventListener("click", () =>
+                  toggleVisibility(
+                    "confirmPassword",
+                    "toggleConfirmPasswordIcon"
+                  )
+                );
+
+              // initialize
+              checkEmail();
+              checkName();
+              checkPasswordLocal();
+              checkPasswordPwned();
+              updateSubmitState();
+            })();
+          </script>
         </div>
       </div>
 
       <div class="register-event-card">
         <div class="register-header">
-          <div></div>
-          <i
-            class="fa-solid fa-seedling"
-            style="font-size: 24px; color: var(--orange-color); z-index: 2"
-          ></i>
+          <img src="/assets/images/logo.v.png" class="register-header-icon" />
         </div>
         <div class="register-date" id="register-current-date-display">
           <span data-i18n="current_time">Current Time</span>
@@ -194,7 +769,6 @@
           <div class="register-circle"></div>
           <div class="register-details">
             <span id="register-date-date"></span><br />
-            <span data-i18n="tripoli_libya">Tripoli, Libya</span><br />
             <br />
             <strong data-i18n="discover_world"
               >Discover the world of smart virtual rooms</strong
@@ -214,228 +788,14 @@
         </div>
       </div>
     </div>
-
+        <script type="module" src="/js/modules/datetime.js"></script>
     <script type="module">
-      import LanguageManager from "/js/modules/language.js";
-      import ThemeManager from "/js/modules/theme.js";
+      import LanguageManager from "../js/i18n/i18n.js";
+      import ThemeManager from "../js/modules/theme.js";
 
       // Initialize managers
       const languageManager = new LanguageManager();
       const themeManager = new ThemeManager();
-
-      // Language switcher
-      document.querySelectorAll(".lang-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const lang = btn.dataset.lang;
-          languageManager.applyLanguage(lang);
-        });
-      });
-
-      // Theme switcher
-      document.getElementById("themeToggle").addEventListener("click", () => {
-        themeManager.toggleTheme();
-        updateThemeIcon();
-      });
-
-      function updateThemeIcon() {
-        const icon = document.getElementById("themeIcon");
-        const isDark =
-          document.documentElement.getAttribute("data-theme") === "dark";
-        icon.className = isDark ? "fas fa-sun" : "fas fa-moon";
-      }
-
-      // Form validation for terms and conditions
-      document
-        .getElementById("registerForm")
-        .addEventListener("submit", function (e) {
-          const termsCheckbox = document.querySelector(
-            '#registerTermsCheckbox input[type="checkbox"]'
-          );
-          const termsError = document.getElementById("registerTermsError");
-
-          if (!termsCheckbox.checked) {
-            e.preventDefault();
-            termsCheckbox.parentElement.classList.add("error");
-            termsError.style.display = "block";
-          } else {
-            termsCheckbox.parentElement.classList.remove("error");
-            termsError.style.display = "none";
-          }
-        });
-
-      // Remove error when checkbox is checked
-      document
-        .querySelector('#registerTermsCheckbox input[type="checkbox"]')
-        .addEventListener("change", function () {
-          if (this.checked) {
-            this.parentElement.classList.remove("error");
-            document.getElementById("registerTermsError").style.display =
-              "none";
-          }
-        });
-    </script>
-    <script>
-      /**
-       * Function to update the current date and time in the event card.
-       */
-      function updateDateTime() {
-        const dateDisplayElement = document.getElementById(
-          "register-current-date-display"
-        );
-
-        const timeDisplayElement =
-          document.getElementById("register-date-date");
-
-        if (!dateDisplayElement || !timeDisplayElement) return;
-
-        const now = new Date();
-        const currentLang =
-          document.documentElement.getAttribute("lang") || "en";
-        const isArabic = currentLang === "ar";
-
-        // 1. Update Date
-        if (isArabic) {
-          // Arabic date formatting
-          const dayOfWeekOptions = { weekday: "short" };
-          const dayOfWeek = now.toLocaleDateString("ar-LY", dayOfWeekOptions);
-
-          const monthName = now.toLocaleDateString("ar-LY", { month: "short" });
-          const dayNumber = now.getDate();
-
-          const dateString = `${dayOfWeek} <span>${dayNumber} ${monthName}</span>`;
-
-          // 2. Update Time (Arabic - 12 hour format)
-          const timeOptions = {
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: true,
-          };
-          const timeString = now.toLocaleTimeString("ar-LY", timeOptions);
-
-          // Update elements
-          timeDisplayElement.innerHTML = `${timeString}`;
-          dateDisplayElement.innerHTML = `${dateString}`;
-        } else {
-          // English date formatting (original code)
-          const dayOfWeekOptions = { weekday: "short" };
-          const dayOfWeek = now.toLocaleDateString("en-US", dayOfWeekOptions);
-
-          const day = now.getDate();
-          let suffix = "th";
-          if (day === 1 || day === 21 || day === 31) {
-            suffix = "st";
-          } else if (day === 2 || day === 22) {
-            suffix = "nd";
-          } else if (day === 3 || day === 23) {
-            suffix = "rd";
-          }
-
-          const monthName = now.toLocaleDateString("en-US", { month: "short" });
-          const dayNumber = now.getDate();
-
-          const dateString = `${dayOfWeek} <span>${monthName} ${dayNumber}${suffix}</span>`;
-
-          // 2. Update Time
-          const timeOptions = {
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: true,
-          };
-          const timeString = now.toLocaleTimeString("en-US", timeOptions);
-
-          // Update elements
-          timeDisplayElement.innerHTML = `${timeString}`;
-          dateDisplayElement.innerHTML = `${dateString}`;
-        }
-      }
-
-      // Call the function on page load
-      document.addEventListener("DOMContentLoaded", updateDateTime);
-
-      // Update date and time every second
-      setInterval(updateDateTime, 1000);
-
-      // Listen for language changes
-      document.addEventListener("languageChanged", updateDateTime);
-
-      // Password strength indicator
-      document
-        .getElementById("password")
-        .addEventListener("input", function (e) {
-          const password = e.target.value;
-          const strengthBar = document.querySelector(".register-strength-bar");
-          let strength = 0;
-          // Check length
-          if (password.length >= 8) strength += 25;
-          // Check for mixed case
-          if (password.match(/[a-z]/) && password.match(/[A-Z]/))
-            strength += 25;
-          // Check for numbers
-          if (password.match(/\d/)) strength += 25;
-          // Check for special characters
-          if (password.match(/[^a-zA-Z\d]/)) strength += 25;
-          if (strengthBar) {
-            strengthBar.style.width = strength + "%";
-            strengthBar.style.backgroundColor =
-              strength < 50
-                ? "var(--error-color)"
-                : strength < 75
-                ? "var(--warning-color)"
-                : "var(--success-color)";
-          }
-        });
-
-      // Password confirmation validation
-      document
-        .getElementById("confirmPassword")
-        .addEventListener("input", function (e) {
-          const password = document.getElementById("password").value;
-          const confirmPassword = e.target.value;
-
-          if (confirmPassword && password !== confirmPassword) {
-            e.target.style.borderColor = "var(--error-color)";
-          } else {
-            e.target.style.borderColor = "#ddd";
-          }
-        });
-
-      // تحديث الصفحة عند تغيير اللغة
-      document.querySelectorAll(".lang-btn").forEach((btn) => {
-        btn.addEventListener("click", function (e) {
-          e.preventDefault();
-          const lang = this.dataset.lang;
-          const url = new URL(window.location.href);
-          url.searchParams.set("lang", lang);
-          window.location.href = url.toString();
-        });
-      });
-
-      // دالة لإدارة الترجمة
-      function updateTermsErrorText() {
-        const termsError = document.getElementById("registerTermsError");
-        const currentLang =
-          document.documentElement.getAttribute("lang") || "en";
-
-        if (termsError) {
-          if (currentLang === "ar") {
-            termsError.textContent =
-              "يجب الموافقة على شروط الاستخدام وسياسة الخصوصية";
-          } else {
-            termsError.textContent =
-              "You must agree to the Terms of Use and Privacy Policy";
-          }
-        }
-      }
-
-      // استدعاء الدالة عند تحميل الصفحة وعند تغيير اللغة
-      document.addEventListener("DOMContentLoaded", function () {
-        updateTermsErrorText();
-      });
-
-      // تحديث النص عند تغيير اللغة
-      document.addEventListener("languageChanged", function () {
-        updateTermsErrorText();
-      });
     </script>
   </body>
 </html>

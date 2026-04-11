@@ -1,0 +1,157 @@
+<aside id="sidebar" class="sidebar-collapsed sidebar-scroll sidebar-container">
+  <!-- Logo and Brand -->
+  <div class="sidebar-header">
+    <div class="sidebar-logo-container">
+      <div class="sidebar-logo-icon">
+        <img src="/assets/images/logo.v.png" alt="Junto Logo" />
+      </div>
+      <span class="sidebar-brand-text" data-i18n="app_name"> Junto </span>
+    </div>
+  </div>
+
+  <div class="sidebar-content-scroll sidebar-scroll">
+    <!-- Menu Items -->
+    <nav class="sidebar-nav">
+      <!-- Main Menu -->
+      <div class="sidebar-menu-section">
+        <a
+          href="/user-dashboard"
+          onclick="
+            event.preventDefault();
+            window.loadContent(this.href);
+          "
+          class="sidebar-menu-item <%= currentPath === 'dashboard' || currentPath === 'index' ? 'sidebar-menu-item-active' : '' %>"
+        >
+          <div class="sidebar-icon">
+            <i class="fas fa-home w-5 h-5 flex-shrink-0"></i>
+          </div>
+          <span class="sidebar-menu-text" data-i18n="dashboard">Dashboard</span>
+        </a>
+        <!-- في قسم Main Menu -->
+        <a
+          href="/user-dashboard/personal-room"
+          onclick="
+            event.preventDefault();
+            window.loadContent(this.href);
+          "
+          class="sidebar-menu-item <%= currentPath === 'personal-room' ? 'sidebar-menu-item-active' : '' %>"
+        >
+          <div class="sidebar-icon">
+            <i class="fas fa-video w-5 h-5 flex-shrink-0"></i>
+          </div>
+          <span class="sidebar-menu-text" data-i18n="personal_room_title"
+            >Personal Room</span
+          >
+        </a>
+        <!-- رابط Calendar - إضافة شرط نشط -->
+        <a
+          href="/user-dashboard/calendar"
+          onclick="
+            event.preventDefault();
+            window.loadContent(this.href);
+          "
+          class="sidebar-menu-item <%= currentPath === 'calendar' ? 'sidebar-menu-item-active' : '' %>"
+        >
+          <div class="sidebar-icon">
+            <i class="fas fa-calendar-alt w-5 h-5 flex-shrink-0"></i>
+          </div>
+          <span class="sidebar-menu-text" data-i18n="calendar.calendar"
+            >Calendar</span
+          >
+        </a>
+      </div>
+
+      <!-- Workspaces Section -->
+      <div class="sidebar-workspaces">
+        <a
+          href="/user-dashboard/workspace"
+          onclick="
+            event.preventDefault();
+            window.loadContent(this.href);
+          "
+          class="sidebar-menu-item <%= currentPath === 'workspace' ? 'sidebar-menu-item-active' : '' %>"
+        >
+          <div class="sidebar-icon">
+            <i class="fas fa-folder w-5 h-5 flex-shrink-0"></i>
+          </div>
+          <span class="sidebar-menu-text" data-i18n="workspaces"
+            >Workspaces</span
+          >
+        </a>
+
+        <!-- Recent Workspaces (Most Used) -->
+        <div class="sidebar-workspace-items" id="most-used-workspaces">
+          <!-- سيتم تعبئته ديناميكياً عبر JavaScript -->
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="sidebar-divider"></div>
+
+      <!-- More Menu Items -->
+      <div class="sidebar-menu-section more-menu-items">
+        <a
+          href="/user-dashboard/chat"
+          onclick="
+            event.preventDefault();
+            window.loadContent(this.href);
+          "
+          class="sidebar-menu-item <%= currentPath === 'chat' ? 'sidebar-menu-item-active' : '' %>"
+        >
+          <div class="sidebar-icon">
+            <i class="fas fa-comment-alt w-5 h-5 flex-shrink-0"></i>
+          </div>
+          <span class="sidebar-menu-text" data-i18n="common.chat">Chat</span>
+          <span
+            id="chat-unread-badge"
+            class="sidebar-badge"
+            style="display: none"
+            >0</span
+          >
+        </a>
+      </div>
+
+      <!-- Settings with Submenu -->
+      <div class="sidebar-settings">
+        <a
+          href="/user-dashboard/settings"
+          id="settings-toggle"
+          onclick="
+            event.preventDefault();
+            window.loadContent(this.href);
+          "
+          class="sidebar-menu-item <%= currentPath === 'settings' ? 'sidebar-menu-item-active' : '' %>"
+        >
+          <div class="sidebar-icon">
+            <i class="fas fa-cog w-5 h-5 flex-shrink-0"></i>
+          </div>
+          <span class="sidebar-menu-text" data-i18n="settings">Settings</span>
+        </a>
+      </div>
+
+      <!-- Profile -->
+      <a
+        href="/user-dashboard/profile"
+        onclick="
+          event.preventDefault();
+          window.loadContent(this.href);
+        "
+        class="sidebar-menu-item <%= currentPath === 'profile' ? 'sidebar-menu-item-active' : '' %>"
+      >
+        <div class="sidebar-icon">
+          <i class="fas fa-user w-5 h-5 flex-shrink-0"></i>
+        </div>
+        <span class="sidebar-menu-text" data-i18n="common.profile"
+          >Profile</span
+        >
+      </a>
+    </nav>
+  </div>
+</aside>
+<script type="module">
+  import LanguageManager from "../js/i18n/i18n.js";
+  import ThemeManager from "../js/modules/theme.js";
+
+  const languageManager = new LanguageManager();
+  const themeManager = new ThemeManager();
+</script>

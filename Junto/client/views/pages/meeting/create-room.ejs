@@ -1,0 +1,470 @@
+<link rel="stylesheet" href="/css/components/meeting/create-room.css" />
+
+<div class="create-room-main">
+  <div class="create-room-header">
+    <h1 class="create-room-title" data-i18n="create_meeting_title">
+      إنشاء اجتماع جديد
+    </h1>
+    <p class="create-room-subtitle" data-i18n="setup_room_description">
+      قم بتكوين إعدادات الصوت والفيديو والغرفة قبل البدء
+    </p>
+  </div>
+
+  <div class="create-room-content">
+    <form
+      id="createRoomForm"
+      class="form-column"
+      action="/api/rooms/create"
+      method="POST"
+    >
+      <div class="form-section">
+        <h2 class="section-title">
+          <span data-i18n="basic_meeting_info">معلومات الاجتماع الأساسية</span>
+        </h2>
+
+        <div class="form-group">
+          <label
+            class="form-label"
+            for="roomName"
+            data-i18n="meeting_title_required"
+          >
+            عنوان الاجتماع *
+          </label>
+          <input
+            type="text"
+            class="form-input"
+            id="roomName"
+            name="title"
+            placeholder="مثال: اجتماع فريق المبيعات الأسبوعي"
+            data-i18n-placeholder="add_title_placeholder"
+            required
+            autofocus
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" data-i18n="attendees">المشاركون</label>
+          <div class="attendees-container">
+            <div class="attendees-input" id="attendeesInput"></div>
+            <input
+              type="email"
+              class="form-input"
+              placeholder="أدخل البريد الإلكتروني للمشارك"
+              id="attendeeSearch"
+              data-i18n-placeholder="enter_email_placeholder"
+            />
+            <div
+              style="
+                display: flex;
+                gap: 10px;
+                margin-top: 10px;
+                align-items: center;
+              "
+            >
+              <small
+                style="color: var(--color-text-secondary)"
+                data-i18n="press_enter_to_add_participant"
+              >
+                اضغط Enter لإضافة المشارك
+              </small>
+              <span
+                style="color: var(--color-text-secondary)"
+                data-i18n="common.or"
+              >
+                أو
+              </span>
+              <label
+                for="csvUpload"
+                style="
+                  cursor: pointer;
+                  color: #4caf50;
+                  text-decoration: underline;
+                  font-size: 14px;
+                "
+                data-i18n="upload_csv_file"
+              >
+                رفع ملف CSV
+              </label>
+              <input
+                type="file"
+                id="csvUpload"
+                accept=".csv"
+                style="display: none"
+              />
+              <small
+                style="color: var(--color-text-secondary); font-size: 12px"
+                data-i18n="csv_file_hint"
+              >
+                (يمكن أن يحتوي الملف على قائمة بريديات مفصولة بفواصل)
+              </small>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" style="display: none">
+          <label class="form-label" data-i18n="date_time_optional"
+            >التاريخ والوقت (اختياري)</label
+          >
+          <div class="datetime-row">
+            <div>
+              <label class="form-label" data-i18n="calendar.start_time"
+                >وقت البدء</label
+              >
+              <input
+                type="datetime-local"
+                class="form-input"
+                name="start_time"
+                id="startTime"
+              />
+            </div>
+            <div>
+              <label class="form-label" data-i18n="calendar.end_time"
+                >وقت الانتهاء</label
+              >
+              <input
+                type="datetime-local"
+                class="form-input"
+                name="end_time"
+                id="endTime"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2 class="section-title">
+          <span data-i18n="meeting_type">نوع الاجتماع</span>
+        </h2>
+
+        <div class="radio-switch">
+          <input
+            type="radio"
+            id="typeOnline"
+            name="meeting_type"
+            value="online"
+            checked
+          />
+          <label for="typeOnline" data-i18n="online_meeting">
+            <span></span> اجتماع عبر الإنترنت
+          </label>
+
+          <input
+            type="radio"
+            id="typeInPerson"
+            name="meeting_type"
+            value="inperson"
+          />
+          <label for="typeInPerson" data-i18n="in_person_meeting">
+            <span></span> اجتماع حضوري
+          </label>
+        </div>
+
+        <div id="onlineOptions" class="online-options">
+          <div class="form-group">
+            <label class="form-label" data-i18n="room_type">نوع الغرفة</label>
+            <div class="radio-switch" style="margin-top: 10px">
+              <input
+                type="radio"
+                id="isPublic"
+                name="room_visibility"
+                value="public"
+                checked
+              />
+              <label
+                for="isPublic"
+                style="padding: 10px 15px"
+                data-i18n="public_room_label"
+              >
+                <span></span> عامة (يمكن لأي شخص الانضمام)
+              </label>
+
+              <input
+                type="radio"
+                id="isPrivate"
+                name="room_visibility"
+                value="private"
+              />
+              <label
+                for="isPrivate"
+                style="padding: 10px 15px"
+                data-i18n="private_room_label"
+              >
+                <span></span> خاصة (تتطلب دعوة)
+              </label>
+            </div>
+          </div>
+
+          <div class="private-options" style="display: none; margin-top: 15px">
+            <div class="form-group-toggle">
+              <input
+                type="checkbox"
+                id="allowOnlyInvited"
+                name="allow_only_invited"
+                class="checkbox-input"
+              />
+              <label
+                for="allowOnlyInvited"
+                class="checkbox-label"
+                data-i18n="allow_only_invited_users"
+              >
+                السماح فقط للمستخدمين المدعوين (سيتم رفض الآخرين)
+              </label>
+              <small
+                style="
+                  display: block;
+                  margin-top: 5px;
+                  color: var(--color-text-secondary);
+                "
+                data-i18n="allow_only_invited_hint"
+              >
+                عند تفعيل هذا الخيار، لن يتمكن أي شخص من الانضمام حتى لو كان
+                لديه رابط الغرفة
+              </small>
+            </div>
+          </div>
+
+          <div class="form-group-toggle">
+            <input
+              type="checkbox"
+              id="enableRecording"
+              name="enable_recording"
+              class="checkbox-input"
+            />
+            <label
+              for="enableRecording"
+              class="checkbox-label"
+              data-i18n="enable_recording"
+            >
+              تفعيل التسجيل التلقائي
+            </label>
+          </div>
+
+          <div class="form-group" style="margin-top: 15px">
+            <label class="form-label" data-i18n="ai_features"
+              >ميزات الذكاء الاصطناعي</label
+            >
+            <div
+              style="
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 10px;
+              "
+            >
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="aiTranslation"
+                  class="checkbox-input"
+                  name="enable_ai_translation"
+                />
+                <label
+                  for="aiTranslation"
+                  class="checkbox-label"
+                  data-i18n="ai_translation"
+                >
+                  الترجمة الفورية
+                </label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="aiSummary"
+                  class="checkbox-input"
+                  name="enable_ai_summary"
+                />
+                <label
+                  for="aiSummary"
+                  class="checkbox-label"
+                  data-i18n="ai_summary"
+                >
+                  الملخص التلقائي
+                </label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="aiTranscription"
+                  class="checkbox-input"
+                  name="enable_ai_transcription"
+                />
+                <label
+                  for="aiTranscription"
+                  class="checkbox-label"
+                  data-i18n="enable_ai_transcription"
+                >
+                  تحويل الصوت إلى نص
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top: 15px">
+            <label class="form-label" data-i18n="technical_features"
+              >الميزات التقنية</label
+            >
+            <div
+              style="
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 10px;
+              "
+            >
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="enableChat"
+                  class="checkbox-input"
+                  name="enable_chat"
+                  checked
+                />
+                <label
+                  for="enableChat"
+                  class="checkbox-label"
+                  data-i18n="chat_feature"
+                >
+                  المحادثة النصية
+                </label>
+              </div>
+              <div class="checkbox-item">
+                <input
+                  type="checkbox"
+                  id="enableWhiteboard"
+                  class="checkbox-input"
+                  name="enable_whiteboard"
+                  checked
+                />
+                <label
+                  for="enableWhiteboard"
+                  class="checkbox-label"
+                  data-i18n="whiteboard_feature"
+                >
+                  السبورة التفاعلية
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="inPersonOptions"
+          class="in-person-options"
+          style="display: none"
+        >
+          <div class="form-group">
+            <label
+              for="physical_location"
+              class="form-label"
+              data-i18n="physical_location_required"
+            >
+              الموقع الفعلي *
+            </label>
+            <input
+              type="text"
+              id="physical_location"
+              name="physical_location"
+              class="form-input"
+              placeholder="أدخل العنوان الكامل للمكان"
+              data-i18n-placeholder="enter_location_placeholder"
+            />
+          </div>
+          <div class="form-group">
+            <label
+              for="location_details"
+              class="form-label"
+              data-i18n="additional_details"
+              >تفاصيل إضافية</label
+            >
+            <textarea
+              class="form-textarea"
+              id="location_details"
+              name="details"
+              placeholder="تعليمات الوصول، مواقف السيارات، إلخ..."
+              data-i18n-placeholder="location_details_placeholder"
+              rows="3"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2 class="section-title">
+          <span data-i18n="additional_details">تفاصيل إضافية</span>
+        </h2>
+        <div class="form-group">
+          <textarea
+            class="form-textarea"
+            name="details"
+            placeholder="اكتب تفاصيل هذا الاجتماع (الأهداف، الموضوعات، إلخ...)"
+            data-i18n-placeholder="write_details_placeholder"
+            rows="4"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2 class="section-title">
+          <span data-i18n="agenda_optional">جدول الأعمال (اختياري)</span>
+        </h2>
+        <div class="agenda-section">
+          <button type="button" class="add-agenda-btn" data-i18n="add_agenda">
+            إضافة بند جديد
+          </button>
+        </div>
+        <small
+          style="
+            display: block;
+            margin-top: 10px;
+            color: var(--color-text-secondary);
+          "
+          data-i18n="agenda_hint"
+        >
+          يمكنك إضافة بنود جدول الأعمال أثناء الاجتماع أيضاً
+        </small>
+      </div>
+    </form>
+
+    <div class="sidebar-column">
+      <div class="sidebar-actions-card">
+        <h3 style="margin-bottom: 15px; font-size: 16px" data-i18n="actions">
+          الإجراءات
+        </h3>
+        <div class="form-actions">
+          <button
+            type="submit"
+            form="createRoomForm"
+            id="createRoomSubmitBtn"
+            class="btn btn-send"
+            data-i18n="create_room"
+          >
+            إنشاء الغرفة والبدء
+          </button>
+          <button
+            type="button"
+            class="btn btn-cancel"
+            onclick="window.history.back()"
+            data-i18n="cancel"
+          >
+            إلغاء
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  id="page-config"
+  data-auto-delete-hours="<%= process.env.AUTO_DELETE_ROOMS_AFTER_HOURS || '24' %>"
+  data-grace-period="<%= process.env.GRACE_PERIOD_SECONDS || '60' %>"
+  data-base-url="<%= process.env.BASE_URL || '' %>"
+  style="display: none"
+></div>
+
+<script type="module">
+  import LanguageManager from "/js/i18n/i18n.js";
+  import ThemeManager from "/js/modules/theme.js";
+
+  const languageManager = new LanguageManager();
+  const themeManager = new ThemeManager();
+</script>

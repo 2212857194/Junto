@@ -1,0 +1,230 @@
+<section class="admin-page">
+  <h2>مساحات العمل</h2>
+  <p>جرد مساحات العمل وإدارة الأعضاء والحد الأقصى للتخزين.</p>
+
+  <div class="card">
+    <div class="card-actions">
+      <button id="refreshWorkspaces" class="btn-primary">تحديث</button>
+    </div>
+    <div id="workspacesList"></div>
+  </div>
+
+  <!-- Members modal -->
+  <div id="wsMembersModal" class="modal" style="display: none">
+    <div class="modal-content" style="max-width: 800px">
+      <div class="modal-header">
+        <h4 id="wsModalTitle">أعضاء المساحة</h4>
+        <button id="closeWsModal">×</button>
+      </div>
+      <div class="modal-body" id="wsModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      async function loadWorkspaces() {
+        try {
+          const res = await axios.get("/api/v1/admin/workspaces", {
+            withCredentials: true,
+          });
+          const container = document.getElementById("workspacesList");
+          container.innerHTML = "";
+          if (res.data && res.data.success) {
+            const items = res.data.data || [];
+            if (!items.length) {
+              container.innerHTML = "<p>لا توجد مساحات للعمل</p>";
+              return;
+            }
+
+            const table = document.createElement("table");
+            table.className = "admin-table small";
+            table.innerHTML = `
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>الاسم</th>
+                  <th>الأعضاء</th>
+                  <th>مساحة مستخدمة (GB)</th>
+                  <th>الحد الأقصى (GB)</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            `;
+
+            const tbody = table.querySelector("tbody");
+            for (const ws of items) {
+              const tr = document.createElement("tr");
+              tr.innerHTML = `
+                <td>${ws.workspace_id || ""}</td>
+                <td>${ws.name || ""}</td>
+                <td>${ws.total_members || ws.total_members === 0 ? ws.total_members : ""}</td>
+                <td>${ws.current_storage_gb || 0}</td>
+                <td><input class="quota-input" data-id="${ws.workspace_id}" type="number" value="${ws.max_storage_gb || 10}" min="0" style="width:80px" /></td>
+                <td>
+                  <button class="btn-secondary view-members" data-id="${ws.workspace_id}">الأعضاء</button>
+                  <button class="btn-primary save-quota" data-id="${ws.workspace_id}">حفظ الحد</button>
+                </td>
+              `;
+              tbody.appendChild(tr);
+            }
+
+            container.appendChild(table);
+            attachWorkspaceActions();
+          } else {
+            container.innerHTML = "<p>خطأ في تحميل المساحات</p>";
+          }
+        } catch (err) {
+          console.error("load workspaces error", err);
+          document.getElementById("workspacesList").innerHTML =
+            "<p>حدث خطأ أثناء الاتصال بالخادم</p>";
+        }
+      }
+
+      function attachWorkspaceActions() {
+        document.querySelectorAll(".view-members").forEach((btn) => {
+          btn.addEventListener("click", async (e) => {
+            const id = e.currentTarget.dataset.id;
+            if (!id) return;
+            try {
+              const r = await axios.get(`/api/v1/admin/workspaces/${id}`, {
+                withCredentials: true,
+              });
+              const ws = r.data && r.data.data ? r.data.data : null;
+              // fetch members
+              const m = await axios.get(
+                `/api/v1/admin/workspaces/${id}/members`,
+                { withCredentials: true },
+              );
+              const members = m.data && m.data.data ? m.data.data : [];
+              showMembersModal(ws, members);
+            } catch (err) {
+              console.error("fetch members error", err);
+              alert("خطأ في جلب الأعضاء");
+            }
+          });
+        });
+
+        document.querySelectorAll(".save-quota").forEach((btn) => {
+          btn.addEventListener("click", async (e) => {
+            const id = e.currentTarget.dataset.id;
+            const input = document.querySelector(
+              `.quota-input[data-id='${id}']`,
+            );
+            if (!input) return;
+            const val = Number(input.value || 0);
+            try {
+              const r = await axios.put(
+                `/api/v1/admin/workspaces/${id}`,
+                { max_storage_gb: val },
+                { withCredentials: true },
+              );
+              if (r.data && r.data.success) {
+                alert("تم تحديث الحد الأقصى بنجاح");
+                loadWorkspaces();
+              } else {
+                alert("فشل تحديث الحد: " + (r.data.message || ""));
+              }
+            } catch (err) {
+              console.error("update quota error", err);
+              alert("خطأ في تحديث الحد");
+            }
+          });
+        });
+      }
+
+      // Members modal helpers
+      function showMembersModal(ws, members) {
+        const modal = document.getElementById("wsMembersModal");
+        const body = document.getElementById("wsModalBody");
+        document.getElementById("wsModalTitle").textContent =
+          `أعضاء: ${ws.name || ""}`;
+        body.innerHTML = "";
+        const table = document.createElement("table");
+        table.className = "admin-table small";
+        table.innerHTML = `
+          <thead><tr><th>المستخدم</th><th>الدور</th><th>الانضمام</th><th>إجراءات</th></tr></thead>
+          <tbody></tbody>
+        `;
+        const tb = table.querySelector("tbody");
+        for (const m of members) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${m.user_id || m.user?.id || ""} ${m.display_name || ""}</td>
+            <td>
+              <select class="member-role" data-user="${m.user_id}">
+                <option value="member" ${m.role === "member" ? "selected" : ""}>Member</option>
+                <option value="admin" ${m.role === "admin" ? "selected" : ""}>Admin</option>
+              </select>
+            </td>
+            <td>${new Date(m.joined_at || m.created_at || "").toLocaleString()}</td>
+            <td>
+              <button class="btn-primary save-role" data-user="${m.user_id}" data-ws="${ws.workspace_id}">حفظ</button>
+              <button class="btn-danger remove-member" data-user="${m.user_id}" data-ws="${ws.workspace_id}">إزالة</button>
+            </td>
+          `;
+          tb.appendChild(tr);
+        }
+        body.appendChild(table);
+
+        // attach actions
+        body.querySelectorAll(".save-role").forEach((b) => {
+          b.addEventListener("click", async (e) => {
+            const userId = e.currentTarget.dataset.user;
+            const wsId = e.currentTarget.dataset.ws;
+            const sel = body.querySelector(
+              `.member-role[data-user='${userId}']`,
+            );
+            const role = sel ? sel.value : "member";
+            try {
+              const r = await axios.put(
+                `/api/v1/admin/workspaces/${wsId}/members/${userId}/role`,
+                { role },
+                { withCredentials: true },
+              );
+              if (r.data && r.data.success) alert("تم حفظ الدور");
+              else alert("فشل حفظ الدور");
+            } catch (err) {
+              console.error(err);
+              alert("خطأ");
+            }
+          });
+        });
+
+        body.querySelectorAll(".remove-member").forEach((b) => {
+          b.addEventListener("click", async (e) => {
+            const userId = e.currentTarget.dataset.user;
+            const wsId = e.currentTarget.dataset.ws;
+            if (!confirm("هل تريد إزالة هذا العضو؟")) return;
+            try {
+              const r = await axios.delete(
+                `/api/v1/admin/workspaces/${wsId}/members/${userId}`,
+                { withCredentials: true },
+              );
+              if (r.data && r.data.success) {
+                alert("تمت الإزالة");
+                loadWorkspaces();
+                closeMembersModal();
+              } else alert("فشل الإزالة");
+            } catch (err) {
+              console.error(err);
+              alert("خطأ");
+            }
+          });
+        });
+
+        modal.style.display = "block";
+        document.getElementById("closeWsModal").onclick = closeMembersModal;
+      }
+
+      function closeMembersModal() {
+        document.getElementById("wsMembersModal").style.display = "none";
+      }
+
+      document
+        .getElementById("refreshWorkspaces")
+        .addEventListener("click", loadWorkspaces);
+      loadWorkspaces();
+    })();
+  </script>
+</section>

@@ -1,0 +1,8 @@
+{
+  "schema": "./src/infra/drizzle/schema",
+  "out": "./src/infra/drizzle/migrations",
+  "dialect": "postgresql",
+  "dbCredentials": {
+    "url": "postgresql://postgres:juss123ks@localhost:5432/postgres"
+  }
+}

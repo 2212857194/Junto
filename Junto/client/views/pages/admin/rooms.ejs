@@ -1,0 +1,118 @@
+<section class="admin-page">
+  <h2>الغرف</h2>
+  <p>قائمة الغرف والاجراءات المتاحة.</p>
+
+  <div class="card">
+    <div class="card-actions">
+      <button id="refreshRooms" class="btn-primary">تحديث</button>
+    </div>
+    <div id="roomsList"></div>
+  </div>
+
+  <script>
+    (function () {
+      async function loadRooms() {
+        try {
+          const res = await axios.post(
+            "/api/v1/admin/rooms/list",
+            { page: 1, limit: 200 },
+            { withCredentials: true },
+          );
+          const container = document.getElementById("roomsList");
+          container.innerHTML = "";
+          if (res.data && res.data.success) {
+            const items = res.data.data || [];
+            if (items.length === 0) {
+              container.innerHTML = "<p>لا توجد غرف حالياً</p>";
+              return;
+            }
+
+            const table = document.createElement("table");
+            table.className = "admin-table small";
+            table.innerHTML = `
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>العنوان</th>
+                  <th>المالك</th>
+                  <th>المشاركين</th>
+                  <th>نشط</th>
+                  <th>تاريخ الإنشاء</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            `;
+
+            const tbody = table.querySelector("tbody");
+            for (const it of items) {
+              const tr = document.createElement("tr");
+              tr.innerHTML = `
+                <td>${it.room_id || it.id || ""}</td>
+                <td>${it.title || it.name || "(بدون عنوان)"}</td>
+                <td>${it.created_by || it.owner || ""}</td>
+                <td>${it.participant_count || 0}</td>
+                <td>${it.is_active ? "نعم" : "لا"}</td>
+                <td>${new Date(it.created_at || it.createdAt || "").toLocaleString()}</td>
+                <td>
+                  <button class="btn-secondary view-room" data-id="${it.room_id || it.id || ""}">عرض</button>
+                  <button class="btn-danger end-room" data-id="${it.room_id || it.id || ""}">إنهاء</button>
+                </td>
+              `;
+              tbody.appendChild(tr);
+            }
+
+            container.appendChild(table);
+            attachActions();
+          } else {
+            container.innerHTML = "<p>خطأ في تحميل الغرف</p>";
+          }
+        } catch (err) {
+          console.error("load rooms error", err);
+          document.getElementById("roomsList").innerHTML =
+            "<p>حدث خطأ أثناء الاتصال بالخادم</p>";
+        }
+      }
+
+      function attachActions() {
+        document.querySelectorAll(".end-room").forEach((btn) => {
+          btn.addEventListener("click", async (e) => {
+            const id = e.currentTarget.dataset.id;
+            if (!id) return;
+            const ok = confirm("هل أنت متأكد أنك تريد إنهاء الاجتماع قسرياً؟");
+            if (!ok) return;
+            try {
+              const r = await axios.post(
+                `/api/v1/admin/meetings/${id}/force-end`,
+                { reason: "Ended by admin" },
+                { withCredentials: true },
+              );
+              if (r.data && r.data.success) {
+                alert("تم إنهاء الاجتماع");
+                loadRooms();
+              } else {
+                alert("فشل إنهاء الاجتماع: " + (r.data.message || ""));
+              }
+            } catch (err) {
+              console.error("end room error", err);
+              alert("حدث خطأ عند إنهاء الاجتماع");
+            }
+          });
+        });
+
+        document.querySelectorAll(".view-room").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            const id = e.currentTarget.dataset.id;
+            if (!id) return;
+            window.open(`/room/${id}`, "_blank");
+          });
+        });
+      }
+
+      document
+        .getElementById("refreshRooms")
+        .addEventListener("click", loadRooms);
+      loadRooms();
+    })();
+  </script>
+</section>

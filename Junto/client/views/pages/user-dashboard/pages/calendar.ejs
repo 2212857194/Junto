@@ -1,0 +1,42 @@
+<link rel="stylesheet" href="/css/components/user-dashboard/calendar.css" />
+
+<!-- حاوية التقويم (تحتوي الآن على بيانات المستخدم مُضمَّنة عبر data-attributes) -->
+<div
+  id="calendar-container"
+  style="min-height: 500px; width: 100%"
+  data-user="<%= JSON.stringify(userData || user || {}) %>"
+  data-user-settings="<%= JSON.stringify(userSettings || {}) %>"
+></div>
+
+<input type="hidden" id="user-id" value="<%= user?.id || userData?.id %>" />
+
+<!-- Client initialization moved to Page classes and user-dashboard bootstrap (no inline JS here) -->
+
+<% if (!hasGoogleIntegration) { %>
+<div class="integration-notice">
+  <p style="margin-bottom: 10px">
+    لم يتم ربط تقويم جوجل. لتمكين المزامنة، يرجى ربط حسابك:
+  </p>
+  <a
+    href="/api/v1/calendar/google/auth"
+    class="btn btn-primary"
+    id="google-connect-btn"
+    style="
+      padding: 10px 20px;
+      text-decoration: none;
+      border-radius: 5px;
+      background-color: #4285f4;
+      color: white;
+    "
+  >
+    <i class="fab fa-google"></i> ربط تقويم جوجل
+  </a>
+</div>
+<% } %>
+<script type="module">
+  import LanguageManager from "../js/i18n/i18n.js";
+  import ThemeManager from "../js/modules/theme.js";
+
+  const languageManager = new LanguageManager();
+  const themeManager = new ThemeManager();
+</script>

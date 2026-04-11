@@ -1,0 +1,583 @@
+<% /* ensure isAdmin is defined to avoid ReferenceError when not passed from server */ %> 
+<% if (typeof isAdmin === 'undefined') { isAdmin = false; } %>
+<header class="header-glass header-container main-header">
+  <!-- Mobile Search Toggle (Hidden on desktop) -->
+  <button class="mobile-search-toggle" id="mobile-search-toggle" aria-label="Toggle search">
+    <i class="fas fa-search"></i>
+  </button>
+  
+  <div class="header-search-container" id="global-search-container">
+    <div class="header-search-wrapper">
+      <i class="fas fa-search header-search-icon"></i>
+      <input
+        type="text"
+        placeholder="Search meetings, files, workspaces..."
+        class="header-search-input"
+        id="global-search-input"
+        autocomplete="off"
+        data-i18n-placeholder="search_placeholder" 
+      />
+    </div>
+    <div
+      id="global-search-results"
+      class="header-dropdown-menu header-search-dropdown custom-scrollbar"
+      style="display: none"
+    ></div>
+  </div>
+
+  <div class="header-actions">
+    <% if (isAuthenticated) { %>
+    <div class="header-dropdown-container">
+      <button
+        id="new-meeting-btn"
+        class="header-dropdown-trigger header-new-meeting-btn"
+        aria-label="New Meeting"
+      >
+        <i class="fas fa-plus header-icon"></i>
+        <span class="desktop-only" data-i18n="new_meeting">New Meeting</span>
+        <i class="fas fa-chevron-down header-icon desktop-only"></i>
+      </button>
+      <div
+        id="new-meeting-dropdown"
+        class="header-dropdown-menu header-new-meeting-dropdown"
+      >
+        <button
+          class="header-dropdown-item"
+          onclick="event.preventDefault(); window.loadContent('/user-dashboard/create-room')"
+          data-i18n="start_instant_meeting"
+        >
+          Start Instant Meeting
+        </button>
+        <button
+          class="header-dropdown-item"
+          onclick="event.preventDefault(); window.loadContent('/user-dashboard/calendar')"
+          data-i18n="schedule_meeting"
+        >
+          Schedule Meeting
+        </button>
+      </div>
+    </div>
+
+    <button class="header-glass header-join-meeting-btn" id="headerJoinBtn" data-i18n="join_meeting" aria-label="Join Meeting" onclick="(function(){ window.joinRoomPrompt('أدخل رابط الغرفة الكامل أو المعرف').then(roomLink=>{ if(!roomLink) return; const isUrl=/^https?:\/\//i.test(roomLink); let target=roomLink; if(!isUrl){ if(typeof extractRoomId==='function'){ const id=extractRoomId(roomLink); if(id) target=`/room/${id}/join`; else { alert('معرّف غرفة غير صالح'); return; } } else { target=`/room/${encodeURIComponent(roomLink)}/join`; } } window.open(target,'_blank'); }); })()">
+      <i class="fas fa-video header-icon mobile-only"></i>
+      <span class="desktop-only">Join Meeting</span>
+    </button>
+
+    <div class="header-dropdown-container">
+      <button
+        id="profile-btn"
+        class="header-dropdown-trigger header-profile-btn profile-btn"
+        aria-label="Profile"
+      >
+        <% if (user && user.avatar) { %>
+        <img
+          src="<%= user.avatar %>"
+          alt="avatar"
+          style="width: 30px; height: 30px; border-radius: 50%"
+        />
+        <% } else { %>
+        <div class="avatar-initials">
+          <%= (user.name || 'U').charAt(0).toUpperCase() %>
+        </div>
+        <% } %>
+      </button>
+      <div
+        id="profile-dropdown"
+        class="header-dropdown-menu header-profile-dropdown"
+      >
+        <div
+          class="dropdown-divider"
+          style="height: 1px; background: rgba(0, 0, 0, 0.1); margin: 5px 0"
+        ></div>
+        <a
+          href="/auth/logout"
+          class="header-dropdown-item logout-item"
+          style="color: red; text-decoration: none"
+          data-i18n="logout"
+          ><i class="fas fa-sign-out-alt"></i> Sign Out</a
+        >
+      </div>
+    </div>
+
+    <% } else { %>
+    <button
+      class="header-glass header-join-meeting-btn"
+      id="headerGuestJoinBtn"
+      data-i18n="join_as_guest"
+      aria-label="Join as Guest"
+      onclick="(function(){ window.joinRoomPrompt('أدخل رابط الغرفة للانضمام كضيف').then(roomLink=>{ if(!roomLink) return; const isUrl=/^https?:\/\//i.test(roomLink); let target=roomLink; if(!isUrl){ if(typeof extractRoomId==='function'){ const id=extractRoomId(roomLink); if(id) target=`/room/${id}/join?guest=true`; else { alert('معرّف غرفة غير صالح'); return; } } else { target=`/room/${encodeURIComponent(roomLink)}/join?guest=true`; } } window.open(target,'_blank'); }); })()"
+    >
+      <i class="fas fa-user-friends header-icon mobile-only"></i>
+      <span class="desktop-only">Join as Guest</span>
+    </button>
+    <button
+      class="header-glass desktop-only"
+      onclick="scrollToFeatures()"
+      style="padding: 8px 15px; border-radius: 8px; cursor: pointer"
+      data-i18n="nav_features"
+    >
+      <i class="fas fa-star"></i> Features
+    </button>
+    <div
+      class="auth-buttons desktop-only"
+      style="display: flex; gap: 10px; margin-left: 10px"
+    >
+      <a
+        href="/auth/login"
+        class="header-glass"
+        style="
+          text-decoration: none;
+          padding: 8px 15px;
+          border-radius: 8px;
+          color: var(--text-primary);
+        "
+        data-i18n="login"
+        >Login</a
+      >
+      <a
+        href="/auth/register"
+        class="header-glass"
+        style="
+          text-decoration: none;
+          padding: 8px 15px;
+          border-radius: 8px;
+          background: var(--primary-color);
+          color: white;
+        "
+        data-i18n="register"
+        >Register</a
+      >
+    </div>
+    <% } %>
+  </div>
+</header>
+
+<style>
+  /* Mobile search toggle button */
+  .mobile-search-toggle {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-lg);
+    cursor: pointer;
+    padding: var(--spacing-xs);
+    border-radius: var(--radius-md);
+    transition: background-color 0.2s;
+  }
+  
+  .mobile-search-toggle:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+  }
+  
+  [data-theme="dark"] .mobile-search-toggle:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+  
+  .mobile-only {
+    display: none;
+  }
+  
+  .desktop-only {
+    display: inline;
+  }
+
+  /* RTL tweaks when header container has .rtl (set by JS when lang=ar) */
+  .header-container.rtl {
+    direction: rtl;
+  }
+
+  .header-container.rtl .header-actions {
+    justify-content: flex-start;
+  }
+
+  .header-container.rtl .desktop-only {
+    margin-left: 0 !important;
+    margin-right: 10px !important;
+  }
+
+  .avatar-initials {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--primary-color, #2b7cff);
+    color: white;
+    font-weight: bold;
+  }
+  
+  @media (max-width: 768px) {
+    .mobile-search-toggle {
+      display: block;
+      margin-right: var(--spacing-sm);
+    }
+    
+    .mobile-only {
+      display: inline;
+    }
+    
+    .desktop-only {
+      display: none;
+    }
+    
+    .header-search-container {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--header-glass-bg);
+      backdrop-filter: blur(10px);
+      padding: var(--spacing-sm);
+      border-bottom: 1px solid var(--color-border);
+      z-index: 100;
+    }
+    
+    .header-search-container.mobile-visible {
+      display: block;
+    }
+    
+    .header-actions {
+      flex: 1;
+      justify-content: flex-end;
+    }
+  }
+  /* Scrollable search results dropdown */
+  .header-search-dropdown {
+    max-height: 320px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 8px;
+  }
+
+  @media (max-width: 768px) {
+    .header-search-dropdown {
+      max-height: 50vh;
+    }
+  }
+
+  /* Orange scrollbar thumb for search area when using .custom-scrollbar */
+  .header-search-dropdown.custom-scrollbar::-webkit-scrollbar {
+    width: 10px;
+  }
+  .header-search-dropdown.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .header-search-dropdown.custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: rgba(255,165,0,0.95);
+    border-radius: 8px;
+  }
+  .header-search-dropdown.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255,165,0,1);
+  }
+  /* Firefox */
+  .header-search-dropdown.custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,165,0,0.95) transparent;
+  }
+
+  /* Dark theme variant */
+  :root[data-theme="dark"] .header-search-dropdown.custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: rgba(255,165,0,0.9);
+  }
+
+  /* Guard against collapsing: ensure dropdown content can grow and be interactable */
+  .header-search-dropdown {
+    box-sizing: border-box;
+    min-height: 120px; /* allow visible area even with few children */
+    padding: 6px 8px;
+    display: block !important; /* JS toggles visibility; ensure it can display when set */
+    z-index: 1200;
+  }
+
+  .header-dropdown-content {
+    display: block;
+    max-width: 100%;
+  }
+
+  .header-search-result-item {
+    display: block;
+    padding: 8px 6px;
+    cursor: pointer;
+  }
+
+</style>
+
+<script>
+  window.APP_CONFIG = {};
+  // global helper to prompt for a room link (uses CustomAlert if available, falls back to window.prompt)
+  window.joinRoomPrompt = async function(promptTitle = 'Enter room link or ID') {
+    try {
+      let roomLink;
+      if (typeof CustomAlert !== 'undefined' && CustomAlert.showPrompt) {
+        const res = await CustomAlert.showPrompt(promptTitle, 'Join Room');
+        roomLink = res && res.value ? res.value : null;
+      } else {
+        roomLink = window.prompt(promptTitle);
+      }
+      if (!roomLink) return null;
+      return String(roomLink).trim();
+    } catch (e) {
+      return null;
+    }
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    // Adjust header for Arabic (RTL) and provide quick local translations when i18n
+    // system is not applied yet. This ensures header texts and layout flip for Arabic.
+    (function applyHeaderLocale() {
+      try {
+        const htmlLang = document.documentElement.lang || (navigator.language || navigator.userLanguage || '').split('-')[0];
+        const isArabic = String(htmlLang).toLowerCase().startsWith('ar');
+        const header = document.querySelector('.header-container');
+        const translations = {
+          'new_meeting': 'اجتماع جديد',
+          'start_instant_meeting': 'ابدأ اجتماع الآن',
+          'schedule_meeting': 'جدولة اجتماع',
+          'join_meeting': 'انضم إلى اجتماع',
+          'dashboard': 'لوحة التحكم',
+          'common.profile': 'الملف الشخصي',
+          'settings': 'الإعدادات',
+          'logout': 'تسجيل الخروج',
+          'join_as_guest': 'انضم كضيف',
+          'nav_features': 'المميزات',
+          'login': 'تسجيل الدخول',
+          'register': 'تسجيل'
+        };
+
+        if (header) {
+          if (isArabic) header.classList.add('rtl');
+
+          // translate elements that use data-i18n within header
+          try {
+            const nodes = header.querySelectorAll('[data-i18n]') || [];
+            nodes.forEach((el) => {
+              if (!el || !el.getAttribute) return;
+              try {
+                const key = el.getAttribute('data-i18n');
+                const t = translations[key];
+                if (!t) return;
+                // preserve icon if present
+                const icon = el.querySelector ? el.querySelector('i') : null;
+                if (icon) {
+                  const iconHtml = icon.outerHTML;
+                  // replace the element's contents safely
+                  el.innerHTML = iconHtml + ' ' + t;
+                } else {
+                  el.textContent = t;
+                }
+              } catch (innerErr) {
+                // ignore translation errors for individual elements
+              }
+            });
+          } catch (qErr) {
+            // ignore query errors
+          }
+        }
+      } catch (e) {
+        // silent
+      }
+    })();
+    // Mobile search toggle
+    const mobileSearchToggle = document.getElementById('mobile-search-toggle');
+    const searchContainer = document.getElementById('global-search-container');
+    
+    if (mobileSearchToggle && searchContainer) {
+      mobileSearchToggle.addEventListener('click', function() {
+        searchContainer.classList.toggle('mobile-visible');
+        if (searchContainer.classList.contains('mobile-visible')) {
+          document.getElementById('global-search-input').focus();
+        }
+      });
+      
+      // Close mobile search when clicking outside
+      document.addEventListener('click', function(e) {
+        if (!searchContainer.contains(e.target) && !mobileSearchToggle.contains(e.target)) {
+          searchContainer.classList.remove('mobile-visible');
+        }
+      });
+    }
+    
+    // Rest of your existing JavaScript code...
+    // 1. منطق الانضمام (للمسجلين والضيوف)
+    const setupJoinLogic = (btnId, isGuest = false) => {
+      const btn = document.getElementById(btnId);
+      if (btn) {
+        btn.addEventListener("click", async function () {
+          const { value: roomId } = await CustomAlert.showPrompt(
+            isGuest
+              ? "Enter room link to join as guest"
+              : "Enter room link or ID",
+            isGuest ? "Join as Guest" : "Join Meeting",
+            "e.g., abc-123-xyz"
+          );
+
+          if (roomId) {
+            const extractedId =
+              typeof extractRoomId === "function"
+                ? extractRoomId(roomId)
+                : roomId;
+            if (extractedId) {
+              window.location.href = `/room/${extractedId}/join${
+                isGuest ? "?guest=true" : ""
+              }`;
+            } else {
+              CustomAlert.showError("Invalid Room ID");
+            }
+          }
+        });
+      }
+    };
+
+    setupJoinLogic("headerJoinBtn", false);
+    setupJoinLogic("headerGuestJoinBtn", true);
+    // Ensure header buttons also have native fallback if CustomAlert isn't available
+    const headerJoinBtn = document.getElementById('headerJoinBtn');
+    if (headerJoinBtn) headerJoinBtn.addEventListener('click', async function(e){
+      // setupJoinLogic will handle flow; if CustomAlert isn't available, joinRoomPrompt will be used
+      // prevent double-handling
+      e.stopPropagation();
+    });
+
+    // 2. إدارة القوائم المنسدلة (Dropdown Logic)
+    const dropdownConfigs = [
+      { btn: "new-meeting-btn", menu: "new-meeting-dropdown" },
+      { btn: "notifications-btn", menu: "notifications-dropdown" },
+      { btn: "profile-btn", menu: "profile-dropdown" },
+    ];
+
+    dropdownConfigs.forEach((config) => {
+      const btn = document.getElementById(config.btn);
+      const menu = document.getElementById(config.menu);
+      if (btn && menu) {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          // إغلاق القوائم الأخرى أولاً
+          dropdownConfigs.forEach((c) => {
+            if (c.menu !== config.menu)
+              document.getElementById(c.menu)?.classList.remove("show");
+          });
+          menu.classList.toggle("show");
+        });
+      }
+    });
+
+    // If no avatar image is available server-side, try to fetch richer profile info
+    // from the API and update the header (prefer profile.avatar_url -> auth_user.avatar_url -> social provider).
+    (async function tryEnhanceHeaderAvatar() {
+      try {
+        const profileBtn = document.getElementById("profile-btn");
+        if (!profileBtn) return;
+
+        const img = profileBtn.querySelector("img");
+        const initials = profileBtn.querySelector(".avatar-initials");
+
+        // Only proceed if no img src is present (i.e., server didn't provide an avatar)
+        if (img && img.getAttribute("src")) return;
+
+        const res = await fetch("/api/users/profile", {
+          credentials: "include",
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.success) return;
+
+        // Prefer profile.avatar_url, then auth_user.avatar_url, then social_accounts heuristic
+        const profile = data.profile || {};
+        const auth_user = data.auth_user || {};
+        const social =
+          (data.social_accounts && data.social_accounts[0]) || null;
+
+        let avatarUrl = profile.avatar_url || auth_user.avatar_url || null;
+        if (!avatarUrl && social) {
+          if (social.provider === "github" && social.provider_user_id) {
+            avatarUrl = `https://avatars.githubusercontent.com/${social.provider_user_id}`;
+          }
+          // Add other provider heuristics here if needed
+        }
+
+        if (avatarUrl) {
+          // create or replace img
+          if (img) {
+            img.src = avatarUrl;
+            img.style.width = "30px";
+            img.style.height = "30px";
+            img.style.borderRadius = "50%";
+          } else {
+            const el = document.createElement("img");
+            el.src = avatarUrl;
+            el.alt = "avatar";
+            el.style.width = "30px";
+            el.style.height = "30px";
+            el.style.borderRadius = "50%";
+            profileBtn.insertBefore(el, profileBtn.firstChild);
+            if (initials) initials.remove();
+          }
+        }
+      } catch (e) {
+        // silent
+      }
+    })();
+
+    document.addEventListener("click", () => {
+      dropdownConfigs.forEach((config) => {
+        document.getElementById(config.menu)?.classList.remove("show");
+      });
+    });
+
+    // Enhance logout link to call POST /api/v1/auth/logout (ensures session destruction)
+    try {
+      const logoutLink = document.querySelector('.logout-item');
+      if (logoutLink) {
+        logoutLink.addEventListener('click', async function (e) {
+          e.preventDefault();
+          try {
+            const resp = await fetch('/api/v1/auth/logout', {
+              method: 'POST',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            });
+          } catch (err) {
+            // ignore network errors, still redirect
+          }
+          // Always navigate to homepage after attempting logout
+          window.location.href = '/';
+        });
+      }
+    } catch (e) {
+      // silent
+    }
+
+    // 3. دالة التمرير
+    window.scrollToFeatures = function () {
+      const section = document.querySelector(".home-features-section");
+      if (section) section.scrollIntoView({ behavior: "smooth" });
+    };
+  });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="/js/components/ui/custom-alert.js"></script>
+<% if (!isAdmin) { %>
+<script
+  type="module"
+  src="/js/modules/user-dashboard/global-search.js"
+></script>
+<script
+  type="module"
+  src="/js/modules/user-dashboard/user-dashboard.js"
+></script>
+<% } %>
+<script>
+  // expose server-provided auth token for client modules that need it (e.g., workspace chat)
+  window.__AUTH_TOKEN = <%= typeof authToken !== 'undefined' ? JSON.stringify(authToken) : 'null' %>;
+</script>
+<script type="module">
+  import LanguageManager from "../js/i18n/i18n.js";
+  import ThemeManager from "../js/modules/theme.js";
+
+  const languageManager = new LanguageManager();
+  const themeManager = new ThemeManager();
+</script>

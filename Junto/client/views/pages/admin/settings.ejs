@@ -1,0 +1,86 @@
+<section class="admin-page">
+  <h2>الإعدادات</h2>
+  <p>عرض وتعديل إعدادات النظام العام.</p>
+
+  <div class="card">
+    <div id="settingsForm"></div>
+    <div style="margin-top: 10px">
+      <button id="saveSettings" class="btn-primary">حفظ</button>
+      <button id="reloadSettings" class="btn-secondary">إعادة تحميل</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      let currentSettings = {};
+
+      async function loadSettings() {
+        try {
+          const res = await axios.get("/api/v1/admin/system/settings", {
+            withCredentials: true,
+          });
+          const container = document.getElementById("settingsForm");
+          container.innerHTML = "";
+          if (res.data && res.data.success) {
+            currentSettings = res.data.data || {};
+            // Render basic settings (key/value)
+            const table = document.createElement("div");
+            for (const k of Object.keys(currentSettings)) {
+              const val = currentSettings[k];
+              const row = document.createElement("div");
+              row.style.marginBottom = "8px";
+              row.innerHTML = `
+                <label style="display:block;font-weight:600">${k}</label>
+                <input type="text" data-key="${k}" value="${String(val || "")}" style="width:100%" />
+              `;
+              table.appendChild(row);
+            }
+            container.appendChild(table);
+          } else {
+            container.innerHTML = "<p>فشل تحميل الإعدادات</p>";
+          }
+        } catch (err) {
+          console.error("load settings error", err);
+          document.getElementById("settingsForm").innerHTML =
+            "<p>حدث خطأ أثناء الاتصال بالخادم</p>";
+        }
+      }
+
+      async function saveSettings() {
+        try {
+          const inputs = Array.from(
+            document.querySelectorAll("#settingsForm input"),
+          );
+          const payload = {};
+          inputs.forEach((inp) => {
+            const k = inp.getAttribute("data-key");
+            payload[k] = inp.value;
+          });
+
+          const res = await axios.put(
+            "/api/v1/admin/system/settings",
+            payload,
+            { withCredentials: true },
+          );
+          if (res.data && res.data.success) {
+            CustomAlert.showSuccess("تم حفظ الإعدادات");
+            loadSettings();
+          } else {
+            CustomAlert.showError("فشل حفظ الإعدادات");
+          }
+        } catch (err) {
+          console.error("save settings error", err);
+          CustomAlert.showError("حدث خطأ أثناء حفظ الإعدادات");
+        }
+      }
+
+      document
+        .getElementById("reloadSettings")
+        .addEventListener("click", loadSettings);
+      document
+        .getElementById("saveSettings")
+        .addEventListener("click", saveSettings);
+      loadSettings();
+    })();
+  </script>
+</section>

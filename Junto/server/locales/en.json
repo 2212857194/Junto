@@ -1,0 +1,224 @@
+{
+  "missing_fields": "All fields are required.",
+  "login_error": "Login error. Please check your email and password.",
+  "login_success": "Login successful!",
+  "passwords_not_match": "Passwords do not match.",
+  "registration_success": "Registration successful!",
+  "registration_error": "An error occurred during registration.",
+  "check_email_for_verification": "Please check your email to complete verification.",
+  "phone_required": "Phone number is required.",
+  "otp_sent": "Verification code has been sent to your phone.",
+  "phone_otp_required": "Phone number and verification code are required.",
+  "invalid_provider": "Unsupported authentication provider.",
+  "password_short": "Password must be at least 6 characters.",
+  "email_required": "Email is required.",
+  "password_required": "Password fields are required.",
+  "reset_sent": "Password reset link has been sent to your email.",
+  "email_send_failed": "Failed to send confirmation email. Please check your email settings.",
+  "reset_success": "Password updated successfully.",
+  "unexpected_error": "An unexpected error occurred. Please try again later.",
+  "verification_success": "Your email has been verified successfully!",
+
+  "auth": {
+    "user_not_found": "The email or password you entered is incorrect.",
+    "login_success": "You have been successfully logged in."
+  },
+
+  "workspace": {
+    "not_authorized": "You are not authorized to view this workspace."
+  }
+  ,
+  "access_denied_page": "You do not have permission to access this page.",
+  "already_logged_in": "You are already logged in.",
+  "login_required": "Please sign in to access this page.",
+  "session_expired": "Your session has expired, please sign in again.",
+  "unexpected_auth_error": "An unexpected authentication error occurred.",
+  "unauthorized": "Unauthorized",
+  "internal_server_error": "Internal server error",
+  "missing_tokens": "Missing authentication tokens",
+  "failed_set_session": "Failed to set session cookies",
+  "added_to_waiting_room": "You have been added to the waiting room",
+  "meeting_not_started": "The meeting has not started yet",
+  "access_denied": "Access denied",
+  "unknown_access_error": "Unknown access control error",
+  "access_control_error": "Access control error",
+  "guest_auth_required": "Authentication required - please sign in or provide a guest name",
+  "access_token_required": "Access token is required",
+  "invalid_access_token": "Access token is invalid or expired",
+  "auth_error": "Authentication error",
+  "user_id_required": "User ID is required",
+  "missing_required_fields_workspace_event": "Missing required fields: workspace_id, title, start_time, end_time",
+  "failed_create_workspace_event": "Failed to create workspace event",
+  "event_id_required": "Event ID is required",
+  "workspace_event_not_found": "Workspace event not found",
+  "failed_update_workspace_event": "Failed to update workspace event",
+  "workspace_event_deleted": "Workspace event deleted successfully",
+  "failed_delete_workspace_event": "Failed to delete workspace event",
+  "workspace_id_required": "Workspace ID is required",
+  "access_denied_workspace_events": "Access denied to workspace events",
+  "failed_fetch_workspace_events": "Failed to fetch workspace events"
+  ,
+  "only_images_allowed": "Only image files are allowed (jpeg, jpg, png, gif, webp)",
+  "failed_fetch_user_profile": "Failed to fetch user profile",
+  "file_not_selected": "No file selected",
+  "avatar_update_success": "Profile avatar updated successfully",
+  "avatar_upload_failed": "Failed to upload avatar",
+  "banner_update_success": "Banner updated successfully",
+  "banner_upload_failed": "Failed to upload banner",
+  "account_deletion_scheduled": "Account deletion scheduled in 30 days",
+  "account_deletion_schedule_failed": "Failed to schedule account deletion",
+  "cancel_deletion_success": "Account deletion request cancelled successfully",
+  "cancel_deletion_failed": "Failed to cancel account deletion request",
+  "profile_update_success": "Profile updated successfully",
+  "profile_update_failed": "Failed to update profile",
+  "failed_fetch_settings": "Failed to fetch settings",
+  "invalid_language": "Invalid language",
+  "invalid_theme": "Invalid theme",
+  "settings_update_success": "Settings updated successfully",
+  "settings_update_failed": "Failed to update settings",
+  "failed_fetch_connected_accounts": "Failed to fetch connected accounts",
+  "user_data_not_found": "User data not found",
+  "failed_fetch_user_data": "Failed to fetch user data",
+  "personal_room_title": "Personal Room",
+  "personal_room_description": "Your permanent virtual room with a fixed link",
+  "start": "Start",
+  "copy": "Copy",
+  "copy_invitation": "Copy invitation",
+  "participant_summary": "Participant Summary",
+
+  "password_protected": "Password protected",
+  "password_protected_desc": "Protect your personal room with a password.",
+  "change_password": "Change password",
+  "new_password": "New password",
+  "save": "Save",
+
+  "allow_guests": "Allow guests",
+  "allow_guests_desc": "Allow unauthenticated guests to join the room.",
+
+  "chat_enabled": "Chat enabled",
+  "chat_enabled_desc": "Enable in-room chat for participants.",
+
+  "recording_enabled": "Recording enabled",
+  "recording_enabled_desc": "Allow recording the meeting.",
+
+  "mute_on_join": "Mute on join",
+  "mute_on_join_desc": "Participants' audio will be muted by default when they join.",
+
+  "hide_video_on_join": "Hide video on join",
+  "hide_video_on_join_desc": "If enabled, participants' video will be off by default.",
+
+  "entry_permissions": "Entry permissions",
+  "open": "Open",
+  "restricted": "Restricted",
+  "manual_approval": "Manual approval",
+
+  "enable_waiting_room": "Enable waiting room",
+  "enable_waiting_room_desc": "Places participants in a waiting room until you manually allow them to enter.",
+
+  "default_audio": "Default audio",
+  "default_audio_desc": "Enable/Disable audio for participants upon joining.",
+
+  "default_video": "Default video",
+  "default_video_desc": "Enable/Disable video for participants upon joining.",
+
+  "room_link": "Room link",
+  "user_dashboard": {
+    "personal_room": {
+      "failed_load": "Failed to load personal room data",
+      "please_login": "Please log in to access the personal room",
+      "not_authorized": "You are not authorized to access the personal room",
+      "default_user_name": "User",
+      "copy_link_label": "Copy link",
+      "inactive": "Inactive",
+      "active_with_count": "Active ({count} participants)",
+      "participants_now": "{count} participants currently",
+      "setting_updated": "Setting updated successfully",
+      "setting_update_failed": "Failed to update setting",
+      "setting_update_error": "Error updating setting",
+      "password_too_short": "Password must be at least 4 characters",
+      "password_saved": "Password saved successfully",
+      "password_save_failed": "Failed to save password",
+      "password_save_error": "Error saving password",
+      "link_copied": "Link copied",
+      "invitation_subject_label": "Subject:",
+      "invitation_link_label": "Link:",
+      "invitation_time_label": "Time: Anytime (persistent room)",
+      "invitation_join_request": "Please join the meeting using the link above.",
+      "invitation_copied": "Invitation copied",
+      "invitation_copy_failed": "Failed to copy invitation",
+      "access_failed": "Failed to access personal room. Please sign in or try again.",
+      "not_found": "Personal room not found",
+      "error_accessing": "Error accessing personal room"
+    },
+    "settings": {
+      "saving": "Saving...",
+      "saved_success": "Settings saved successfully!",
+      "save_failure": "Failed to save settings.",
+      "save_unexpected_error": "An unexpected error occurred while saving settings.",
+      "media": {
+        "enumeration_not_supported": "Media device enumeration not supported."
+      },
+      "device": {
+        "select_placeholder": "-- Select device --",
+        "unknown": "Unknown device",
+        "default_label": "System default device",
+        "fallback_mic": "System default microphone",
+        "fallback_camera": "System default camera",
+        "fallback_speakers": "System default speakers"
+      },
+      "password_mismatch": "New password and confirmation do not match.",
+      "changing_password": "Changing...",
+      "password_changed": "Password changed successfully.",
+      "password_change_failure": "Failed to change password.",
+      "password_change_unexpected": "An unexpected error occurred while changing password."
+    },
+    "user_dashboard": {
+      "greeting": {
+        "morning": "Good morning",
+        "afternoon": "Good afternoon",
+        "evening": "Good evening"
+      },
+      "today_is": "Today is",
+      "ai_reply": "I understand you need help. Let me assist you with that."
+    },
+    "actions": {
+      "start_instant": "Start Instant Meeting",
+      "schedule": "Schedule Meeting",
+      "go_personal": "Go to Personal Room"
+    },
+    "prompt": {
+      "enter_meeting": "Enter meeting ID or link:"
+    }
+    ,
+    "profile": {
+      "avatar_updated": "Avatar updated successfully",
+      "avatar_update_failed": "Failed to update avatar",
+      "avatar_update_error": "Error updating avatar",
+      "avatar_upload_success": "Avatar uploaded successfully",
+      "avatar_upload_failed": "Failed to upload avatar",
+      "avatar_upload_error": "Error uploading avatar",
+      "banner_updated_success": "Banner updated successfully",
+      "banner_update_failed": "Failed to update banner",
+      "banner_upload_error": "Error uploading banner",
+      "changes_saved": "Changes saved successfully",
+      "save_changes_failed": "Failed to save changes",
+      "save_changes_error": "An error occurred while saving changes. Please try again.",
+      "confirm_delete_prompt": "Please type 'DELETE' to confirm",
+      "account_deleted": "Account deleted successfully",
+      "account_delete_failed": "Failed to delete account",
+      "account_delete_error": "Error deleting account"
+    },
+    "chatbot": {
+      "welcome": "Hello! I'm the Junto AI Assistant. How can I help you today?\n\n• Creating and joining meeting rooms\n• Creating and managing workspaces\n• Troubleshooting audio/video issues\n• Using different system features\n\nWhat would you like to know?",
+      "send_error": "Sending error occurred",
+      "unable_connect": "Unable to connect to server. Please try again."
+    }
+    ,
+    "datetime": {
+      "am": "AM",
+      "pm": "PM",
+      "tripoli": "Tripoli, Libya",
+      "tripoli_en": "Tripoli, Libya"
+    }
+  }
+}

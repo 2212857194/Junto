@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="<%= htmlLang || 'ar' %>" dir="<%= dir || 'rtl' %>">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Authentication Methods - Junto</title>
+    <link rel="stylesheet" href="/css/components/auth.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="login-container auth-accounts-container">
+      <div class="login-left-column auth-accounts-left-column">
+        <div class="login-card auth-accounts-card">
+          <div class="login-top">
+            <a class="login-logo-text" href="/" data-i18n="app_name">Junto</a>
+            <a
+              href="/auth/register"
+              class="login-sign-up-link"
+              data-i18n="sign_up"
+              >Sign up</a
+            >
+          </div>
+
+          <div class="login-log-in-text auth-accounts-title-text"></div>
+
+          <div class="auth-accounts-methods">
+            <div class="auth-accounts-method-card">
+              <div class="auth-accounts-method-icon">
+                <i class="fa-solid fa-envelope"></i>
+              </div>
+              <div class="auth-accounts-method-info">
+                <h3 data-i18n="profile.security.emailPasswordAccount">
+                  Email & Password
+                </h3>
+                <p data-i18n="sign_in_with_email">
+                  Sign in with your email and password
+                </p>
+              </div>
+              <div class="auth-accounts-method-action">
+                <a href="/auth/login" class="auth-accounts-method-btn">
+                  <i class="fa-solid fa-arrow-right"></i>
+                </a>
+              </div>
+            </div>
+
+            <div class="auth-accounts-social-section">
+              <h4 data-i18n="social_accounts">Social Accounts</h4>
+
+              <div class="auth-accounts-social-methods">
+                <div
+                  class="auth-accounts-social-method google"
+                  id="google-login"
+                  role="button"
+                  tabindex="0"
+                  data-provider="google"
+                >
+                  <div class="auth-accounts-social-icon">
+                    <i class="fa-brands fa-google"></i>
+                  </div>
+                  <span data-i18n="google_account">Google Account</span>
+                </div>
+
+                <div
+                  class="auth-accounts-social-method github"
+                  id="github-login"
+                  role="button"
+                  tabindex="0"
+                  data-provider="github"
+                >
+                  <div class="auth-accounts-social-icon">
+                    <i class="fa-brands fa-github"></i>
+                  </div>
+                  <span data-i18n="github_account">GitHub Account</span>
+                </div>
+
+                <div
+                  class="auth-accounts-social-method discord"
+                  id="discord-login"
+                  role="button"
+                  tabindex="0"
+                  data-provider="discord"
+                >
+                  <div class="auth-accounts-social-icon">
+                    <i class="fa-brands fa-discord"></i>
+                  </div>
+                  <span data-i18n="discord_account">Discord Account</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="login-newin">
+          <h4 data-i18n="secure_access">Secure Access</h4>
+          <p data-i18n="choose_auth_method">
+            Choose your preferred authentication method. All methods are secure
+            and encrypted.
+          </p>
+        </div>
+      </div>
+
+      <div class="login-event-card">
+        <div class="login-header">
+          <img src="/assets/images/logo.v.png" class="login-header-icon" />
+        </div>
+        <div class="login-date" id="login-current-date-display">
+          <span data-i18n="current_time">Current Time</span>
+        </div>
+
+        <div class="login-event-content">
+          <div class="login-circle"></div>
+          <div class="login-details">
+            <span id="login-date-date"></span><br />
+            <br />
+          </div>
+        </div>
+
+        <div class="login-footer">
+          <a class="login-join-btn" href="/auth/register">
+            <div class="login-join-text" data-i18n="join_us">Join us</div>
+            <div class="login-join-line" style="width: 20px"></div>
+            <div class="login-join-arrow">
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+<script type="module" src="/js/modules/datetime.js"></script>
+    <script type="module">
+      import LanguageManager from "/js/i18n/i18n.js";
+      import ThemeManager from "/js/modules/theme.js";
+
+      // Initialize language and theme managers
+      const languageManager = new LanguageManager();
+      const themeManager = new ThemeManager();
+
+      console.debug('[auth-accounts] client script loaded');
+
+      // Social login using API calls (secure method)
+      const startSocialLogin = async (provider) => {
+        console.debug('[auth-accounts] startSocialLogin(', provider, ') called');
+        const button = document.getElementById(`${provider}-login`);
+        if (!button) {
+          console.warn('[auth-accounts] button not found for provider', provider);
+          return;
+        }
+
+        // Show loading state
+        button.classList.add("social-login-loading");
+
+        try {
+          const response = await fetch("/auth/accounts/social-login", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ provider }),
+            credentials: 'include'
+          });
+
+          const data = await response.json();
+
+          if (response.ok) {
+            console.debug('[auth-accounts] social-login response url:', data.url);
+            // Redirect to OAuth URL
+            window.location.href = data.url;
+          } else {
+            alert(`Error: ${data.error}`);
+            button.classList.remove("social-login-loading");
+          }
+        } catch (error) {
+          console.error("Login error:", error);
+          alert("An error occurred during login");
+          button.classList.remove("social-login-loading");
+        }
+      };
+
+      // Expose to window for fallback inline handlers
+      window.startSocialLogin = startSocialLogin;
+
+      // Add event listeners for social login buttons (generic)
+      document.querySelectorAll('.auth-accounts-social-method[data-provider]').forEach((el) => {
+        el.style.cursor = 'pointer';
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          const provider = el.dataset.provider;
+          startSocialLogin(provider);
+        });
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            startSocialLogin(el.dataset.provider);
+          }
+        });
+      });
+
+      // If already authenticated (e.g., immediate redirect after callback), go to dashboard
+      (async function checkAuthenticated() {
+        try {
+          const resp = await fetch('/api/auth/current-user', { credentials: 'include' });
+          if (resp.ok) {
+            const u = await resp.json();
+            if (u && u.id) {
+              window.location.replace('/user-dashboard');
+            }
+          }
+        } catch (e) { /* ignore */ }
+      })();
+
+      // Listen for OAuth popup success message and redirect to dashboard
+      window.addEventListener('message', (e) => {
+        try {
+          if (e.data?.type === 'oauth_success') {
+            window.location.href = '/user-dashboard';
+          }
+        } catch (e) { /* ignore */ }
+      });
+
+      // Process OAuth callback if there's a hash in URL (Supabase returns tokens in fragment)
+      if (
+        window.location.hash &&
+        window.location.hash.includes("access_token")
+      ) {
+        // Parse fragment like: #access_token=...&refresh_token=...&expires_in=...
+        const params = new URLSearchParams(
+          window.location.hash.replace(/^#/, "")
+        );
+        const access_token = params.get("access_token");
+        const refresh_token = params.get("refresh_token");
+        const expires_in = params.get("expires_in");
+
+        if (access_token && refresh_token) {
+          try {
+            // Post tokens to server so it can set httpOnly cookies
+            await fetch("/auth/accounts/session", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ access_token, refresh_token, expires_in }),
+            });
+
+            // Redirect to dashboard after successful session setup
+            window.location.replace("/user-dashboard");
+          } catch (err) {
+            console.error("Failed to send session tokens to server:", err);
+            // Optionally show an error to the user here
+          }
+
+          // **تم حذف منطق cleanUrl الذي كان يعيد التحميل إلى نفس الصفحة**
+        }
+      }
+
+    </script>
+
+    <!-- Fallback non-module script to ensure social buttons work even if module script fails -->
+    <script>
+      (function(){
+        const attachFallback = () => {
+          document.querySelectorAll('.auth-accounts-social-method[data-provider]').forEach(function(el){
+            if (el.dataset.fallbackAttached) return;
+            el.dataset.fallbackAttached = '1';
+            el.style.cursor = 'pointer';
+            el.addEventListener('click', async function(e){
+              e.preventDefault();
+              el.classList.add('social-login-loading');
+              try {
+                const r = await fetch('/auth/accounts/social-login', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ provider: el.dataset.provider })
+                });
+                const data = await r.json();
+                if (r.ok && data.url) {
+                  window.location.href = data.url;
+                } else {
+                  alert('Error starting OAuth');
+                  el.classList.remove('social-login-loading');
+                }
+              } catch (err) {
+                console.error('Fallback login error:', err);
+                el.classList.remove('social-login-loading');
+                alert('Network error during social login');
+              }
+            });
+
+            el.addEventListener('keydown', function(e){
+              if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
+            });
+          });
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attachFallback); else attachFallback();
+      })();
+    </script>
+  </body>
+</html>
+  </body>
+</html>

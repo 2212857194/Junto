@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="<%= htmlLang %>" dir="<%= dir %>">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link
+      rel="stylesheet"
+      href="/css/components/user-dashboard/workspace.css"
+    />
+    <style>
+      .workspace-category {
+        margin-bottom: 2rem;
+      }
+
+      .workspace-category h3 {
+        color: var(--color-text-primary);
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--color-primary);
+      }
+
+      .empty-category {
+        text-align: center;
+        padding: 2rem;
+        color: var(--color-text-secondary);
+        background: var(--color-background-secondary);
+        border-radius: 8px;
+        margin: 1rem 0;
+      }
+
+      /* إضافة تنسيقات إضافية لتحسين الشكل */
+      .workspace-section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: var(--spacing-lg);
+      }
+
+      .step-title {
+        font-size: var(--font-size-lg);
+        font-weight: 600;
+        margin-bottom: var(--spacing-lg);
+        color: var(--color-text-primary);
+        padding-bottom: var(--spacing-md);
+        border-bottom: 1px solid var(--color-border);
+      }
+
+      .link-btn {
+        background: none;
+        border: none;
+        color: var(--color-primary);
+        text-decoration: underline;
+        cursor: pointer;
+        font-size: inherit;
+      }
+
+      .link-btn:hover {
+        color: var(--color-primary-dark);
+      }
+
+      .modal-title {
+        font-size: var(--font-size-xl);
+        font-weight: 600;
+        margin: 0;
+        color: var(--color-text-primary);
+      }
+
+      .join-info {
+        margin-top: var(--spacing-lg);
+        padding-top: var(--spacing-md);
+        border-top: 1px solid var(--color-border);
+        text-align: center;
+      }
+
+      .join-info p {
+        color: var(--color-text-secondary);
+        font-size: var(--font-size-sm);
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard-container">
+      <main class="dashboard-main">
+        <div class="workspace-page">
+          <section class="workspace-section">
+            <header class="workspace-section-header">
+              <h2 class="section-title" data-i18n="workspaces">
+                My Workspaces
+              </h2>
+              <button class="btn btn-primary" id="createWorkspaceBtn">
+                <span data-i18n="create_new_workspace"
+                  >+ Create New Workspace</span
+                >
+              </button>
+            </header>
+            <div class="workspace-grid" id="ownedWorkspaces"></div>
+          </section>
+
+          <section class="workspace-section">
+            <header class="workspace-section-header">
+              <h2 class="section-title" data-i18n="joined_workspaces">
+                Joined Workspaces
+              </h2>
+              <button
+                type="button"
+                class="btn btn-secondary"
+                id="joinWorkspaceBtn"
+              >
+                <span data-i18n="join_workspace_btn">🔗 Join Workspace</span>
+              </button>
+            </header>
+            <div class="workspace-grid" id="memberWorkspaces"></div>
+          </section>
+          <div class="empty-state" id="emptyState" style="display: none">
+            <p data-i18n="no_workspace_member">
+              You are not a member of any workspace yet.
+            </p>
+            <p>
+              <span data-i18n="start_by">Start by</span>
+              <button class="link-btn" id="createWorkspaceLink">
+                <span data-i18n="creating_one">creating one</span>
+              </button>
+              <span data-i18n="or">or</span>
+              <button class="link-btn" id="joinWorkspaceLink">
+                <span data-i18n="joining_existing_one"
+                  >joining an existing one</span
+                ></button
+              >.
+            </p>
+          </div>
+
+          <!-- Create Workspace Modal - تم إصلاح الهيكل -->
+          <div class="modal" id="createWorkspaceModal" style="display: none">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h2 class="modal-title" data-i18n="create_new_workspace">
+                  Create New Workspace
+                </h2>
+                <button class="close-btn" id="closeCreateModal">&times;</button>
+              </div>
+
+              <form id="createWorkspaceForm" class="workspace-form">
+                <div class="form-step step-1 active" id="step1">
+                  <h3 class="step-title" data-i18n="workspace_details">
+                    Workspace Details
+                  </h3>
+
+                  <div class="form-group">
+                    <label for="workspaceName" data-i18n="workspace_name"
+                      >Workspace Name</label
+                    >
+                    <input
+                      type="text"
+                      id="workspaceName"
+                      name="name"
+                      placeholder="Enter workspace name"
+                      data-i18n-placeholder="enter_workspace_name"
+                      required
+                    />
+                  </div>
+
+                  <div class="form-group">
+                    <label
+                      for="workspaceDescription"
+                      data-i18n="common.description"
+                      >Description</label
+                    >
+                    <textarea
+                      id="workspaceDescription"
+                      name="description"
+                      placeholder="Enter workspace description"
+                      data-i18n-placeholder="enter_workspace_description"
+                      rows="3"
+                    ></textarea>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="privacySetting" data-i18n="common.privacy"
+                      >Privacy</label
+                    >
+                    <select id="privacySetting" name="privacy_setting">
+                      <option value="private" data-i18n="private_only_invite">
+                        Private (Only by direct invite)
+                      </option>
+                      <option value="public" data-i18n="public_join_with_code">
+                        Public (Anyone can join with a code)
+                      </option>
+                      <option
+                        value="password_protected"
+                        data-i18n="password_protected"
+                      >
+                        Password Protected
+                      </option>
+                    </select>
+                  </div>
+
+                  <!-- password field (hidden by default) -->
+                  <div
+                    class="form-group"
+                    id="passwordField"
+                    style="display: none"
+                  >
+                    <label
+                      for="workspacePassword"
+                      data-i18n="workspace_password"
+                      >Workspace Password</label
+                    >
+                    <input
+                      type="password"
+                      id="workspacePassword"
+                      name="password"
+                      placeholder="Enter a password"
+                      data-i18n-placeholder="enter_workspace_password"
+                    />
+                  </div>
+                </div>
+
+                <div class="form-step step-2" id="step2">
+                  <h3 class="step-title" data-i18n="advanced_settings">
+                    Advanced Settings
+                  </h3>
+                  <div class="form-group">
+                    <label for="workspaceColor" data-i18n="workspace_color"
+                      >Workspace Color</label
+                    >
+                    <input
+                      type="color"
+                      id="workspaceColor"
+                      name="color"
+                      value="#3b82f6"
+                    />
+                  </div>
+
+                  <!-- في نموذج إنشاء المساحة -->
+                  <div class="form-group">
+                    <label for="workspaceType" data-i18n="workspace_type"
+                      >Workspace Type</label
+                    >
+                    <select id="workspaceType" name="type" required>
+                      <!-- <option value="meeting">Meeting</option> -->
+                      <option
+                        value="education"
+                        data-i18n="workspace_type_education"
+                      >
+                        Education
+                      </option>
+                      <option value="team" data-i18n="workspace_type_team">
+                        Team
+                      </option>
+                      <option
+                        value="general"
+                        data-i18n="workspace_type_general"
+                      >
+                        General
+                      </option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-step step-3" id="step3">
+                  <h3 class="step-title" data-i18n="invite_members_optional">
+                    Invite Members (Optional)
+                  </h3>
+                  <div class="form-group">
+                    <label for="memberEmails" data-i18n="email_addresses"
+                      >Email Addresses</label
+                    >
+                    <textarea
+                      id="memberEmails"
+                      name="member_emails"
+                      placeholder="Enter email addresses separated by commas"
+                      data-i18n-placeholder="enter_emails_separated_by_commas"
+                      rows="4"
+                    ></textarea>
+                    <small
+                      style="
+                        color: var(--color-text-secondary);
+                        margin-top: var(--spacing-xs);
+                        display: block;
+                      "
+                      data-i18n="separate_emails_with_commas"
+                    >
+                      Separate multiple emails with commas
+                    </small>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button
+                    type="button"
+                    class="btn btn-secondary"
+                    id="prevStepBtn"
+                    style="display: none"
+                  >
+                    <span data-i18n="common.previous">Previous</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    id="nextStepBtn"
+                  >
+                    <span data-i18n="common.next">Next</span>
+                  </button>
+                  <button
+                    type="submit"
+                    class="btn btn-primary"
+                    id="submitBtn"
+                    style="display: none"
+                  >
+                    <span data-i18n="create_workspace_btn"
+                      >Create Workspace</span
+                    >
+                  </button>
+                </div>
+              </form>
+
+              <!-- Email Verification Modal (triggered when action requires verified email) -->
+              <div class="modal" id="verificationModal" style="display: none">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h2 class="modal-title" data-i18n="verify_your_email">
+                      Verify Your Email
+                    </h2>
+                    <button class="close-btn" id="closeVerificationModal">
+                      &times;
+                    </button>
+                  </div>
+                  <div class="modal-body">
+                    <p
+                      id="verificationMessage"
+                      data-i18n="verification_message"
+                    >
+                      This action requires a verified email address. We can send
+                      a verification email to your account.
+                    </p>
+                    <div
+                      id="verificationStatus"
+                      style="
+                        margin-top: 12px;
+                        color: var(--color-text-secondary);
+                      "
+                    ></div>
+                  </div>
+                  <div class="form-actions">
+                    <button class="btn btn-secondary" id="verifiedRetryBtn">
+                      <span data-i18n="verified_retry_btn"
+                        >I've verified — Retry</span
+                      >
+                    </button>
+                    <button class="btn btn-primary" id="sendVerificationBtn">
+                      <span data-i18n="send_verification_email"
+                        >Send verification email</span
+                      >
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Join Workspace Modal -->
+    <div class="modal" id="joinWorkspaceModal" style="display: none">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" data-i18n="join_workspace">Join Workspace</h2>
+          <button class="close-btn" id="closeJoinModal">&times;</button>
+        </div>
+
+        <!-- في joinWorkspaceModal -->
+        <form id="joinWorkspaceForm" class="workspace-form">
+          <div class="form-group">
+            <label for="joinCode" data-i18n="workspace_join_code"
+              >Workspace Join Code</label
+            >
+            <input
+              type="text"
+              id="joinCode"
+              name="joinCode"
+              placeholder="Enter the 6-digit code"
+              data-i18n-placeholder="enter_6_digit_code"
+              required
+            />
+          </div>
+
+          <!-- حقل كلمة المرور المخفي -->
+          <div class="form-group" id="passwordFieldJoin" style="display: none">
+            <label for="workspacePassword" data-i18n="workspace_password"
+              >Workspace Password</label
+            >
+            <input
+              type="password"
+              id="workspacePasswordJoin"
+              name="password"
+              placeholder="Enter workspace password"
+              data-i18n-placeholder="enter_workspace_password"
+            />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="joinSubmitBtn">
+              <span data-i18n="join_workspace">Join Workspace</span>
+            </button>
+          </div>
+        </form>
+
+        <div class="join-info">
+          <p data-i18n="join_via_link_info">
+            You can also join via a link sent to your email after an invitation.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script src="/js/modules/workspace/workspace-manager.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        workspaceManager.init();
+
+        // إضافة ديناميكية لحقل كلمة المرور
+        const privacySetting = document.getElementById("privacySetting");
+        const passwordField = document.getElementById("passwordField");
+
+        if (privacySetting && passwordField) {
+          privacySetting.addEventListener("change", function () {
+            if (this.value === "password_protected") {
+              passwordField.style.display = "block";
+            } else {
+              passwordField.style.display = "none";
+            }
+          });
+        }
+        // إصلاح event listeners للنماذج
+        const createModal = document.getElementById("createWorkspaceModal");
+        const joinModal = document.getElementById("joinWorkspaceModal");
+
+        // إغلاق النماذج عند النقر خارجها
+        window.addEventListener("click", (e) => {
+          if (e.target === createModal) {
+            workspaceManager.closeCreateModal();
+          }
+          if (e.target === joinModal) {
+            workspaceManager.closeModal(joinModal);
+          }
+        });
+
+        // منع propagation للنقر داخل النماذج
+        [createModal, joinModal].forEach((modal) => {
+          if (modal) {
+            modal
+              .querySelector(".modal-content")
+              ?.addEventListener("click", (e) => {
+                e.stopPropagation();
+              });
+          }
+        });
+      });
+    </script>
+
+    <script type="module">
+      import LanguageManager from "../js/i18n/i18n.js";
+      import ThemeManager from "../js/modules/theme.js";
+
+      // Initialize managers
+      const languageManager = new LanguageManager();
+      const themeManager = new ThemeManager();
+    </script>
+  </body>
+</html>

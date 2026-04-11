@@ -1,167 +1,437 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="<%= htmlLang || currentLang %>" dir="<%= dir || 'ltr' %>">
   <head>
     <meta charset="UTF-8" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Junto - منصة الاجتماعات الافتراضية</title>
-    <link rel="stylesheet" href="/css/style.css" />
-    <link rel="stylesheet" href="/css/themes/light.css" />
+    <title>Junto - Real-Time Smart Virtual Collaboration</title>
     <link rel="stylesheet" href="/css/components/home.css" />
-    <link rel="stylesheet" href="/css/components/navbar.css" />
+    <link rel="icon" href="/assets/images/favicon.ico" type="image/x-icon" />
+    <link
+      rel="shortcut icon"
+      href="/assets/images/favicon.ico"
+      type="image/x-icon"
+    />
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+      .custom-alert {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      .custom-alert .swal2-title {
+        color: #333;
+        font-weight: 600;
+      }
+      .custom-alert .swal2-html-container {
+        color: #666;
+      }
+    </style>
   </head>
+
   <body>
-    <%- include('../partials/navbar', {user: user}) %>
+    <div id="app-root">
+      <%- include('../partials/header', {user: user}) %>
 
-    <main class="home-container">
-      <!-- Hero Section -->
-      <section class="hero-section">
-        <div class="hero-background">
-          <div class="hero-shapes">
-            <div class="shape shape-1"></div>
-            <div class="shape shape-2"></div>
-            <div class="shape shape-3"></div>
+      <main>
+        <section class="home-hero-section home-relative">
+          <div class="home-absolute home-inset-0 home-hero-grid-bg"></div>
+
+          <div class="home-absolute home-inset-0 home-hero-lines-overlay">
+            <div class="home-horizontal-line-1"></div>
+            <div class="home-horizontal-line-2"></div>
+            <div class="home-horizontal-line-5"></div>
+            <div class="home-horizontal-line-6"></div>
+            <div class="home-horizontal-line-7"></div>
+            <div class="home-horizontal-line-8"></div>
+            <div class="home-vertical-line-1"></div>
+            <div class="home-vertical-line-2"></div>
+            <div class="home-vertical-line-3"></div>
+            <div class="home-vertical-line-4"></div>
+            <div class="home-vertical-line-5"></div>
+            <div class="home-vertical-line-6"></div>
           </div>
-        </div>
 
-        <div class="container">
-          <div class="hero-content">
-            <div class="hero-text">
-              <h1 class="hero-title">
-                اجتمع بذكاء،
-                <span class="highlight">تعاون بفعالية</span>
+          <div class="home-absolute home-inset-0 home-hero-gradient-blur">
+            <div class="home-gradient-blur-inner"></div>
+          </div>
+
+          <div class="home-hero-fade-bottom"></div>
+
+          <div
+            class="home-hero-float-wrapper home-top-20-left-10 home-animate-fade-in"
+            style="animation-delay: 0s"
+          >
+            <div class="home-avatar-ring" style="background-color: #ea9836">
+              <i class="fas fa-video" style="color: white"></i>
+            </div>
+            <div class="home-float-message-box">
+              <p
+                class="home-float-message-text"
+                data-i18n="float_message_video"
+              >
+                "The HD video quality is amazing, even with my slow internet!"
+              </p>
+            </div>
+          </div>
+
+          <div
+            class="home-hero-float-wrapper home-top-40-right-20 home-animate-fade-in"
+            style="animation-delay: 0.2s"
+          >
+            <div class="home-avatar-ring" style="background-color: #3b82f6">
+              <i class="fas fa-brain" style="color: white"></i>
+            </div>
+            <div class="home-float-message-box">
+              <p class="home-float-message-text" data-i18n="float_message_ai">
+                "AI Summaries save me hours of meeting notes!"
+              </p>
+            </div>
+          </div>
+
+          <div class="home-container home-max-w-6xl home-hero-content-wrapper">
+            <div
+              class="home-flex home-flex-col home-items-center home-text-center"
+            >
+              <div class="home-hero-intro-badge">
+                <span class="home-icon-users"></span>
+                <span data-i18n="hero_intro_badge"
+                  >Building intelligent teams</span
+                >
+              </div>
+
+              <h1 class="home-hero-main-title">
+                Real-Time Smart <br />
+                <span class="home-hero-title-wrapper">
+                  <span class="home-hero-highlight">
+                    <span class="home-hero-highlight-bg">Virtual</span>
+                    <span class="home-hero-highlight-border"></span>
+                    <span class="home-figma-cursor-container">
+                      <i class="fas fa-pen"></i>
+                      <span class="home-figma-cursor-badge"> Junto </span>
+                    </span>
+                  </span>
+                  Collaboration
+                </span>
               </h1>
-              <p class="hero-description">
-                منصة Junto تجمع أفضل أدوات الاجتماعات الافتراضية مع التعاون في
-                الوقت الفعلي، مساعد ذكي، وأمان متكامل لتحويل اجتماعاتك إلى تجارب
-                منتجة.
+
+              <p class="home-hero-subtitle" data-i18n="hero_subtitle">
+                نقدم بيئة افتراضية متكاملة لجميع محاضراتك ودروسك واجتماعاتك.
+                البدء سهل مثل إنشاء أول غرفة لك.
               </p>
 
-              <div class="hero-buttons">
-                <% if (!isAuthenticated) { %>
-                <a href="/auth/register" class="btn btn-primary btn-large">
-                  <span>🚀</span>
-                  ابدأ مجاناً
-                </a>
-                <a href="/auth/login" class="btn btn-secondary btn-large">
-                  <span>🔐</span>
-                  تسجيل الدخول
-                </a>
-                <% } else { %>
-                <a href="/dashboard" class="btn btn-primary btn-large">
-                  <span>📊</span>
-                  لوحة التحكم
-                </a>
-                <a
-                  href="/meeting/quick-room"
-                  class="btn btn-secondary btn-large"
+              <div class="home-hero-form-group">
+                <% if (isAuthenticated) { %>
+                <button
+                  class="home-start-button create-room-btn"
+                  id="createRoomBtn"
                 >
-                  <span>🎥</span>
-                  بدء اجتماع سريع
-                </a>
+                  <i class="fas fa-plus-circle"></i>
+                  أنشئ غرفة جديدة
+                </button>
+                <button
+                  class="home-start-button join-room-btn"
+                  id="joinRoomBtn"
+                >
+                  <i class="fas fa-sign-in-alt"></i>
+                  الانضمام إلى غرفة
+                </button>
+                <button class="home-start-button schedule-btn" id="scheduleBtn">
+                  <i class="fas fa-calendar-plus"></i>
+                  جدولة اجتماع
+                </button>
+                <% } else { %>
+                <button
+                  class="home-start-button guest-join-btn"
+                  id="guestJoinBtn"
+                >
+                  <i class="fas fa-user-friends"></i>
+                  الانضمام كضيف
+                </button>
                 <% } %>
               </div>
-
-              <% if (!isAuthenticated) { %>
-              <div class="social-auth">
-                <p class="social-text">أو سجل الدخول باستخدام:</p>
-                <div class="social-buttons">
-                  <a href="/auth/google" class="btn btn-google">
-                    <img src="/assets/icons/google.svg" alt="Google" />
-                    Google
-                  </a>
-                  <a href="/auth/github" class="btn btn-github">
-                    <img src="/assets/icons/github.svg" alt="GitHub" />
-                    GitHub
-                  </a>
-                </div>
-              </div>
-              <% } %>
             </div>
+          </div>
+        </section>
 
-            <div class="hero-image">
-              <img
-                src="/assets/images/hero-meeting.svg"
-                alt="Virtual Meeting"
-              />
-              <div class="floating-elements">
-                <div class="floating-card card-1">
-                  <span>🎯</span>
-                  <p>جودة عالية</p>
-                </div>
-                <div class="floating-card card-2">
-                  <span>🔒</span>
-                  <p>آمن</p>
-                </div>
-                <div class="floating-card card-3">
-                  <span>⚡</span>
-                  <p>سريع</p>
-                </div>
+        <section class="home-stats-section">
+          <div class="home-container home-max-w-6xl">
+            <div class="home-grid home-stats-grid">
+              <div class="home-text-center">
+                <h3 class="home-stat-number">80%</h3>
+                <p class="home-stat-description" data-i18n="stat1_desc">
+                  Improved collaboration and effective teamwork
+                </p>
+              </div>
+              <div class="home-text-center">
+                <h3 class="home-stat-number">10K+</h3>
+                <p class="home-stat-description" data-i18n="stat2_desc">
+                  Companies trusted our platform
+                </p>
+              </div>
+              <div class="home-text-center">
+                <h3 class="home-stat-number">98%</h3>
+                <p class="home-stat-description" data-i18n="stat3_desc">
+                  Users who recommend us
+                </p>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Features Section -->
-      <section class="features-section">
-        <div class="container">
-          <div class="section-header">
-            <h2>لماذا تختار Junto؟</h2>
-            <p>كل ما تحتاجه لاجتماعات ناجحة في مكان واحد</p>
+        <section class="home-features-section">
+          <div class="home-container home-max-w-7xl">
+            <div class="home-grid home-features-grid-wrapper">
+              <div>
+                <h2 class="home-feature-title" data-i18n-html="features_title">
+                  Everything your team needs in
+                  <span class="home-feature-title-highlight">one place</span>
+                </h2>
+                <p
+                  class="home-feature-description"
+                  data-i18n="features_description"
+                >
+                  Junto combines HD video/audio, AI-powered tools, team chat,
+                  and more.
+                </p>
+                <a
+                  href="#"
+                  class="home-feature-link"
+                  data-i18n="explore_features"
+                >
+                  Explore all features
+                  <span class="home-icon-arrow-right"></span>
+                </a>
+              </div>
+              <div class="home-grid home-feature-cards-grid">
+                <div class="home-feature-card">
+                  <div class="home-feature-card-icon-wrapper">
+                    <span class="home-icon-video"></span>
+                  </div>
+                  <h3
+                    class="home-feature-card-title"
+                    data-i18n="hd_video_title"
+                  >
+                    HD Video Meetings
+                  </h3>
+                  <p
+                    class="home-feature-card-description"
+                    data-i18n="hd_video_desc"
+                  >
+                    Crystal clear video and audio quality.
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
+        </section>
 
-          <div class="features-grid">
-            <div class="feature-card">
-              <div class="feature-icon">🎥</div>
-              <h3>مكالمات فيديو عالية الجودة</h3>
-              <p>
-                جودة 4K مع تقنية WebRTC المتطورة، دعم حتى 50 مشاركاً في الاجتماع
-                الواحد
-              </p>
+        <%- include('../partials/footer') %>
+      </main>
+    </div>
+
+    <script>
+      // 1. نظام التنبيهات المخصصة باستخدام SweetAlert2
+      class CustomAlert {
+        static showSuccess(message, title = "نجاح") {
+          return Swal.fire({
+            title: title,
+            text: message,
+            icon: "success",
+            customClass: "custom-alert",
+            confirmButtonText: "موافق",
+            confirmButtonColor: "#ea9836",
+          });
+        }
+
+        static showError(message, title = "خطأ") {
+          return Swal.fire({
+            title: title,
+            text: message,
+            icon: "error",
+            customClass: "custom-alert",
+            confirmButtonText: "موافق",
+            confirmButtonColor: "#dc3545",
+          });
+        }
+
+        static showPrompt(message, title = "إدخال", placeholder = "أدخل النص") {
+          return Swal.fire({
+            title: title,
+            text: message,
+            input: "text",
+            inputPlaceholder: placeholder,
+            customClass: "custom-alert",
+            showCancelButton: true,
+            confirmButtonText: "موافق",
+            cancelButtonText: "إلغاء",
+            confirmButtonColor: "#ea9836",
+          });
+        }
+      }
+
+      // 2. إدارة أحداث الأزرار (Logic)
+      document.addEventListener("DOMContentLoaded", function () {
+        // دالة مساعدة لاستخراج معرف الغرفة
+        function extractRoomId(input) {
+          const urlMatch = input.match(/room\/([a-zA-Z0-9-_]+)/);
+          if (urlMatch) return urlMatch[1];
+          const idMatch = input.match(/^[a-zA-Z0-9-_]+$/);
+          return idMatch ? input : null;
+        }
+
+        // أزرار المسجلين
+        const createBtn = document.getElementById("createRoomBtn");
+        if (createBtn)
+          createBtn.onclick = () =>
+            (window.location.href = "/user-dashboard/create-room");
+
+        const joinBtn = document.getElementById("joinRoomBtn");
+        if (joinBtn) {
+          joinBtn.onclick = async () => {
+            const { value: roomId } = await CustomAlert.showPrompt(
+              "أدخل رابط الغرفة أو المعرف",
+              "الانضمام إلى غرفة"
+            );
+            if (roomId) {
+              const id = extractRoomId(roomId);
+              if (id) window.location.href = `/room/${id}/join`;
+              else CustomAlert.showError("معرف الغرفة غير صحيح");
+            }
+          };
+        }
+
+        // أزرار الضيوف
+        const guestBtn = document.getElementById("guestJoinBtn");
+        if (guestBtn) {
+          guestBtn.onclick = async () => {
+            const { value: roomId } = await CustomAlert.showPrompt(
+              "أدخل رابط الغرفة للانضمام كضيف",
+              "الانضمام كضيف"
+            );
+            if (roomId) {
+              const id = extractRoomId(roomId);
+              if (id) window.location.href = `/room/${id}/join?guest=true`;
+              else CustomAlert.showError("معرف الغرفة غير صحيح");
+            }
+          };
+        }
+
+        const scheduleBtn = document.getElementById("scheduleBtn");
+        if (scheduleBtn)
+          scheduleBtn.onclick = () =>
+            (window.location.href = "/user-dashboard/calendar");
+      });
+    </script>
+
+    <script type="module">
+      import LanguageManager from "../js/i18n/i18n.js";
+      import ThemeManager from "../js/modules/theme.js";
+
+      const languageManager = new LanguageManager();
+      const themeManager = new ThemeManager();
+
+      // ربط منطق ترجمة العنوان المخصص
+      function applyHeroTitleTranslation(language) {
+        const heroTitle = document.querySelector(".home-hero-main-title");
+        if (heroTitle) {
+          if (language === "en") {
+            heroTitle.innerHTML = `Real-Time Smart <br /> <span class="home-hero-title-wrapper"> <span class="home-hero-highlight"> <span class="home-hero-highlight-bg">Virtual</span> <span class="home-hero-highlight-border"></span> <span class="home-figma-cursor-container"> <i class="fas fa-pen"></i> <span class="home-figma-cursor-badge"> Junto </span> </span> </span> Collaboration </span>`;
+          } else if (language === "ar") {
+            heroTitle.innerHTML = `التعاون الافتراضي الذكي <br/> في <span class="home-hero-title-wrapper"> <span class="home-hero-highlight"> <span class="home-hero-highlight-bg"> الوقت </span> <span class="home-hero-highlight-border"></span> <span class="home-figma-cursor-container"> <i class="fas fa-pen"></i> <span class="home-figma-cursor-badge"> Junto </span> </span> </span> الفعلي </span>`;
+          }
+        }
+      }
+
+      const originalApplyLanguage =
+        languageManager.applyLanguage.bind(languageManager);
+      languageManager.applyLanguage = async (lang) => {
+        await originalApplyLanguage(lang);
+        applyHeroTitleTranslation(lang);
+      };
+
+      window.languageManager = languageManager;
+      window.themeManager = themeManager;
+
+      // منطق الـ Overlay للزيارة الأولى (دمج الفكرتين)
+      const overlay = document.querySelector(".theme-lang-overlay");
+      const FIRST_VISIT_KEY = "junto_first_visit_settings_shown";
+
+      if (overlay && !localStorage.getItem(FIRST_VISIT_KEY)) {
+        overlay.style.display = "flex";
+
+        // مستمعات الخيارات داخل الـ Overlay
+        document.querySelectorAll(".theme-lang-theme-option").forEach((opt) => {
+          opt.onclick = () => {
+            themeManager.applyTheme(opt.dataset.theme);
+            if (window.saveUserSetting)
+              window.saveUserSetting("theme", opt.dataset.theme);
+          };
+        });
+
+        document
+          .querySelectorAll(".theme-lang-language-option")
+          .forEach((opt) => {
+            opt.onclick = async () => {
+              await languageManager.applyLanguage(opt.dataset.lang);
+              if (window.saveUserSetting)
+                window.saveUserSetting("language", opt.dataset.lang);
+              localStorage.setItem(FIRST_VISIT_KEY, "true");
+              window.location.reload();
+            };
+          });
+
+        document
+          .querySelector(".theme-lang-close-btn")
+          ?.addEventListener("click", () => {
+            overlay.style.display = "none";
+            localStorage.setItem(FIRST_VISIT_KEY, "true");
+          });
+      }
+    </script>
+
+    <% if (!isAuthenticated) { %>
+    <div class="theme-lang-overlay" style="display: none">
+      <div class="theme-lang-settings-container">
+        <div class="theme-lang-settings-header">
+          <h1 class="theme-lang-settings-title" data-i18n="settings">
+            Settings
+          </h1>
+          <button class="theme-lang-close-btn">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="theme-lang-settings-content">
+          <div class="theme-lang-settings-section">
+            <h2 class="theme-lang-section-title">
+              <i class="fas fa-palette"></i>
+              <span data-i18n="app_appear">Appearance</span>
+            </h2>
+            <div class="theme-lang-theme-options">
+              <div class="theme-lang-theme-option" data-theme="light">
+                Light
+              </div>
+              <div class="theme-lang-theme-option" data-theme="dark">Dark</div>
             </div>
-            <div class="feature-card">
-              <div class="feature-icon">📝</div>
-              <h3>لوحة بيضاء تفاعلية</h3>
-              <p>تعاون في الرسم والكتابة بمشاركة الجميع في الوقت الفعلي</p>
-            </div>
-            <div class="feature-card">
-              <div class="feature-icon">🤖</div>
-              <h3>مساعد ذكي للاجتماعات</h3>
-              <p>مساعد AI يلخص النقاط المهمة ويتابع المهام تلقائياً</p>
-            </div>
-            <div class="feature-card">
-              <div class="feature-icon">🔒</div>
-              <h3>أمان متكامل</h3>
-              <p>تشفير end-to-end، غرف انتظار، وتحكم كامل في الصلاحيات</p>
-            </div>
-            <div class="feature-card">
-              <div class="feature-icon">📁</div>
-              <h3>مشاركة الملفات</h3>
-              <p>مشارة الشاشة، المستندات، والعروض التقديمية بسلاسة</p>
-            </div>
-            <div class="feature-card">
-              <div class="feature-icon">🌍</div>
-              <h3>متعدد اللغات</h3>
-              <p>واجهة مستخدم بعدة لغات مع دعم كامل للغة العربية</p>
+          </div>
+          <div class="theme-lang-settings-section">
+            <h2 class="theme-lang-section-title">
+              <i class="fas fa-globe"></i>
+              <span data-i18n="the_language">Language</span>
+            </h2>
+            <div class="theme-lang-language-options">
+              <div class="theme-lang-language-option" data-lang="en">
+                English
+              </div>
+              <div class="theme-lang-language-option" data-lang="ar">
+                العربية
+              </div>
             </div>
           </div>
         </div>
-      </section>
-
-      <!-- CTA Section -->
-      <section class="cta-section">
-        <div class="container">
-          <div class="cta-content">
-            <h2>جاهز لتحويل اجتماعاتك؟</h2>
-            <p>انضم إلى الآلاف من الفرق التي تثق بـ Junto للتعاون الفعال</p>
-            <a href="/auth/register" class="btn btn-primary btn-large">
-              انضم مجاناً الآن
-            </a>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <%- include('../partials/footer') %> <%- include('../partials/scripts') %>
+      </div>
+    </div>
+    <% } %>
   </body>
 </html>

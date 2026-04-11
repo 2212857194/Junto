@@ -1,0 +1,857 @@
+@import url("./dashboard-layout.css");
+/* personal-room.css - تصميم لوحة التحكم للغرفة الشخصية بتأثيرات الزجاجية */
+
+.personal-room-container {
+  min-height: 100vh;
+  padding: var(--spacing-md);
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* تأثير زجاجي خلفي */
+.personal-room-container::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+
+/* رأس الغرفة */
+.room-header {
+  grid-area: header;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-xl);
+}
+
+@media (min-width: 768px) {
+  .room-header {
+    justify-content: space-between;
+  }
+}
+
+.header-content {
+  flex: 1;
+}
+
+.room-title-section {
+  margin-bottom: var(--spacing-md);
+}
+
+.room-title {
+  font-size: var(--font-size-3xl);
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-xs);
+  line-height: 1.2;
+}
+
+[data-theme="dark"] .room-title {
+  color: var(--color-text-primary);
+}
+
+/* قسم البدء */
+.start-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  align-items: flex-start;
+}
+
+[dir="rtl"] .start-section {
+  text-align: right;
+}
+
+/* زر البدء */
+.btn-start-room {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  background: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-primary-dark) 100%
+  );
+  color: var(--color-primary-foreground);
+  border-radius: var(--radius-lg);
+  font-weight: 600;
+  font-size: var(--font-size-lg);
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: var(--transition-base);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-start-room:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-xl);
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-light) 0%,
+    var(--color-primary) 100%
+  );
+}
+
+.btn-start-room:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-start-room i {
+  font-size: var(--font-size-xl);
+}
+
+/* إجراءات الغرفة */
+.room-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .room-actions {
+    width: auto;
+    min-width: 300px;
+  }
+}
+
+/* حالة الغرفة */
+.room-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.status-online {
+  background: rgba(var(--color-success), 0.15);
+  color: var(--color-success);
+  border-color: rgba(var(--color-success), 0.3);
+}
+
+.status-offline {
+  background: rgba(var(--color-error), 0.15);
+  color: var(--color-error);
+  border-color: rgba(var(--color-error), 0.3);
+}
+
+/* رابط الغرفة */
+.room-link {
+  display: flex;
+  gap: var(--spacing-xs);
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .room-link {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.room-link .form-control {
+  flex: 1;
+  min-width: 0;
+  background: var(--glass-bg);
+  border: 1px solid var(--color-border-accent);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-sm);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.room-link .form-control:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+.room-link .btn-secondary {
+  background: var(--glass-bg);
+  border: 1px solid var(--color-border-accent);
+  color: var(--color-text-primary);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: var(--transition-base);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.room-link .btn-secondary:hover {
+  background: rgba(var(--color-primary-rgb), 0.1);
+  border-color: var(--color-primary);
+}
+
+/* موضوع الغرفة */
+.room-topic {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background: var(--glass-bg);
+  border-radius: var(--radius-md);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--color-border-accent);
+}
+
+/* المحتوى الرئيسي */
+.room-content {
+  grid-area: content;
+  background: var(--container-bg);
+  border-radius: var(--radius-2xl);
+  padding: var(--spacing-xl);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .room-content {
+  background: var(--container-bg);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* عناصر الإعدادات */
+.setting-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+  padding: var(--spacing-lg);
+  background: var(--glass-bg);
+  border-radius: var(--radius-xl);
+  margin-bottom: var(--spacing-md);
+  border: 1px solid var(--color-border-accent);
+  transition: var(--transition-base);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.setting-item:hover {
+  background: rgba(var(--surface-rgb), 0.3);
+  border-color: var(--color-primary-border);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.setting-info {
+  flex: 1;
+}
+
+.setting-label {
+  display: block;
+  font-weight: 600;
+  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-xs);
+}
+
+.setting-description {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+/* تبديل التبديل (Toggle Switch) */
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 52px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--color-gray-300);
+  transition: 0.4s;
+  border-radius: var(--radius-full);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--color-border-accent);
+}
+
+.toggle-slider:before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  left: 4px;
+  bottom: 3px;
+  background-color: white;
+  transition: 0.4s;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+input:checked + .toggle-slider {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+input:checked + .toggle-slider:before {
+  transform: translateX(24px);
+}
+
+input:focus + .toggle-slider {
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+/* مجموعة النماذج */
+.form-group {
+  margin-bottom: var(--spacing-lg);
+}
+
+.form-control {
+  width: 100%;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--glass-bg);
+  border: 1px solid var(--color-border-accent);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+  transition: var(--transition-base);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+.form-control::placeholder {
+  color: var(--color-text-light);
+}
+
+/* الأزرار */
+.btn {
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: var(--transition-base);
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.btn-sm {
+  padding: var(--spacing-xs) var(--spacing-md);
+  font-size: var(--font-size-xs);
+}
+
+.btn-primary {
+  background: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-primary-dark) 100%
+  );
+  color: var(--color-primary-foreground);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-light) 0%,
+    var(--color-primary) 100%
+  );
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-secondary {
+  background: var(--glass-bg);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-accent);
+}
+
+.btn-secondary:hover {
+  background: rgba(var(--color-primary-rgb), 0.1);
+  border-color: var(--color-primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+/* زر نسخ الدعوة */
+.action-btn {
+  width: 100%;
+  padding: var(--spacing-lg);
+  background: var(--glass-bg);
+  border: 1px solid var(--color-border-accent);
+  border-radius: var(--radius-xl);
+  color: var(--color-text-primary);
+  font-weight: 600;
+  font-size: var(--font-size-base);
+  cursor: pointer;
+  transition: var(--transition-base);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-xl);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.action-btn:hover {
+  background: rgba(var(--color-primary-rgb), 0.1);
+  border-color: var(--color-primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.action-btn i {
+  font-size: var(--font-size-lg);
+}
+
+/* الشريط الجانبي */
+.room-sidebar {
+  grid-area: sidebar;
+}
+
+.room-card {
+  background: var(--container-bg);
+  border-radius: var(--radius-2xl);
+  padding: var(--spacing-xl);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: var(--spacing-xl);
+}
+
+[data-theme="dark"] .room-card {
+  background: var(--container-bg);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.room-card-title {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-lg);
+}
+
+/* ملخص المشاركين */
+.participant-info-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  background: var(--glass-bg);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-accent);
+  margin-bottom: var(--spacing-lg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.participant-info-summary i {
+  font-size: var(--font-size-xl);
+  color: var(--color-text-secondary);
+}
+
+.participant-info-summary span {
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+/* قائمة المشاركين */
+.participants-list {
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: var(--spacing-xs);
+}
+
+.participants-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.participants-list::-webkit-scrollbar-track {
+  background: var(--glass-bg);
+  border-radius: var(--radius-full);
+}
+
+.participants-list::-webkit-scrollbar-thumb {
+  background: var(--color-primary);
+  border-radius: var(--radius-full);
+}
+
+.participants-list::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary-light);
+}
+
+/* النافذة المشروطة */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-overlay);
+  z-index: 1000;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.modal-content {
+  position: relative;
+  background: var(--container-bg);
+  margin: 10% auto;
+  padding: 0;
+  width: 90%;
+  max-width: 500px;
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-3xl);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  animation: modalFadeIn 0.3s ease;
+}
+
+/* Larger modal size */
+.modal-content.large-modal {
+  max-width: 800px;
+}
+
+.modal-header {
+  padding: var(--spacing-lg) var(--spacing-xl);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.modal-title {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.modal-body {
+  padding: var(--spacing-xl);
+}
+
+.modal-footer {
+  padding: var(--spacing-lg) var(--spacing-xl);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+}
+
+.close-btn {
+  position: absolute;
+  top: var(--spacing-lg);
+  right: var(--spacing-xl);
+  font-size: var(--font-size-2xl);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: var(--transition-base);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--color-border-accent);
+}
+
+.close-btn:hover {
+  color: var(--color-text-primary);
+  background: rgba(var(--color-error-rgb), 0.1);
+  border-color: var(--color-error);
+}
+
+[dir="rtl"] .close-btn {
+  right: auto;
+  left: var(--spacing-xl);
+}
+
+/* مربع نص الدعوة */
+.invitation-text-box {
+  padding: var(--spacing-lg);
+  background: var(--glass-bg);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-accent);
+  max-height: 200px;
+  overflow-y: auto;
+  font-family: monospace;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  color: var(--color-text-primary);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* تنسيقات مساعدة */
+.text-gray-600 {
+  color: var(--color-text-secondary);
+}
+
+.mt-3 {
+  margin-top: var(--spacing-md);
+}
+
+.mb-4 {
+  margin-bottom: var(--spacing-xl);
+}
+
+.p-3 {
+  padding: var(--spacing-lg);
+}
+
+.flex {
+  display: flex;
+}
+
+.flex-col {
+  flex-direction: column;
+}
+
+.items-start {
+  align-items: flex-start;
+}
+
+.w-full {
+  width: 100%;
+}
+
+.gap-2 {
+  gap: var(--spacing-xs);
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+/* دعم RTL */
+[dir="rtl"] .room-title,
+[dir="rtl"] .setting-label,
+[dir="rtl"] .room-card-title,
+[dir="rtl"] .modal-title {
+  font-family: var(--font-family-ar);
+}
+
+[dir="rtl"] .toggle-slider:before {
+  left: auto;
+  right: 4px;
+}
+
+[dir="rtl"] input:checked + .toggle-slider:before {
+  transform: translateX(-24px);
+}
+
+[dir="rtl"] .btn-start-room i,
+[dir="rtl"] .action-btn i {
+  order: 2;
+}
+
+[dir="rtl"] .participant-info-summary i {
+  order: 2;
+}
+
+/* تصميم متجاوب للشاشات الصغيرة */
+@media (max-width: 640px) {
+  .personal-room-container {
+    padding: var(--spacing-sm);
+    gap: var(--spacing-md);
+  }
+
+  .room-content {
+    padding: var(--spacing-lg);
+    border-radius: var(--radius-xl);
+  }
+
+  .room-card {
+    padding: var(--spacing-lg);
+    border-radius: var(--radius-xl);
+  }
+
+  .setting-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+  }
+
+  .toggle-switch {
+    align-self: flex-end;
+  }
+
+  .room-header {
+    gap: var(--spacing-md);
+  }
+
+  .room-title {
+    font-size: var(--font-size-2xl);
+  }
+
+  .btn-start-room {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .modal-content {
+    width: 95%;
+    margin: 5% auto;
+  }
+}
+
+/* iPhone 7 وأجهزة صغيرة أخرى */
+@media (max-width: 375px) {
+  .personal-room-container {
+    padding: var(--spacing-xs);
+  }
+
+  .room-content,
+  .room-card {
+    padding: var(--spacing-md);
+    border-radius: var(--radius-lg);
+  }
+
+  .room-title {
+    font-size: var(--font-size-xl);
+  }
+
+  .room-link {
+    flex-direction: column;
+  }
+
+  .room-link .btn-secondary {
+    width: 100%;
+  }
+
+  .setting-label {
+    font-size: var(--font-size-sm);
+  }
+
+  .setting-description {
+    font-size: var(--font-size-xs);
+  }
+
+  .btn-start-room {
+    padding: var(--spacing-sm);
+    font-size: var(--font-size-base);
+  }
+}
+
+/* تحسينات للوضع الداكن */
+[data-theme="dark"] .toggle-slider {
+  background-color: var(--color-gray-700);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .form-control {
+  background: var(--input-bg);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .btn-secondary {
+  background: var(--input-bg);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .action-btn {
+  background: var(--input-bg);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .participant-info-summary {
+  background: var(--input-bg);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .invitation-text-box {
+  background: var(--input-bg);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* تأثيرات التركيز وإمكانية الوصول */
+*:focus {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+*:focus:not(.focus-visible) {
+  outline: none;
+}
+
+/* تحسينات للتحميل */
+.btn.loading::after,
+.btn-primary.loading::after,
+.btn-secondary.loading::after,
+.btn-danger.loading::after,
+button.loading::after {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: rgba(255, 255, 255, 0.95);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: translateY(-50%) rotate(360deg);
+  }
+}
+
+/* تحسينات للشفافية والزجاجية */
+@media (prefers-reduced-transparency: reduce) {
+  .personal-room-container::before,
+  .room-content,
+  .room-card,
+  .modal-content,
+  .setting-item,
+  .form-control,
+  .btn,
+  .action-btn,
+  .participant-info-summary,
+  .invitation-text-box,
+  .room-status,
+  .room-topic,
+  .toggle-slider,
+  .close-btn {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

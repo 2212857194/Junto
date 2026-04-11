@@ -1,0 +1,40 @@
+<html lang="<%= htmlLang || currentLang || 'ar' %>" dir="<%= dir || 'rtl' %>">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>401 - Unauthorized</title>
+    <link rel="stylesheet" href="/css/components/errors.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="error-code">401</div>
+      <div
+        class="error-message"
+        id="error-text"
+        data-i18n="Unauthorized_access"
+      >
+        Authorization required.
+      </div>
+      <div class="placeholder-image">
+        <img
+          style="width: 380px"
+          src="/assets/images/icons/errors/401.png"
+          alt="Authorization required"
+        />
+      </div>
+      <div class="controls">
+        <a href="/auth/login" class="btn theme-toggle" id="theme-toggle">
+          <span id="theme-text" data-i18n="back_to_login">Back to Login</span>
+        </a>
+      </div>
+    </div>
+    <script type="module">
+      import LanguageManager from "../js/i18n/i18n.js";
+      import ThemeManager from "../js/modules/theme.js";
+
+      // Initialize managers
+      const languageManager = new LanguageManager();
+      const themeManager = new ThemeManager();
+    </script>
+  </body>
+</html>

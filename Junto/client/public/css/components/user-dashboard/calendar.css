@@ -1,0 +1,2037 @@
+/* ============================================
+   تقويم تفاعلي بنمط Apple Glassmorphism
+   يدعم الوضع الفاتح/الداكن + RTL/LTR
+   تصميم مستجيب لكل أحجام الشاشات
+============================================ */
+
+/* ===== بنية الحاوية الرئيسية ===== */
+#calendar-container {
+  position: relative;
+  width: 100%;
+  min-height: 500px;
+  /* background: var(--color-background-base); */
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: var(--radius-2xl);
+  padding: var(--spacing-lg);
+  transition: var(--transition-base);
+}
+
+/* ===== تخطيط الشبكة الرئيسية ===== */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.main-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* ===== رأس التقويم ===== */
+.header {
+  background: var(--container-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--color-border-accent);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-lg);
+  position: relative;
+  overflow: hidden;
+}
+
+.header::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-primary-border),
+    transparent
+  );
+}
+
+.header-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.header-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.header-title {
+  font-size: var(--font-size-3xl);
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-xs);
+  background: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-primary-dark) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.header-subtitle {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+
+/* ===== أزرار التحكم ===== */
+.view-toggles-container {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  background: var(--color-surface);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: var(--radius-full);
+  padding: var(--spacing-xxs);
+  border: 1px solid var(--color-border-accent);
+}
+
+.view-toggles {
+  display: flex;
+  gap: var(--spacing-xxs);
+}
+
+.view-toggle {
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: var(--transition-base);
+  white-space: nowrap;
+}
+
+.view-toggle:hover {
+  background: var(--color-background-lighter);
+  color: var(--color-text-primary);
+  transform: translateY(-1px);
+}
+
+.view-toggle.active {
+  background: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-primary-dark) 100%
+  );
+  color: var(--color-primary-foreground);
+  box-shadow: var(--shadow-md);
+}
+
+/* ===== زر إنشاء حدث ===== */
+.new-event-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-xl);
+  background: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-primary-dark) 100%
+  );
+  color: var(--color-primary-foreground);
+  border: none;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-base);
+  box-shadow: var(--shadow-md);
+}
+
+.new-event-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.new-event-btn:active {
+  transform: translateY(0);
+}
+
+/* ===== محتوى التقويم الرئيسي ===== */
+.calendar-content {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: var(--spacing-lg);
+  height: 100%;
+  min-height: 600px;
+}
+
+/* ===== الشريط الجانبي ===== */
+.calendar-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+/* ===== التقويم المصغر ===== */
+.mini-calendar {
+  background: var(--container-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--color-border-accent);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.mini-calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-md);
+}
+
+.mini-calendar-title {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.mini-calendar-nav {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+.calendar-nav-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition-base);
+}
+
+.calendar-nav-btn:hover {
+  background: var(--color-background-lighter);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.week-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--spacing-xs);
+  margin-bottom: var(--spacing-sm);
+}
+
+.week-day {
+  text-align: center;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  font-weight: 500;
+  padding: var(--spacing-xxs);
+}
+
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--spacing-xxs);
+}
+
+.calendar-day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: var(--transition-base);
+}
+
+.calendar-day:hover:not(.empty) {
+  background: var(--color-background-lighter);
+  color: var(--color-text-primary);
+}
+
+.calendar-day.today {
+  background: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-primary-dark) 100%
+  );
+  color: var(--color-primary-foreground);
+  font-weight: 600;
+}
+
+.calendar-day.selected {
+  background: var(--color-primary-bg-light);
+  color: var(--color-primary);
+  font-weight: 600;
+  border: 2px solid var(--color-primary-border);
+}
+
+.calendar-day.empty {
+  cursor: default;
+  opacity: 0.3;
+}
+
+/* ===== بطاقة الاجتماع التالي ===== */
+.next-meeting-card,
+.time-breakdown-card {
+  background: var(--container-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--color-border-accent);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.next-meeting-card h4,
+.time-breakdown-card h4 {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-md);
+}
+
+.meeting-details {
+  margin-bottom: var(--spacing-md);
+}
+
+.meeting-title {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-xs);
+}
+
+.meeting-time {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-xs);
+}
+
+.meeting-duration {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  display: inline-block;
+  padding: var(--spacing-xxs) var(--spacing-sm);
+  background: var(--color-primary-bg-light);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-primary-border);
+}
+
+.meeting-btn {
+  width: 100%;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition-base);
+}
+
+.meeting-btn:hover {
+  background: var(--color-background-lighter);
+  border-color: var(--color-primary);
+}
+
+/* ===== تحليل الوقت ===== */
+.breakdown-chart {
+  display: flex;
+  height: 8px;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  background: var(--color-background-lighter);
+  margin-bottom: var(--spacing-md);
+}
+
+.breakdown-bar {
+  height: 100%;
+  transition: width 0.5s ease;
+}
+
+.breakdown-bar.online {
+  background: var(--color-blue);
+}
+.breakdown-bar.personal {
+  background: var(--color-primary);
+}
+.breakdown-bar.workspace {
+  background: var(--color-success);
+}
+.breakdown-bar.in_person {
+  background: var(--event-purple);
+}
+
+.breakdown-legend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.breakdown-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.breakdown-item .breakdown-hours {
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+/* ===== المرشحات ===== */
+.calendar-filters {
+  background: var(--container-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--color-border-accent);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.filter-section {
+  margin-bottom: var(--spacing-lg);
+}
+
+.filter-section:last-child {
+  margin-bottom: 0;
+}
+
+.filter-section h4 {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-sm);
+}
+
+.filter-select {
+  width: 100%;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: var(--transition-base);
+  appearance: none;
+  background-image: var(--select-caret-light);
+  background-repeat: no-repeat;
+  background-position: right var(--spacing-md) center;
+  background-size: 16px;
+  padding-right: var(--spacing-2xl);
+}
+
+[data-theme="dark"] .filter-select {
+  background-image: var(--select-caret-dark);
+}
+
+.filter-select:hover {
+  border-color: var(--color-primary);
+}
+
+.filter-select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+/* ===== العرض الرئيسي للتقويم ===== */
+.calendar-main-view {
+  position: relative;
+  min-height: 600px;
+}
+
+.month-view,
+.week-view,
+.day-view {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease,
+    visibility 0.3s;
+}
+
+.month-view.active,
+.week-view.active,
+.day-view.active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+/* ===== عرض الشهر ===== */
+.month-view-container {
+  background: var(--container-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--color-border-accent);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-lg);
+  height: 100%;
+  box-shadow: var(--shadow-lg);
+}
+
+.month-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-lg);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.month-nav {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+.month-nav-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition-base);
+}
+
+.month-nav-btn:hover {
+  background: var(--color-background-lighter);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.month-title {
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+/* ===== شبكة أيام الشهر ===== */
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--spacing-xs);
+  height: calc(100% - 70px);
+}
+
+.month-weekday {
+  text-align: center;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  padding: var(--spacing-sm) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.month-day {
+  aspect-ratio: 1;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-xs);
+  display: flex;
+  flex-direction: column;
+  transition: var(--transition-base);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.month-day:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-bg-lighter);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.month-day.today {
+  border-color: var(--color-primary);
+  background: var(--color-primary-bg-light);
+}
+
+.month-day.other-month {
+  opacity: 0.4;
+  background: var(--color-background-lighter);
+}
+
+.month-day-number {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-xxs);
+}
+
+.month-day-events {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxs);
+}
+
+.month-event {
+  font-size: var(--font-size-xxs);
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  color: white;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.month-event-more {
+  font-size: var(--font-size-xxs);
+  color: var(--color-text-muted);
+  padding: 2px 6px;
+  background: var(--color-background-lighter);
+  border-radius: var(--radius-xs);
+}
+
+/* ===== ألوان الأحداث ===== */
+.month-event.purple {
+  background: var(--event-purple);
+}
+.month-event.blue {
+  background: var(--event-blue);
+}
+.month-event.yellow {
+  background: var(--event-yellow);
+}
+.month-event.green {
+  background: var(--event-green);
+}
+.month-event.pink {
+  background: var(--event-pink);
+}
+.month-event.orange {
+  background: var(--event-orange);
+}
+.month-event.teal {
+  background: var(--event-teal);
+}
+.month-event.indigo {
+  background: var(--event-indigo);
+}
+.month-event.rose {
+  background: var(--event-rose);
+}
+.month-event.cyan {
+  background: var(--event-cyan);
+}
+
+.event-form-content {
+  background: var(--container-bg);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  border: 1px solid var(--color-border-accent);
+  border-radius: var(--radius-2xl);
+  max-width: 800px;
+  width: 100%;
+  max-height: 90vh;
+  overflow: hidden;
+  box-shadow: var(--shadow-3xl);
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modal-header {
+  padding: var(--spacing-lg);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-header h3 {
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.modal-close {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition-base);
+}
+
+.modal-close:hover {
+  background: var(--color-error-light);
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+/* ===== تصميم نموذج الحدث المحسّن ===== */
+.modal-body {
+  padding: var(--spacing-lg);
+  overflow-y: auto;
+  max-height: 60vh;
+}
+
+.event-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-lg);
+  align-items: start;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+/* جعل حقل العنوان والوصف يشغلان عمودين */
+.form-group:nth-child(1),
+.form-group:nth-child(2) {
+  grid-column: span 2;
+}
+
+.form-group-inline {
+  grid-column: span 2;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.form-group label {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.form-input,
+.form-textarea,
+.form-select {
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  font-family: inherit;
+  transition: var(--transition-base);
+}
+
+.form-input:focus,
+.form-textarea:focus,
+.form-select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+.form-input:hover,
+.form-textarea:hover,
+.form-select:hover {
+  border-color: var(--color-primary-light);
+}
+
+.form-textarea {
+  min-height: 100px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.form-select {
+  appearance: none;
+  background-image: var(--select-caret-light);
+  background-repeat: no-repeat;
+  background-position: right var(--spacing-md) center;
+  background-size: 16px;
+  padding-right: var(--spacing-2xl);
+}
+
+[data-theme="dark"] .form-select {
+  background-image: var(--select-caret-dark);
+}
+
+/* ===== خيارات التكرار ===== */
+.recurring-options {
+  grid-column: span 2;
+  padding: var(--spacing-md);
+  background: var(--color-background-lighter);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  margin-top: var(--spacing-xs);
+}
+
+/* ===== أزرار النموذج ===== */
+.form-actions {
+  grid-column: span 2;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-md);
+  padding-top: var(--spacing-lg);
+  border-top: 1px solid var(--color-border);
+}
+
+.btn {
+  padding: var(--spacing-sm) var(--spacing-xl);
+  border-radius: var(--radius-lg);
+  border: none;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition-base);
+}
+
+.btn-cancel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.btn-cancel:hover {
+  background: var(--color-background-lighter);
+  border-color: var(--color-text-secondary);
+}
+
+.btn-save {
+  background: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-primary-dark) 100%
+  );
+  color: var(--color-primary-foreground);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-save:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* ===== إشعار ربط جوجل ===== */
+.integration-notice {
+  background: var(--container-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--color-border-accent);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-lg);
+  margin-top: var(--spacing-lg);
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+}
+
+.integration-notice p {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-md);
+}
+
+/* ===== تصميم مستجيب ===== */
+
+/* شاشات متوسطة (تابلت) */
+@media (max-width: 1024px) {
+  .calendar-content {
+    grid-template-columns: 280px 1fr;
+    gap: var(--spacing-md);
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-md);
+  }
+
+  .form-group:nth-child(1),
+  .form-group:nth-child(2) {
+    grid-column: span 1;
+  }
+
+  .form-group-inline {
+    grid-column: span 1;
+  }
+
+  .recurring-options {
+    grid-column: span 1;
+  }
+
+  .form-actions {
+    grid-column: span 1;
+  }
+}
+
+/* شاشات صغيرة (هواتف كبيرة) */
+@media (max-width: 768px) {
+  #calendar-container {
+    padding: var(--spacing-md);
+    min-height: 400px;
+  }
+
+  .calendar-content {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-lg);
+  }
+
+  .calendar-sidebar {
+    order: 2;
+  }
+
+  .calendar-main-view {
+    min-height: 500px;
+    order: 1;
+  }
+
+  .header-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-md);
+  }
+
+  .header-actions {
+    width: 100%;
+  }
+
+  .new-event-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .view-toggles-container {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .month-grid {
+    gap: var(--spacing-xxs);
+  }
+
+  .month-day {
+    padding: var(--spacing-xxs);
+  }
+
+  .month-event {
+    font-size: 9px;
+    padding: 1px 4px;
+  }
+
+  .event-form-content {
+    margin: var(--spacing-xs);
+    max-height: 85vh;
+  }
+
+  .modal-body {
+    max-height: 50vh;
+  }
+}
+
+/* شاشات صغيرة جداً (مثل iPhone 7) */
+@media (max-width: 375px) {
+  #calendar-container {
+    padding: var(--spacing-sm);
+    min-height: 300px;
+  }
+
+  .header {
+    padding: var(--spacing-md);
+  }
+
+  .header-title {
+    font-size: var(--font-size-xl);
+  }
+
+  .header-subtitle {
+    font-size: var(--font-size-xs);
+  }
+
+  .view-toggle {
+    padding: var(--spacing-xs) var(--spacing-md);
+    font-size: var(--font-size-xs);
+  }
+
+  .calendar-sidebar > * {
+    padding: var(--spacing-md);
+  }
+
+  .mini-calendar {
+    padding: var(--spacing-md);
+  }
+
+  .week-day {
+    font-size: 10px;
+  }
+
+  .calendar-day {
+    font-size: var(--font-size-xs);
+  }
+
+  .month-view-container {
+    padding: var(--spacing-md);
+  }
+
+  .month-title {
+    font-size: var(--font-size-lg);
+  }
+
+  .month-weekday {
+    font-size: var(--font-size-xs);
+    padding: var(--spacing-xs) 0;
+  }
+
+  .month-day-number {
+    font-size: var(--font-size-xs);
+  }
+
+  .form-grid {
+    gap: var(--spacing-sm);
+  }
+
+  .modal-header {
+    padding: var(--spacing-md);
+  }
+
+  .modal-body {
+    padding: var(--spacing-md);
+  }
+
+  .form-input,
+  .form-textarea,
+  .form-select {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: var(--font-size-xs);
+  }
+
+  .btn {
+    padding: var(--spacing-xs) var(--spacing-lg);
+    font-size: var(--font-size-xs);
+  }
+}
+
+/* ===== دعم RTL للغة العربية ===== */
+[dir="rtl"] .calendar-content {
+  direction: rtl;
+}
+
+[dir="rtl"] .filter-select,
+[dir="rtl"] .form-select {
+  background-position: left var(--spacing-md) center;
+  padding-right: var(--spacing-md);
+  padding-left: var(--spacing-2xl);
+}
+
+[dir="rtl"] .calendar-nav-btn i,
+[dir="rtl"] .month-nav-btn i,
+[dir="rtl"] .modal-close i {
+  transform: rotate(180deg);
+}
+
+[dir="rtl"] .week-days,
+[dir="rtl"] .calendar-days,
+[dir="rtl"] .month-grid {
+  direction: ltr; /* للحفاظ على ترتيب الأيام */
+}
+
+[dir="rtl"] .header-actions,
+[dir="rtl"] .form-actions {
+  direction: rtl;
+}
+
+[dir="rtl"] .form-group-inline {
+  direction: rtl;
+}
+
+/* ===== تحسينات للوضع الداكن ===== */
+[data-theme="dark"] #calendar-container {
+  background: var(--color-background);
+}
+
+[data-theme="dark"] .header,
+[data-theme="dark"] .mini-calendar,
+[data-theme="dark"] .next-meeting-card,
+[data-theme="dark"] .time-breakdown-card,
+[data-theme="dark"] .calendar-filters,
+[data-theme="dark"] .month-view-container,
+[data-theme="dark"] .integration-notice {
+  background: var(--auth-card-glass-dark-bg);
+  border-color: var(--auth-card-border);
+}
+
+[data-theme="dark"] .month-day:hover {
+  background: rgba(var(--color-primary-rgb), 0.1);
+}
+
+[data-theme="dark"] .form-input,
+[data-theme="dark"] .form-textarea,
+[data-theme="dark"] .form-select,
+[data-theme="dark"] .filter-select {
+  background: var(--input-bg);
+  border-color: var(--color-border-accent);
+}
+
+/* ===== تحسينات للأداء ===== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ===== تحسين إمكانية الوصول ===== */
+button:focus,
+input:focus,
+textarea:focus,
+select:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* ===== تحسينات للوضع الأفقي على الهواتف ===== */
+@media (max-height: 500px) and (orientation: landscape) {
+  .calendar-content {
+    grid-template-columns: 250px 1fr;
+    min-height: 300px;
+  }
+
+  .modal-body {
+    max-height: 40vh;
+  }
+
+  .event-form-content {
+    max-height: 80vh;
+  }
+}
+
+/* ===== عرض الأسبوع ===== */
+.week-view-container {
+  background: var(--container-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--color-border-accent);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-lg);
+  height: 100%;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.week-header {
+  display: grid;
+  grid-template-columns: 60px repeat(7, 1fr);
+  gap: var(--spacing-xs);
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-sm);
+}
+
+.week-day-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xxs);
+  padding: var(--spacing-xs);
+  border-radius: var(--radius-md);
+  transition: var(--transition-base);
+  cursor: pointer;
+}
+
+.week-day-header:hover {
+  background: var(--color-background-lighter);
+}
+
+.week-day-header.today {
+  background: var(--color-primary-bg-light);
+  border: 1px solid var(--color-primary-border);
+}
+
+.week-day-header.today .week-day-number {
+  background: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-primary-dark) 100%
+  );
+  color: var(--color-primary-foreground);
+}
+
+.week-day-name {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.week-day-number {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--color-text-primary);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+}
+
+.week-grid {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  padding-right: var(--spacing-xs);
+}
+
+.week-grid::-webkit-scrollbar {
+  width: 6px;
+}
+
+.week-grid::-webkit-scrollbar-track {
+  background: var(--color-background-lighter);
+  border-radius: var(--radius-full);
+}
+
+.week-grid::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: var(--radius-full);
+}
+
+.week-grid::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
+
+.week-time-row {
+  display: grid;
+  grid-template-columns: 60px repeat(7, 1fr);
+  gap: var(--spacing-xs);
+  min-height: 60px;
+  position: relative;
+}
+
+.week-time-row::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--color-border);
+  opacity: 0.3;
+}
+
+.week-time-label {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  font-weight: 500;
+  position: sticky;
+  left: 0;
+  background: var(--container-bg);
+  z-index: 1;
+}
+
+.week-day-cell {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-height: 60px;
+  padding: var(--spacing-xs);
+  position: relative;
+  transition: var(--transition-base);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.week-day-cell:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-bg-lighter);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.week-day-cell.current-time {
+  border-color: var(--color-primary);
+  background: rgba(var(--color-primary-rgb), 0.1);
+}
+
+.week-day-cell.has-events {
+  border-color: var(--color-primary-border);
+}
+
+.week-event {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  border-radius: var(--radius-sm);
+  padding: var(--spacing-xxs) var(--spacing-xs);
+  font-size: var(--font-size-xxs);
+  color: white;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  z-index: 2;
+  border-left: 3px solid currentColor;
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition-base);
+}
+
+.week-event:hover {
+  transform: scale(1.02);
+  box-shadow: var(--shadow-md);
+}
+
+/* تلوين الأحداث في عرض الأسبوع */
+.week-event.purple {
+  background: linear-gradient(
+    135deg,
+    var(--event-purple),
+    rgba(var(--color-primary-rgb), 0.9)
+  );
+}
+.week-event.blue {
+  background: linear-gradient(
+    135deg,
+    var(--event-blue),
+    rgba(var(--color-blue-rgb), 0.9)
+  );
+}
+.week-event.yellow {
+  background: linear-gradient(
+    135deg,
+    var(--event-yellow),
+    rgba(234, 179, 8, 0.9)
+  );
+  color: var(--color-gray-900);
+}
+.week-event.green {
+  background: linear-gradient(
+    135deg,
+    var(--event-green),
+    rgba(16, 185, 129, 0.9)
+  );
+}
+.week-event.pink {
+  background: linear-gradient(
+    135deg,
+    var(--event-pink),
+    rgba(236, 72, 153, 0.9)
+  );
+}
+.week-event.orange {
+  background: linear-gradient(
+    135deg,
+    var(--event-orange),
+    rgba(234, 152, 54, 0.9)
+  );
+}
+.week-event.teal {
+  background: linear-gradient(
+    135deg,
+    var(--event-teal),
+    rgba(20, 184, 166, 0.9)
+  );
+}
+.week-event.indigo {
+  background: linear-gradient(
+    135deg,
+    var(--event-indigo),
+    rgba(99, 102, 241, 0.9)
+  );
+}
+.week-event.rose {
+  background: linear-gradient(
+    135deg,
+    var(--event-rose),
+    rgba(244, 63, 94, 0.9)
+  );
+}
+.week-event.cyan {
+  background: linear-gradient(
+    135deg,
+    var(--event-cyan),
+    rgba(6, 182, 212, 0.9)
+  );
+}
+
+/* خط الوقت الحالي */
+.current-time-line {
+  position: absolute;
+  left: 60px;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-error), transparent);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.current-time-line::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-error);
+}
+
+/* ===== عرض اليوم ===== */
+.day-view-container {
+  background: var(--container-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--color-border-accent);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-lg);
+  height: 100%;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-lg);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md) var(--spacing-lg);
+}
+
+.day-nav {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+.day-nav-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition-base);
+}
+
+.day-nav-btn:hover {
+  background: var(--color-background-lighter);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.day-title {
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  text-align: center;
+  flex: 1;
+  padding: 0 var(--spacing-lg);
+}
+
+.day-grid {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding-right: var(--spacing-xs);
+  position: relative;
+}
+
+.day-grid::-webkit-scrollbar {
+  width: 6px;
+}
+
+.day-grid::-webkit-scrollbar-track {
+  background: var(--color-background-lighter);
+  border-radius: var(--radius-full);
+}
+
+.day-grid::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: var(--radius-full);
+}
+
+.day-grid::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
+
+/* ترويسة اليوم */
+.day-header-info {
+  background: linear-gradient(
+    135deg,
+    rgba(var(--color-primary-rgb), 0.1),
+    rgba(var(--color-blue-rgb), 0.1)
+  );
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+  border: 1px solid var(--color-primary-border);
+  text-align: center;
+}
+
+.day-header-info h3 {
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-xs);
+  background: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-blue) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.day-header-info p {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+/* فترات الوقت */
+.day-time-slot {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: var(--spacing-md);
+  padding: var(--spacing-sm) 0;
+  min-height: 70px;
+  position: relative;
+  border-bottom: 1px solid var(--color-border);
+  transition: var(--transition-base);
+}
+
+.day-time-slot:hover {
+  background: var(--color-primary-bg-lighter);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-sm);
+}
+
+.day-time-slot.current-hour {
+  background: rgba(var(--color-primary-rgb), 0.08);
+  border-left: 3px solid var(--color-primary);
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+
+.day-time-slot.past {
+  opacity: 0.7;
+}
+
+.day-time-label {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-weight: 600;
+  position: sticky;
+  left: 0;
+  background: var(--container-bg);
+  z-index: 1;
+  border-right: 1px solid var(--color-border);
+  margin-right: var(--spacing-md);
+}
+
+.day-time-slot.current-hour .day-time-label {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.day-time-slot.past .day-time-label {
+  color: var(--color-text-light);
+}
+
+.day-events-container {
+  position: relative;
+  min-height: 60px;
+  padding: var(--spacing-xs);
+}
+
+/* الأحداث في عرض اليوم */
+.day-event {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-sm);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  z-index: 2;
+  transition: var(--transition-base);
+  overflow: hidden;
+  border-left: 4px solid currentColor;
+}
+
+.day-event:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--color-primary);
+}
+
+.day-event .event-time {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-xxs);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xxs);
+}
+
+.day-event .event-time::before {
+  content: "🕒";
+  font-size: 10px;
+}
+
+.day-event .event-title {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-xxs);
+  line-height: 1.3;
+}
+
+.day-event .event-description {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* تلوين الأحداث في عرض اليوم */
+.day-event.purple {
+  border-left-color: var(--event-purple);
+  background: linear-gradient(
+    90deg,
+    rgba(168, 85, 247, 0.1) 0%,
+    rgba(168, 85, 247, 0.05) 100%
+  );
+}
+.day-event.blue {
+  border-left-color: var(--event-blue);
+  background: linear-gradient(
+    90deg,
+    rgba(59, 130, 246, 0.1) 0%,
+    rgba(59, 130, 246, 0.05) 100%
+  );
+}
+.day-event.yellow {
+  border-left-color: var(--event-yellow);
+  background: linear-gradient(
+    90deg,
+    rgba(234, 179, 8, 0.1) 0%,
+    rgba(234, 179, 8, 0.05) 100%
+  );
+}
+.day-event.green {
+  border-left-color: var(--event-green);
+  background: linear-gradient(
+    90deg,
+    rgba(16, 185, 129, 0.1) 0%,
+    rgba(16, 185, 129, 0.05) 100%
+  );
+}
+.day-event.pink {
+  border-left-color: var(--event-pink);
+  background: linear-gradient(
+    90deg,
+    rgba(236, 72, 153, 0.1) 0%,
+    rgba(236, 72, 153, 0.05) 100%
+  );
+}
+.day-event.orange {
+  border-left-color: var(--event-orange);
+  background: linear-gradient(
+    90deg,
+    rgba(234, 152, 54, 0.1) 0%,
+    rgba(234, 152, 54, 0.05) 100%
+  );
+}
+.day-event.teal {
+  border-left-color: var(--event-teal);
+  background: linear-gradient(
+    90deg,
+    rgba(20, 184, 166, 0.1) 0%,
+    rgba(20, 184, 166, 0.05) 100%
+  );
+}
+.day-event.indigo {
+  border-left-color: var(--event-indigo);
+  background: linear-gradient(
+    90deg,
+    rgba(99, 102, 241, 0.1) 0%,
+    rgba(99, 102, 241, 0.05) 100%
+  );
+}
+.day-event.rose {
+  border-left-color: var(--event-rose);
+  background: linear-gradient(
+    90deg,
+    rgba(244, 63, 94, 0.1) 0%,
+    rgba(244, 63, 94, 0.05) 100%
+  );
+}
+.day-event.cyan {
+  border-left-color: var(--event-cyan);
+  background: linear-gradient(
+    90deg,
+    rgba(6, 182, 212, 0.1) 0%,
+    rgba(6, 182, 212, 0.05) 100%
+  );
+}
+
+/* خط الوقت الحالي في عرض اليوم */
+.day-current-time-line {
+  position: absolute;
+  left: 80px;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-primary), transparent);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.day-current-time-line::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.3);
+}
+
+/* رسالة لا توجد أحداث */
+.day-no-events {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: var(--spacing-2xl);
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-lg);
+  gap: var(--spacing-md);
+}
+
+.day-no-events i {
+  font-size: var(--font-size-4xl);
+  opacity: 0.5;
+}
+
+.day-no-events p {
+  max-width: 300px;
+  line-height: 1.5;
+}
+
+/* تنسيقات مستجيبة لعرضي الأسبوع واليوم */
+@media (max-width: 1024px) {
+  .week-header {
+    grid-template-columns: 50px repeat(7, 1fr);
+  }
+
+  .week-time-row {
+    grid-template-columns: 50px repeat(7, 1fr);
+  }
+
+  .week-time-label {
+    font-size: 11px;
+    padding: var(--spacing-xs);
+  }
+
+  .day-title {
+    font-size: var(--font-size-lg);
+    padding: 0 var(--spacing-md);
+  }
+
+  .day-time-slot {
+    grid-template-columns: 60px 1fr;
+    gap: var(--spacing-sm);
+  }
+
+  .day-time-label {
+    font-size: var(--font-size-xs);
+    padding: var(--spacing-xs);
+  }
+}
+
+@media (max-width: 768px) {
+  .week-view-container,
+  .day-view-container {
+    padding: var(--spacing-md);
+  }
+
+  .week-header {
+    padding: var(--spacing-xs);
+    gap: 2px;
+  }
+
+  .week-day-header {
+    padding: var(--spacing-xxs);
+  }
+
+  .week-day-name {
+    font-size: 10px;
+  }
+
+  .week-day-number {
+    width: 28px;
+    height: 28px;
+    font-size: var(--font-size-sm);
+  }
+
+  .week-time-row {
+    min-height: 50px;
+  }
+
+  .week-event {
+    font-size: 9px;
+    padding: 2px 4px;
+  }
+
+  .day-header {
+    padding: var(--spacing-sm);
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+  }
+
+  .day-title {
+    order: -1;
+    width: 100%;
+    padding: var(--spacing-sm) 0;
+  }
+
+  .day-nav {
+    order: 1;
+  }
+
+  .day-grid {
+    padding-right: var(--spacing-xxs);
+  }
+
+  .day-time-slot {
+    min-height: 60px;
+    padding: var(--spacing-xs) 0;
+  }
+
+  .day-event {
+    padding: var(--spacing-xs);
+  }
+
+  .day-event .event-title {
+    font-size: var(--font-size-xs);
+  }
+
+  .day-no-events {
+    padding: var(--spacing-xl);
+    font-size: var(--font-size-md);
+  }
+}
+
+@media (max-width: 480px) {
+  .week-header {
+    grid-template-columns: 40px repeat(7, 1fr);
+  }
+
+  .week-time-row {
+    grid-template-columns: 40px repeat(7, 1fr);
+  }
+
+  .week-time-label {
+    font-size: 10px;
+    padding: 4px;
+  }
+
+  .week-day-cell {
+    min-height: 40px;
+    padding: 2px;
+  }
+
+  .day-time-slot {
+    grid-template-columns: 50px 1fr;
+    min-height: 50px;
+  }
+
+  .day-time-label {
+    font-size: 11px;
+    padding: 4px;
+  }
+
+  .day-event .event-time {
+    font-size: 10px;
+  }
+}
+
+/* دعم RTL للعرضين */
+[dir="rtl"] .week-time-label {
+  justify-content: flex-start;
+  left: auto;
+  right: 0;
+  border-right: none;
+  border-left: 1px solid var(--color-border);
+}
+
+[dir="rtl"] .day-time-label {
+  justify-content: flex-start;
+  left: auto;
+  right: 0;
+  border-right: none;
+  border-left: 1px solid var(--color-border);
+  margin-right: 0;
+  margin-left: var(--spacing-md);
+}
+
+[dir="rtl"] .day-event {
+  border-left: none;
+  border-right: 4px solid currentColor;
+}
+
+[dir="rtl"] .day-time-slot.current-hour {
+  border-left: none;
+  border-right: 3px solid var(--color-primary);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+[dir="rtl"] .day-current-time-line {
+  left: 0;
+  right: 80px;
+  background: linear-gradient(270deg, var(--color-primary), transparent);
+}
+
+[dir="rtl"] .day-current-time-line::before {
+  left: auto;
+  right: -10px;
+}
+
+[dir="rtl"] .current-time-line {
+  left: 0;
+  right: 60px;
+  background: linear-gradient(270deg, var(--color-error), transparent);
+}
+
+[dir="rtl"] .current-time-line::before {
+  left: auto;
+  right: -8px;
+}
+
+/* تحسينات للوضع الداكن */
+[data-theme="dark"] .week-day-cell {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+[data-theme="dark"] .week-day-cell:hover {
+  background: rgba(var(--color-primary-rgb), 0.15);
+}
+
+[data-theme="dark"] .day-time-slot:hover {
+  background: rgba(var(--color-primary-rgb), 0.1);
+}
+
+[data-theme="dark"] .day-event {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+[data-theme="dark"] .day-event:hover {
+  background: rgba(255, 255, 255, 0.08);
+}

@@ -1,0 +1,114 @@
+/* client/public/css/components/user-dashboard/header-search.css */
+
+.header-search-container {
+  position: relative;
+  z-index: 1000; /* الأولوية القصوى لإظهار النتائج فوق العناصر الأخرى */
+  flex-grow: 1;
+  max-width: 400px;
+  margin-right: 20px;
+}
+
+.header-search-wrapper:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-primary-light);
+  background-color: var(--color-background-dark);
+}
+
+.header-search-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 1em;
+  outline: none;
+  padding: 0;
+  text-align: right; /* دعم RTL */
+  direction: rtl; /* دعم RTL */
+}
+
+/* القائمة المنسدلة للنتائج (تستند إلى أنماط .header-dropdown-menu) */
+.header-search-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0; /* Align right for RTL */
+  width: 100%;
+  margin-top: 5px;
+  min-width: 300px;
+  max-height: 400px;
+  overflow-y: auto;
+  direction: rtl; /* دعم RTL */
+}
+
+.header-search-result-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 15px;
+  text-align: right;
+  direction: rtl;
+  /* استخدم `a` بدلاً من `button` لتمكين الروابط */
+  text-decoration: none;
+  color: inherit;
+}
+
+.header-search-result-item:hover {
+  background-color: var(--color-background-hover);
+}
+
+.search-icon-wrapper {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 10px; /* مسافة على اليسار في RTL */
+  border-radius: 50%;
+  background-color: var(--color-primary-light-alpha);
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.search-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* أنماط حالة عدم وجود نتائج أو التحميل */
+.header-search-empty,
+.header-search-loading {
+  padding: 20px;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.header-search-loading .spinner {
+  /* أضف كود الدوار (Spinner) لـ CSS هنا إذا لم يكن موجوداً */
+}
+
+/* Highlight for matched search characters */
+.search-highlight {
+  font-weight: 600;
+  color: var(--color-accent, #ff9800);
+  background: rgba(255, 152, 0, 0.08);
+  padding: 0 2px;
+  border-radius: 3px;
+}
+
+/* Delete (X) button for recent searches */
+.delete-recent {
+  margin-left: 8px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted, #999);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  padding: 4px;
+  border-radius: 3px;
+}
+
+.delete-recent:hover {
+  color: var(--color-danger, #e53935);
+  background: rgba(229, 57, 53, 0.06);
+}

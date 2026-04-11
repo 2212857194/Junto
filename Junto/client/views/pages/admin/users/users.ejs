@@ -1,0 +1,26 @@
+<section class="admin-page users-page">
+  <h2>إدارة المستخدمين</h2>
+  <p>قائمة المستخدمين وإجراءات الإدارة.</p>
+
+  <div class="card">
+    <div class="card-actions">
+      <button id="refreshUsers" class="btn-primary">تحديث</button>
+    </div>
+
+    <!-- AdminEngine will render table into the global container, but keep local hooks if needed -->
+    <div id="dynamicTableContainer"></div>
+    <div id="paginationContainer" class="admin-pagination"></div>
+  </div>
+
+  <script>
+    // Connect local refresh button to AdminEngine if available
+    document.addEventListener("DOMContentLoaded", function () {
+      const btn = document.getElementById("refreshUsers");
+      if (btn && window.adminEngine) {
+        btn.addEventListener("click", function () {
+          window.adminEngine.refreshTable();
+        });
+      }
+    });
+  </script>
+</section>

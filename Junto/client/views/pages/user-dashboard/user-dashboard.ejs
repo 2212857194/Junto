@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title><%= title || 'Junto - User Dashboard' %></title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script src="/js/lib/socket.io.js"></script>
+    <script src="/js/lib/peerjs.min.js"></script>
+    <% if (process.env.NODE_ENV !== 'production') { %>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <% } else { %>
+    <!-- Tailwind CDN removed for production. Build Tailwind locally with PostCSS or Tailwind CLI per https://tailwindcss.com/docs/installation -->
+    <% } %>
+    <link rel="stylesheet" href="/css/components/shared/scrollbar.css" />
+    <link
+      rel="stylesheet"
+      href="/css/components/user-dashboard/dashboard-layout.css"
+    />
+
+    <link rel="icon" href="/assets/images/favicon.ico" type="image/x-icon" />
+    <link
+      rel="shortcut icon"
+      href="/assets/images/favicon.ico"
+      type="image/x-icon"
+    />
+  </head>
+  <body>
+    <!-- Mobile Hamburger Button -->
+    <button class="mobile-sidebar-toggle" id="mobile-sidebar-toggle" aria-label="Toggle sidebar">
+      <i class="fas fa-bars"></i>
+    </button>
+    
+    <!-- Sidebar Backdrop for Mobile -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    
+    <div class="dashboard-container" id="dashboard-container">
+      <div id="pin-button-wrapper" class="pin-button">
+        <button
+          id="pin-toggle"
+          class="sidebar-pin-toggle"
+          aria-label="Toggle Sidebar"
+        >
+          <i
+            id="pin-icon"
+            class="sidebar-pin-icon fa-solid fa-chevron-left"
+          ></i>
+        </button>
+      </div>
+
+      <%- include('../../partials/user-dashboard/sidebar', { currentPath:
+      currentPath }) %>
+
+      <div class="dashboard-main">
+        <div id="dashboard-content-wrapper">
+          <%- include('../../partials/user-dashboard/header') %>
+
+          <div
+            id="loading-spinner"
+            style="display: none; text-align: center; padding: 50px"
+          >
+            <i class="fas fa-spinner fa-spin fa-3x text-blue-500"></i>
+            <p class="mt-4 text-gray-600">Loading Content...</p>
+          </div>
+
+          <div id="dashboard-content">
+            <% const defaultComponentPath = './pages/index'; const componentPath
+            = locals.componentToInclude || defaultComponentPath; %> <%-
+            include(componentPath) %>
+          </div>
+        </div>
+      </div>
+
+      <%- include('../../partials/user-dashboard/floating-chat') %>
+    </div>
+    
+    <script>
+      // ============================================================
+      // Sidebar Toggle Logic (Fixed)
+      // ============================================================
+      document.addEventListener('DOMContentLoaded', function() {
+        const pinToggle = document.getElementById('pin-toggle');
+        const pinIcon = document.getElementById('pin-icon');
+        const dashboardContainer = document.getElementById('dashboard-container');
+        const sidebar = document.getElementById('sidebar');
+        const mobileToggle = document.getElementById('mobile-sidebar-toggle');
+        const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+        
+        // Load saved sidebar state
+        const savedSidebarState = localStorage.getItem('sidebar-pinned');
+        const isSidebarOpen = savedSidebarState === null ? true : savedSidebarState === 'true';
+        
+        // Initialize sidebar state
+        if (isSidebarOpen) {
+          dashboardContainer.classList.add('sidebar-is-open');
+          pinIcon.classList.remove('fa-chevron-right');
+          pinIcon.classList.add('fa-chevron-left');
+        } else {
+          dashboardContainer.classList.remove('sidebar-is-open');
+          pinIcon.classList.remove('fa-chevron-left');
+          pinIcon.classList.add('fa-chevron-right');
+        }
+        
+        // Desktop toggle button
+        if (pinToggle) {
+          pinToggle.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const isOpen = dashboardContainer.classList.contains('sidebar-is-open');
+            
+            if (isOpen) {
+              dashboardContainer.classList.remove('sidebar-is-open');
+              pinIcon.classList.remove('fa-chevron-left');
+              pinIcon.classList.add('fa-chevron-right');
+              localStorage.setItem('sidebar-pinned', 'false');
+            } else {
+              dashboardContainer.classList.add('sidebar-is-open');
+              pinIcon.classList.remove('fa-chevron-right');
+              pinIcon.classList.add('fa-chevron-left');
+              localStorage.setItem('sidebar-pinned', 'true');
+            }
+          });
+        }
+        
+        // Mobile hamburger menu
+        if (mobileToggle && sidebarBackdrop) {
+          mobileToggle.addEventListener('click', function() {
+            document.body.classList.add('sidebar-mobile-open');
+          });
+          
+          sidebarBackdrop.addEventListener('click', function() {
+            document.body.classList.remove('sidebar-mobile-open');
+          });
+          
+          // Close sidebar when clicking on a menu item on mobile
+          sidebar.addEventListener('click', function(e) {
+            if (window.innerWidth <= 768 && e.target.closest('.sidebar-menu-item')) {
+              setTimeout(() => {
+                document.body.classList.remove('sidebar-mobile-open');
+              }, 300);
+            }
+          });
+        }
+        
+        // Close mobile sidebar on resize if screen becomes larger
+        window.addEventListener('resize', function() {
+          if (window.innerWidth > 768) {
+            document.body.classList.remove('sidebar-mobile-open');
+          }
+        });
+        
+        // RTL support for pin button icon
+        function updatePinIconForRTL() {
+          const isRTL = document.documentElement.dir === 'rtl';
+          if (isRTL) {
+            const isOpen = dashboardContainer.classList.contains('sidebar-is-open');
+            if (isOpen) {
+              pinIcon.classList.remove('fa-chevron-left');
+              pinIcon.classList.add('fa-chevron-right');
+            } else {
+              pinIcon.classList.remove('fa-chevron-right');
+              pinIcon.classList.add('fa-chevron-left');
+            }
+          }
+        }
+        
+        // Initial RTL check
+        updatePinIconForRTL();
+        
+        // Watch for RTL changes
+        const observer = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.attributeName === 'dir') {
+              updatePinIconForRTL();
+            }
+          });
+        });
+        
+        observer.observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['dir']
+        });
+      });
+    </script>
+    
+    <script
+      type="module"
+      src="/js/modules/user-dashboard/user-dashboard.js"
+    ></script>
+    <script>
+      // Minimal SPA click-interceptor: delegate internal link clicks to PageManager via loadContent
+      document.addEventListener("click", (event) => {
+        const link = event.target.closest("a");
+        if (!link || !link.href) return;
+        const href = link.getAttribute("href");
+
+        // allow external / blank / fragment links through
+        if (
+          link.target === "_blank" ||
+          (href &&
+            href.startsWith("http") &&
+            !href.startsWith(window.location.origin)) ||
+          href.startsWith("#") ||
+          href.startsWith("javascript:")
+        ) {
+          return;
+        }
+
+        if (href && href.startsWith("/")) {
+          event.preventDefault();
+          if (window.loadContent) {
+            window.loadContent(href);
+          } else {
+            window.location.href = href;
+          }
+        }
+      });
+    </script>
+    <script type="module">
+      import LanguageManager from "/js/i18n/i18n.js";
+      import ThemeManager from "/js/modules/theme.js";
+
+      const languageManager = new LanguageManager();
+      const themeManager = new ThemeManager();
+
+      // Overwrite the default applyLanguage to include the special hero translation
+      const originalApplyLanguage =
+        languageManager.applyLanguage.bind(languageManager);
+      languageManager.applyLanguage = (lang) => {
+        originalApplyLanguage(lang);
+        // Call special logic only if the helper is defined on the page
+        if (typeof applyHeroTitleTranslation === "function") {
+          applyHeroTitleTranslation(lang); // Run special logic after standard data-i18n translation
+        }
+      };
+      window.languageManager = languageManager;
+      window.themeManager = themeManager;
+
+      // ========== معالجة أزرار الغرف السريعة ==========
+      document.addEventListener("DOMContentLoaded", function () {
+        const quickRoomBtn = document.querySelector(".quick-room-btn");
+
+        if (quickRoomBtn) {
+          quickRoomBtn.addEventListener("click", function () {
+            // الانتقال إلى صفحة الغرف السريعة
+            window.location.href = "/quick-room";
+          });
+        }
+
+        // زر Join Workspace (يمكنك تعديله حسب احتياجاتك)
+        const joinWorkspaceBtn = document.querySelector(
+          ".home-start-button:not(.quick-room-btn)"
+        );
+        if (joinWorkspaceBtn) {
+          joinWorkspaceBtn.addEventListener("click", function () {
+            // يمكنك إضافة منطق الانضمام إلى workspace هنا
+            window.location.href =
+              '<%= isAuthenticated ? "/workspace" : "/auth/login" %>';
+          });
+        }
+      });
+      if (themeManager && languageManager) {
+        // ------------------------------------
+        // 1. منطق تبديل الوضع الليلي/النهاري
+        // ------------------------------------
+        const themeToggleBtn = document.getElementById("test-theme-toggle");
+        const themeIcon = themeToggleBtn.querySelector("i");
+        const themeText = themeToggleBtn.querySelector(".theme-text");
+
+        // دالة لتحديث أيقونة وزر الوضع الليلي/النهاري
+        function updateThemeToggleUI(currentTheme) {
+          if (currentTheme === "dark") {
+            themeIcon.className = "fas fa-sun";
+            themeText.textContent =
+              languageManager.getTranslation("light_mode") || "Light Mode";
+          } else {
+            themeIcon.className = "fas fa-moon";
+            themeText.textContent =
+              languageManager.getTranslation("dark_mode") || "Dark Mode";
+          }
+        }
+
+        // تحديث الأزرار بناءً على الوضع الحالي عند تحميل الصفحة
+        updateThemeToggleUI(themeManager.currentTheme);
+
+        // إضافة مستمع لحدث الضغط على زر تبديل الوضع
+        themeToggleBtn.addEventListener("click", () => {
+          themeManager.toggleTheme();
+          // تحديث الأزرار بعد التبديل
+          updateThemeToggleUI(themeManager.currentTheme);
+          if (window.saveUserSetting)
+            window.saveUserSetting("theme", themeManager.currentTheme);
+        });
+
+        // إضافة مستمع لتحديث واجهة المستخدم عند تغيير اللغة
+        window.addEventListener("languageChanged", (event) => {
+          updateThemeToggleUI(themeManager.currentTheme);
+        });
+
+        // ------------------------------------
+        // 2. منطق تبديل اللغة
+        // ------------------------------------
+        const langBtns = document.querySelectorAll(".test-lang-btn");
+
+        // إضافة مستمع لحدث الضغط على أزرار اللغة
+        langBtns.forEach((button) => {
+          button.addEventListener("click", (event) => {
+            const newLang = event.currentTarget.getAttribute("data-lang");
+            languageManager.applyLanguage(newLang);
+            if (window.saveUserSetting)
+              window.saveUserSetting("language", newLang);
+            // لا نحتاج لتحديث الـ UI هنا، لأن LanguageManager يقوم بتحديث محتوى الصفحة
+            // بما في ذلك النصوص المعربة للأزرار.
+          });
+        });
+      } else {
+        console.error(
+          "ThemeManager or LanguageManager not found. Ensure they are correctly initialized."
+        );
+      }
+    </script>
+
+<script type="module" src="/js/modules/datetime.js"></script>
+    <div id="test-switcher-container" style="display: none;">
+      <div class="language-switcher-test">
+        <button class="test-lang-btn" data-lang="en">🇺🇸 English</button>
+        <button class="test-lang-btn" data-lang="ar">🇸🇦 العربية</button>
+      </div>
+      <div class="theme-switcher-test">
+        <button class="test-theme-btn" id="test-theme-toggle">
+          <i class="fas fa-moon"></i>
+          <span class="theme-text">Toggle Theme</span>
+        </button>
+      </div>
+    </div>
+
+    <style>
+      /* تنسيقات مكون الاختبار */
+      #test-switcher-container {
+        position: fixed;
+        top: 20px;
+        left: 20px; /* عكس وضع الأزرار الأصلية */
+        z-index: 10000; /* قيمة عالية لضمان الظهور فوق كل شيء */
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .language-switcher-test,
+      .theme-switcher-test {
+        display: flex;
+        gap: 10px;
+      }
+
+      .test-lang-btn,
+      .test-theme-btn {
+        background-color: #333;
+        color: white;
+        border: 1px solid #666;
+        border-radius: 8px;
+        padding: 8px 12px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .test-lang-btn:hover,
+      .test-theme-btn:hover {
+        background-color: #555;
+        border-color: #999;
+      }
+
+      .test-lang-btn[data-lang="ar"] {
+        font-family: "Tajawal", sans-serif; /* لضمان ظهور النص العربي بشكل صحيح */
+      }
+      
+      /* Mobile adjustments for test switcher */
+      @media (max-width: 768px) {
+        #test-switcher-container {
+          top: 70px;
+          left: 10px;
+          flex-direction: row;
+        }
+        
+        .language-switcher-test,
+        .theme-switcher-test {
+          flex-direction: column;
+        }
+        
+        .test-lang-btn,
+        .test-theme-btn {
+          padding: 6px 10px;
+          font-size: 12px;
+        }
+        
+        .test-theme-btn .theme-text {
+          display: none;
+        }
+      }
+    </style>
+  </body>
+</html>

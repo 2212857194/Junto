@@ -1,0 +1,405 @@
+@import url("./dashboard-layout.css");
+
+/* settings.css - تصميم صفحة الإعدادات */
+
+.settings-page {
+  width: 100%;
+  padding: var(--spacing-md);
+  background-color: var(--color-background);
+  min-height: 100vh;
+}
+
+@media (min-width: 768px) {
+  .settings-page {
+    padding: var(--spacing-xl);
+  }
+}
+
+/* العنوان الرئيسي */
+.settings-title {
+  font-size: var(--font-size-3xl);
+  font-weight: 700;
+  margin-bottom: var(--spacing-xl);
+  color: var(--color-text-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.settings-title i {
+  color: var(--color-primary);
+}
+
+/* الحاوية الرئيسية */
+.settings-container {
+  background-color: var(--color-surface);
+  padding: var(--spacing-xl);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--color-border);
+}
+
+/* تنقل التبويبات */
+.tabs-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: var(--spacing-xl);
+  gap: var(--spacing-xs);
+}
+
+.tab-button {
+  flex: 1 1 auto;
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  transition: var(--transition-base);
+  border-bottom: 2px solid transparent;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  text-align: center;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .tab-button {
+    flex: none;
+  }
+}
+
+.tab-button:hover {
+  color: var(--color-text-primary);
+}
+
+.tab-button-active {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+}
+
+/* محتوى التبويب */
+.tab-content {
+  display: none;
+  animation: fadeIn var(--duration-normal) var(--ease-standard);
+}
+
+.tab-content.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* العناوين الفرعية */
+.tab-section-title {
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  margin-bottom: var(--spacing-lg);
+  padding-bottom: var(--spacing-xs);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.tab-section-title i {
+  color: var(--color-primary);
+}
+
+/* النماذج */
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+}
+
+/* مجموعات الإدخال */
+.input-group {
+  margin-bottom: var(--spacing-lg);
+}
+
+.input-label {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  margin-bottom: var(--spacing-xs);
+  color: var(--color-text-secondary);
+}
+
+/* حقول الإدخال والإختيار */
+.settings-input,
+.settings-select {
+  width: 100%;
+  background-color: var(--color-background);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  font-size: var(--font-size-base);
+  font-family: inherit;
+  transition: var(--transition-base);
+  outline: none;
+}
+
+.settings-input:focus,
+.settings-select:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+  outline: none;
+}
+
+/* التبديلات (Checkboxes) */
+.toggle-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-sm) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.toggle-group:last-child {
+  border-bottom: none;
+}
+
+.toggle-label {
+  color: var(--color-text-primary);
+  cursor: pointer;
+  font-size: var(--font-size-base);
+  flex: 1;
+}
+
+.toggle-checkbox {
+  width: var(--spacing-xl);
+  height: var(--spacing-xl);
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--color-border);
+  background-color: var(--color-background);
+  cursor: pointer;
+  appearance: none;
+  position: relative;
+  transition: var(--transition-base);
+  flex-shrink: 0;
+  margin-left: var(--spacing-md);
+}
+
+.toggle-checkbox:checked {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.toggle-checkbox:checked::after {
+  content: "✓";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--color-primary-foreground);
+  font-size: var(--font-size-sm);
+  font-weight: bold;
+}
+
+.toggle-checkbox:focus {
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+  outline: none;
+}
+
+/* الأزرار */
+.settings-button {
+  width: 100%;
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+  font-weight: 600;
+  padding: var(--spacing-md) var(--spacing-xl);
+  border-radius: var(--radius-lg);
+  border: none;
+  cursor: pointer;
+  transition: var(--transition-base);
+  font-size: var(--font-size-base);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-xl);
+  box-shadow: var(--shadow-md);
+}
+
+.settings-button:hover {
+  background-color: var(--color-primary-dark);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.settings-button:active {
+  transform: translateY(0);
+}
+
+.settings-button-secondary {
+  background-color: var(--color-blue);
+}
+
+.settings-button-secondary:hover {
+  background-color: var(--color-blue-dark);
+}
+
+/* قسم تغيير كلمة المرور */
+.password-section {
+  background-color: var(--color-background);
+  padding: var(--spacing-xl);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-inset-sm);
+  border: 1px solid var(--color-border);
+  margin-top: var(--spacing-xl);
+}
+
+/* قسم الأجهزة النشطة */
+.devices-section {
+  background-color: var(--color-background);
+  padding: var(--spacing-xl);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-inset-sm);
+  border: 1px solid var(--color-border);
+  margin-top: var(--spacing-xl);
+}
+
+.device-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-md) 0;
+  border-bottom: 1px solid var(--color-border-accent);
+}
+
+.device-item:last-child {
+  border-bottom: none;
+}
+
+.device-info {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.device-icon {
+  color: var(--color-primary);
+  font-size: var(--font-size-xl);
+}
+
+.device-details h4 {
+  color: var(--color-text-primary);
+  font-weight: 500;
+  margin-bottom: var(--spacing-xxs);
+  font-size: var(--font-size-base);
+}
+
+.device-details p {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.no-devices {
+  color: var(--color-text-secondary);
+  text-align: center;
+  padding: var(--spacing-xl);
+}
+
+/* دعم RTL */
+[dir="rtl"] .settings-title,
+[dir="rtl"] .tab-section-title,
+[dir="rtl"] .device-info {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .toggle-checkbox {
+  margin-left: 0;
+  margin-right: var(--spacing-md);
+}
+
+[dir="rtl"] .settings-button {
+  flex-direction: row-reverse;
+}
+
+/* دعم الحركة المحدودة */
+@media (prefers-reduced-motion: reduce) {
+  .tab-content,
+  .settings-button,
+  .toggle-checkbox {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* استجابة للشاشات الصغيرة جدا */
+@media (max-width: 480px) {
+  .settings-container {
+    padding: var(--spacing-md);
+  }
+
+  .tabs-navigation {
+    flex-direction: column;
+  }
+
+  .tab-button {
+    width: 100%;
+    text-align: center;
+  }
+
+  .device-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-sm);
+  }
+
+  .device-info {
+    width: 100%;
+  }
+}
+
+/* دعم وضع التباين العالي */
+.high-contrast .settings-input,
+.high-contrast .settings-select,
+.high-contrast .toggle-checkbox,
+.high-contrast .settings-button {
+  border-width: 2px;
+}
+
+.high-contrast .tab-button-active {
+  border-bottom-width: 3px;
+}
+
+/* أحجام الخطوط المتغيرة */
+.font-size-small {
+  font-size: var(--font-size-sm);
+}
+
+.font-size-medium {
+  font-size: var(--font-size-base);
+}
+
+.font-size-large {
+  font-size: var(--font-size-lg);
+}
+
+.font-size-small .settings-input,
+.font-size-small .settings-select,
+.font-size-small .toggle-label,
+.font-size-small .device-details p {
+  font-size: var(--font-size-sm);
+}
+
+.font-size-large .settings-input,
+.font-size-large .settings-select,
+.font-size-large .toggle-label,
+.font-size-large .device-details p {
+  font-size: var(--font-size-lg);
+}

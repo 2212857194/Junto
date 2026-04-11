@@ -1,12 +1,38 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="<%= htmlLang || currentLang || 'ar' %>" dir="<%= dir || 'rtl' %>">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title><%= title %></title>
+    <title>404 - page not found</title>
+    <link rel="stylesheet" href="/css/components/errors.css" />
   </head>
   <body>
-    <h1>404 - الصفحة غير موجودة</h1>
-    <a href="/">العودة للصفحة الرئيسية</a>
+    <div class="container">
+      <div class="error-code">404</div>
+      <div class="error-message" id="error-text" data-i18n="page_not_found">
+        Opps... page not found.
+      </div>
+      <div class="placeholder-image">
+        <img
+          style="width: 300px"
+          src="/assets/images/icons/errors/404.png"
+          alt="page not found"
+        />
+      </div>
+      <div class="controls">
+        <a href="/" class="btn theme-toggle" id="theme-toggle">
+          <span id="theme-text" data-i18n="back_to_home"
+            >Back to Home Page</span
+          >
+        </a>
+      </div>
+    </div>
+    <script type="module">
+      import LanguageManager from "../js/i18n/i18n.js";
+      import ThemeManager from "../js/modules/theme.js";
+
+      // Initialize managers
+      const languageManager = new LanguageManager();
+      const themeManager = new ThemeManager();
+    </script>
   </body>
 </html>

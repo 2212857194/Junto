@@ -1,25 +1,16 @@
-import jwt from "jsonwebtoken";
+// DEPRECATED: auth.js removed — use requireAuth from ./requireAuth.js instead.
+console.warn(
+  "[DEPRECATED] auth.js is deprecated and should be removed. Use requireAuth middleware instead."
+);
 
-const verifyToken = async (req, res, next) => {
-  const token = req.cookies.access_token;
-  if (!token) {
-    return res.redirect("/auth/login");
-  }
-
-  try {
-    const {
-      data: { user },
-    } = await req.supabase.auth.getUser(token);
-    if (!user) {
-      return res.redirect("/auth/login");
-    }
-
-    req.user = user;
-    next();
-  } catch (error) {
-    console.error("JWT verification error:", error);
-    res.redirect("/auth/login");
-  }
+const deprecated = (req, res, next) => {
+  console.error(
+    "[DEPRECATED] auth.js middleware used. Please update imports to use requireAuth."
+  );
+  return res
+    .status(500)
+    .json({ success: false, error: "Deprecated middleware used" });
 };
 
-export default verifyToken;
+export { deprecated as verifyToken, deprecated as ensureGuest };
+export default deprecated;

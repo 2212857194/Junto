@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Meeting Summary</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f6f7fb;
+        color: #222;
+        margin: 0;
+        padding: 20px;
+      }
+      .container {
+        max-width: 700px;
+        margin: 0 auto;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+        overflow: hidden;
+      }
+      .header {
+        background: linear-gradient(135deg, #2b7cff, #32c5ff);
+        padding: 18px 20px;
+        color: #fff;
+      }
+      .header h1 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .content {
+        padding: 18px 20px;
+      }
+      .summary {
+        background: #f8f9fb;
+        padding: 12px;
+        border-radius: 6px;
+        font-family: inherit;
+        white-space: pre-wrap;
+      }
+      .meta {
+        margin-top: 12px;
+        color: #666;
+        font-size: 13px;
+      }
+      .footer {
+        padding: 12px 20px;
+        background: #fafafa;
+        font-size: 12px;
+        color: #777;
+      }
+      a {
+        color: #2b7cff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>ملخص الاجتماع</h1>
+      </div>
+      <div class="content">
+        <div class="meta">
+          Room: <strong>%ROOM_TITLE%</strong>
+          <span style="margin-left: 12px">ID: %ROOM_ID%</span>
+        </div>
+        <h3 style="margin-top: 12px">الملخص</h3>
+        <div class="summary">%SUMMARY%</div>
+        <div style="margin-top: 12px">%RECORDING_LINK%</div>
+      </div>
+      <div class="footer">هذا البريد تم إرساله من نظام Junto</div>
+    </div>
+  </body>
+</html>

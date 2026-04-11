@@ -1,0 +1,41 @@
+<section class="admin-page">
+  <h2>التخزين</h2>
+  <p>عرض استخدام التخزين وإدارة الملفات.</p>
+
+  <div class="card">
+    <button id="refreshStorage" class="btn-primary">تحديث</button>
+    <div id="storageInfo"></div>
+  </div>
+
+  <script>
+    (function () {
+      async function loadStorage() {
+        try {
+          const res = await axios.get("/api/v1/admin/files/storage-usage", {
+            withCredentials: true,
+          });
+          const container = document.getElementById("storageInfo");
+          container.innerHTML = "";
+          if (res.data && res.data.success) {
+            const d = res.data.data || {};
+            container.innerHTML = `
+              <p>المساحة المستخدمة: ${d.used || 0} بايت</p>
+              <p>المساحة المتاحة: ${d.total || "غير معروف"}</p>
+            `;
+          } else {
+            container.innerHTML = "<p>خطأ في جلب بيانات التخزين</p>";
+          }
+        } catch (err) {
+          console.error("load storage error", err);
+          document.getElementById("storageInfo").innerHTML =
+            "<p>حدث خطأ أثناء الاتصال بالخادم</p>";
+        }
+      }
+
+      document
+        .getElementById("refreshStorage")
+        .addEventListener("click", loadStorage);
+      loadStorage();
+    })();
+  </script>
+</section>

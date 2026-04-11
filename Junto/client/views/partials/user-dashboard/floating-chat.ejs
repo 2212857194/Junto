@@ -1,0 +1,223 @@
+<!-- Floating Chatbot -->
+<style>
+  /* Strong visibility and RTL support for floating chatbot */
+  #chatbot-container{position:fixed;bottom:20px;right:20px;z-index:2147483647 !important;}
+  #chatbot-fab-button{z-index:2147483648 !important}
+  #chatbot-window{z-index:2147483647 !important;min-width:320px;max-width:420px;box-shadow:0 8px 24px rgba(0,0,0,0.35);backdrop-filter: blur(6px);}
+  #chatbot-backdrop{z-index:2147483646 !important;}
+  /* RTL adjustments */
+  .chatbot-rtl .chatbot-header-content{flex-direction:row-reverse}
+  .chatbot-rtl .chatbot-message-container{direction:rtl;text-align:right}
+  .chatbot-rtl .chatbot-message-avatar{margin-left:0;margin-right:8px}
+  .chatbot-rtl .chatbot-message-time{float:left}
+  /* User message styling */
+  .chatbot-message-container.user{display:flex;justify-content:flex-end;margin:8px}
+  .chatbot-message-container.user .chatbot-message-bubble{background:#e6f7ff;color:#000}
+  .chatbot-message-bubble{border-radius:12px;padding:8px 10px;max-width:78%;word-wrap:break-word}
+  /* Ensure input and send button are accessible */
+  .chatbot-input-wrapper{display:flex;gap:8px;align-items:center}
+  .chatbot-input{flex:1;resize:none;padding:8px;border-radius:8px;border:1px solid rgba(0,0,0,0.08)}
+  .chatbot-send-btn{flex:0 0 40px;height:40px;border-radius:8px}
+</style>
+<div id="chatbot-container">
+  <!-- FAB Button -->
+  <button
+    id="chatbot-fab-button"
+    class="chatbot-fab chatbot-pulse-ring"
+    aria-label="Open Chat"
+    title="Open Chat"
+    data-i18n="chatbot.open"
+  >
+    <i class="fas fa-comment-alt chatbot-fab-icon"></i>
+  </button>
+
+  <!-- Chat Window -->
+  <div
+    id="chatbot-window"
+    class="chatbot-window chatbot-glass-strong chatbot-hidden"
+    role="dialog"
+    aria-label="Chatbot Dialog"
+    aria-modal="true"
+    data-i18n-aria-label="chatbot.dialog"
+  >
+    <!-- Header -->
+    <div class="chatbot-header">
+      <div class="chatbot-header-content">
+        <div class="chatbot-avatar" aria-hidden="true">
+          <i class="fas fa-robot chatbot-avatar-icon"></i>
+        </div>
+        <div class="chatbot-header-text">
+          <h3 class="chatbot-title" id="chatbot-dialog-title" data-i18n="chatbot.title">
+            Junto Assistant
+          </h3>
+          <p class="chatbot-status" data-i18n="chatbot.status">Online</p>
+        </div>
+      </div>
+      <button
+        id="chatbot-close"
+        class="chatbot-close-btn"
+        aria-label="Close"
+        data-i18n="chatbot.close"
+      >
+        <i class="fas fa-times chatbot-close-icon"></i>
+      </button>
+    </div>
+
+    <!-- Messages Area -->
+    <div
+      id="chatbot-messages"
+      class="chatbot-messages"
+      role="log"
+      aria-live="polite"
+      aria-atomic="false"
+    >
+      <!-- Messages will be added here dynamically -->
+      <div class="chatbot-message-container">
+        <div class="chatbot-message-avatar chatbot-blue-bg" aria-hidden="true">
+          <i class="fas fa-robot chatbot-message-icon"></i>
+        </div>
+        <div class="chatbot-message-content">
+          <div class="chatbot-message-bubble chatbot-glass">
+            <p class="chatbot-message-text" data-i18n="chatbot.welcome_message">
+              Hello! I'm Junto AI Assistant. How can I help you today?
+            </p>
+          </div>
+          <p class="chatbot-message-time">
+            <%= new Date().toLocaleTimeString([], {hour: '2-digit',
+            minute:'2-digit'}) %>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="chatbot-input-container">
+      <div class="chatbot-input-wrapper chatbot-glass">
+        <textarea
+          id="chatbot-input"
+          class="chatbot-input"
+          data-i18n-placeholder="chatbot.placeholder"
+          rows="1"
+          aria-label="Type your message"
+          data-i18n-aria-label="chatbot.input_label"
+        ></textarea>
+        <button
+          id="chatbot-send"
+          class="chatbot-send-btn"
+          aria-label="Send"
+          data-i18n="chatbot.send"
+        >
+          <i class="fas fa-paper-plane chatbot-send-icon"></i>
+        </button>
+      </div>
+      <small class="chatbot-hint" data-i18n="chatbot.hint">Press Enter to send, Shift+Enter for new line</small>
+    </div>
+  </div>
+
+  <!-- Backdrop -->
+  <div id="chatbot-backdrop" class="chatbot-backdrop" aria-hidden="true"></div>
+</div>
+
+<script>
+  (function(){
+    // Ensure visibility and apply RTL when page language is Arabic
+    try{
+      const container = document.getElementById('chatbot-container');
+      const win = document.getElementById('chatbot-window');
+      const backdrop = document.getElementById('chatbot-backdrop');
+      if(container) container.style.zIndex = '2147483647';
+      if(win) win.style.zIndex = '2147483647';
+      if(backdrop) backdrop.style.zIndex = '2147483646';
+
+      // Determine language: prefer documentElement.lang, fallback to detecting Arabic chars
+      const pageLang = (document.documentElement.lang || '').toLowerCase();
+      const maybeArabic = pageLang.startsWith('ar');
+      if(maybeArabic){ win && win.setAttribute('dir','rtl'); win && win.classList.add('chatbot-rtl'); }
+      else{
+        // check welcome message content for Arabic characters
+        const welcome = document.querySelector('.chatbot-message-text');
+        if(welcome && /[\u0600-\u06FF]/.test(welcome.textContent || '')){
+          win && win.setAttribute('dir','rtl'); win && win.classList.add('chatbot-rtl');
+        }
+      }
+
+      // Wire send button: append local message and dispatch an event 'chatbot:send' with {text}
+      const sendBtn = document.getElementById('chatbot-send');
+      const input = document.getElementById('chatbot-input');
+      const messages = document.getElementById('chatbot-messages');
+      function scrollToBottom(){ if(messages) messages.scrollTop = messages.scrollHeight; }
+      function appendUserMessage(text){
+        if(!messages) return;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'chatbot-message-container user';
+        const inner = document.createElement('div');
+        inner.className = 'chatbot-message-content';
+        const bubble = document.createElement('div');
+        bubble.className = 'chatbot-message-bubble';
+        const p = document.createElement('p');
+        p.className = 'chatbot-message-text';
+        p.textContent = text;
+        bubble.appendChild(p);
+        inner.appendChild(bubble);
+        wrapper.appendChild(inner);
+        messages.appendChild(wrapper);
+        scrollToBottom();
+      }
+
+      if(sendBtn && input){
+        sendBtn.addEventListener('click', function(e){
+          const text = (input.value || '').trim();
+          if(!text) return;
+          appendUserMessage(text);
+          // clear input
+          input.value = '';
+          // dispatch event for existing chatbot handler to pick up and send to backend
+          window.dispatchEvent(new CustomEvent('chatbot:send', {detail:{text:text}}));
+        });
+        // Enter to send (shift+enter for newline)
+        input.addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendBtn.click(); } });
+      }
+
+      // Open / Close handlers for the chat window
+      const fab = document.getElementById('chatbot-fab-button');
+      const closeBtn = document.getElementById('chatbot-close');
+      function openChat(){
+        if(!win) return;
+        win.classList.remove('chatbot-hidden');
+        win.setAttribute('aria-hidden','false');
+        if(backdrop) {
+          backdrop.style.display = 'block';
+          backdrop.setAttribute('aria-hidden','false');
+        }
+        // focus input and scroll
+        setTimeout(()=>{ if(input) input.focus(); if(messages) scrollToBottom(); }, 50);
+      }
+      function closeChat(){
+        if(!win) return;
+        win.classList.add('chatbot-hidden');
+        win.setAttribute('aria-hidden','true');
+        if(backdrop) {
+          backdrop.style.display = '';
+          backdrop.setAttribute('aria-hidden','true');
+        }
+        if(fab) fab.focus();
+      }
+      if(fab) fab.addEventListener('click', function(){
+        // toggle
+        if(win && win.classList.contains('chatbot-hidden')) openChat();
+        else closeChat();
+      });
+      if(closeBtn) closeBtn.addEventListener('click', closeChat);
+      if(backdrop) backdrop.addEventListener('click', closeChat);
+      // close on Escape
+      document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeChat(); });
+    }catch(err){ console.error('chatbot init error', err); }
+  })();
+</script>
+<script type="module">
+  import LanguageManager from "../js/i18n/i18n.js";
+  import ThemeManager from "../js/modules/theme.js";
+
+  const languageManager = new LanguageManager();
+  const themeManager = new ThemeManager();
+</script>

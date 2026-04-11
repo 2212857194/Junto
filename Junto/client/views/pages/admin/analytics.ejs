@@ -1,0 +1,202 @@
+<section class="admin-page">
+  <h2>التحليلات</h2>
+  <p>ملخص عام وتصدير تقارير (CSV).</p>
+
+  <div class="card">
+    <button id="refreshSummary" class="btn-primary">تحديث الملخص</button>
+    <div id="summaryBox"></div>
+  </div>
+
+  <div class="card">
+    <h3>مخططات</h3>
+    <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap">
+      <div style="flex: 1; min-width: 240px">
+        <canvas id="summaryDonut" width="400" height="300"></canvas>
+      </div>
+      <div style="flex: 1; min-width: 300px">
+        <canvas id="summaryBar" width="600" height="300"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>تصدير التقارير</h3>
+    <label for="reportType">نوع التقرير</label>
+    <select id="reportType">
+      <option value="users">Users</option>
+      <option value="rooms">Rooms</option>
+      <option value="storage">Storage</option>
+    </select>
+    <input
+      id="workspaceExportId"
+      type="text"
+      placeholder="Workspace ID (لـ storage)"
+    />
+    <button id="exportBtn" class="btn-primary">تصدير</button>
+  </div>
+
+  <script>
+    (function () {
+      let donutChart = null;
+      let barChart = null;
+
+      function renderCharts(d) {
+        const labels = ["المستخدمين", "الغرف", "المساحات"];
+        const values = [
+          d.usersTotal || 0,
+          d.roomsTotal || 0,
+          d.workspaceCount || 0,
+        ];
+
+        const donutCtx = document
+          .getElementById("summaryDonut")
+          .getContext("2d");
+        const barCtx = document.getElementById("summaryBar").getContext("2d");
+
+        if (donutChart) donutChart.destroy();
+        if (barChart) barChart.destroy();
+
+        donutChart = new Chart(donutCtx, {
+          type: "doughnut",
+          data: {
+            labels,
+            datasets: [
+              {
+                data: values,
+                backgroundColor: ["#4e79a7", "#f28e2b", "#e15759"],
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { position: "bottom" } },
+          },
+        });
+
+        barChart = new Chart(barCtx, {
+          type: "bar",
+          data: {
+            labels,
+            datasets: [
+              {
+                label: "إجمالي",
+                data: values,
+                backgroundColor: "#4e79a7",
+              },
+            ],
+          },
+          options: { responsive: true, scales: { y: { beginAtZero: true } } },
+        });
+      }
+
+      async function loadSummary() {
+        try {
+          const res = await axios.get("/api/v1/admin/analytics/summary");
+          if (res.data && res.data.success) {
+            const d = res.data.data || {};
+            document.getElementById("summaryBox").innerHTML = `
+              <p>المستخدمين: ${d.usersTotal}</p>
+              <p>الغرف: ${d.roomsTotal}</p>
+              <p>المساحات: ${d.workspaceCount}</p>
+            `;
+            // render charts
+            if (typeof Chart !== "undefined") {
+              renderCharts(d);
+            }
+          }
+        } catch (err) {
+          console.error("load summary", err);
+        }
+      }
+
+      document
+        .getElementById("refreshSummary")
+        .addEventListener("click", loadSummary);
+
+      document
+        .getElementById("exportBtn")
+        .addEventListener("click", async () => {
+          const type = document.getElementById("reportType").value;
+          const workspace_id = document
+            .getElementById("workspaceExportId")
+            .value.trim();
+          const btn = document.getElementById("exportBtn");
+
+          if (type === "storage" && !workspace_id) {
+            return CustomAlert.showError(
+              "يرجى إدخال Workspace ID لتقرير التخزين",
+            );
+          }
+
+          btn.disabled = true;
+          btn.classList.add("loading");
+          const urlBase = `/api/v1/admin/analytics/export?type=${encodeURIComponent(
+            type,
+          )}`;
+          const url = workspace_id
+            ? `${urlBase}&workspace_id=${encodeURIComponent(workspace_id)}`
+            : urlBase;
+
+          try {
+            CustomAlert.showLoading("جاري تنزيل التقرير (0%)");
+            const res = await fetch(url, { credentials: "include" });
+            if (!res.ok) throw new Error("failed to download");
+
+            const contentDisposition =
+              res.headers.get("content-disposition") || "";
+            let filename = `report_${Date.now()}.csv`;
+            const m = /filename\*=UTF-8''([^;]+)/i.exec(contentDisposition);
+            if (m && m[1]) filename = decodeURIComponent(m[1]);
+            else {
+              const m2 = /filename="?([^";]+)"?/i.exec(contentDisposition);
+              if (m2 && m2[1]) filename = m2[1];
+            }
+
+            const reader = res.body.getReader();
+            const contentLength = res.headers.get("content-length");
+            const total = contentLength ? parseInt(contentLength, 10) : null;
+            const chunks = [];
+            let received = 0;
+
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              chunks.push(value);
+              received += value.length;
+              if (total) {
+                const pct = Math.floor((received / total) * 100);
+                CustomAlert.close();
+                CustomAlert.showLoading(`جاري تنزيل التقرير (${pct}%)`);
+              }
+            }
+
+            const blob = new Blob(chunks, {
+              type: res.headers.get("content-type") || "text/csv",
+            });
+            const objectUrl = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = objectUrl;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(objectUrl);
+
+            CustomAlert.close();
+            CustomAlert.showSuccess("تم تنزيل التقرير");
+          } catch (e) {
+            console.error("export error", e);
+            CustomAlert.close();
+            CustomAlert.showError("فشل تنزيل التقرير");
+          } finally {
+            btn.disabled = false;
+            btn.classList.remove("loading");
+          }
+        });
+
+      // initial load
+      loadSummary();
+    })();
+  </script>
+  <script src="/js/lib/chart.min.js"></script>
+</section>

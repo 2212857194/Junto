@@ -1,0 +1,121 @@
+<section class="admin-page">
+  <h2>التكاملات</h2>
+  <p>إدارة تكاملات التقويم ونظم الـ LMS.</p>
+
+  <div class="card">
+    <label for="calendarUserId">User ID (للتقويم)</label>
+    <input id="calendarUserId" type="text" placeholder="أدخل معرف المستخدم" />
+    <button id="loadCalendar" class="btn-primary">
+      تحميل تقويمات المستخدم
+    </button>
+  </div>
+
+  <div class="card" id="calendarList" style="display: none">
+    <h3>تقويمات</h3>
+    <ul id="calendarItems"></ul>
+  </div>
+
+  <div class="card">
+    <h3>LMS</h3>
+    <p>قائمة متكاملة من LMS (قراءة فقط، حذف ممكن).</p>
+    <button id="loadLms" class="btn-primary">تحميل LMS</button>
+    <ul id="lmsItems"></ul>
+  </div>
+
+  <script>
+    (function () {
+      async function loadCalendar(userId) {
+        try {
+          const res = await axios.get(
+            `/api/v1/admin/integrations?type=calendar&user_id=${encodeURIComponent(
+              userId
+            )}`
+          );
+          const list = document.getElementById("calendarItems");
+          if (res.data && res.data.success) {
+            list.innerHTML = "";
+            (res.data.data || []).forEach((it) => {
+              const li = document.createElement("li");
+              li.textContent = `${it.provider} - ${
+                it.email || it.user_email || ""
+              } (${it.is_active ? "نشط" : "معطل"})`;
+              if (it.is_active) {
+                const btn = document.createElement("button");
+                btn.textContent = "تعطيل";
+                btn.className = "btn-secondary";
+                btn.addEventListener("click", async () => {
+                  btn.disabled = true;
+                  btn.classList.add("loading");
+                  try {
+                    await axios.post(
+                      `/api/v1/admin/integrations/calendar/${it.integration_id}/deactivate`
+                    );
+                    CustomAlert.showSuccess("تم تعطيل التكامل");
+                    loadCalendar(userId);
+                  } catch (e) {
+                    console.error("deactivate error", e);
+                    CustomAlert.showError("فشل تعطيل التكامل");
+                  } finally {
+                    btn.disabled = false;
+                    btn.classList.remove("loading");
+                  }
+                });
+                li.appendChild(btn);
+              }
+              list.appendChild(li);
+            });
+            document.getElementById("calendarList").style.display = "";
+          } else {
+            list.innerHTML = "<li>لا نتائج</li>";
+          }
+        } catch (err) {
+          console.error("load calendar error", err);
+        }
+      }
+
+      document.getElementById("loadCalendar").addEventListener("click", () => {
+        const uid = document.getElementById("calendarUserId").value.trim();
+        if (!uid) return CustomAlert.showError("يرجى إدخال User ID");
+        loadCalendar(uid);
+      });
+
+      document.getElementById("loadLms").addEventListener("click", async () => {
+        try {
+          const res = await axios.get("/api/v1/admin/integrations?type=lms");
+          const list = document.getElementById("lmsItems");
+          list.innerHTML = "";
+          (res.data.data || []).forEach((it) => {
+            const li = document.createElement("li");
+            li.textContent = `${it.name || it.provider || "LMS"} - ${
+              it.endpoint || ""
+            }`;
+            const del = document.createElement("button");
+            del.textContent = "حذف";
+            del.className = "btn-danger";
+            del.addEventListener("click", async () => {
+              del.disabled = true;
+              del.classList.add("loading");
+              try {
+                await axios.delete(
+                  `/api/v1/admin/integrations/lms/${it.lms_id || it.id}`
+                );
+                CustomAlert.showSuccess("تم حذف التكامل");
+                document.getElementById("loadLms").click();
+              } catch (e) {
+                console.error("delete lms error", e);
+                CustomAlert.showError("فشل حذف التكامل");
+              } finally {
+                del.disabled = false;
+                del.classList.remove("loading");
+              }
+            });
+            li.appendChild(del);
+            list.appendChild(li);
+          });
+        } catch (err) {
+          console.error("load lms error", err);
+        }
+      });
+    })();
+  </script>
+</section>

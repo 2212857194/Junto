@@ -1,15 +1,16 @@
 <!DOCTYPE html>
-<html lang="<%= htmlLang || currentLang || 'en' %>" dir="<%= dir || 'ltr' %>">
+<html lang="<%= htmlLang || currentLang || 'ar' %>" dir="<%= dir || 'rtl' %>">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title data-i18n="terms_of_service">Terms of Service - Junto</title>
     <link rel="stylesheet" href="/css/components/auth.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
   </head>
   <body>
-    <%- include('../../partials/language-switcher', { currentLang: currentLang
-    || 'en', htmlLang: htmlLang || currentLang || 'en', dir: dir || 'ltr' }) %>
-
     <div class="terms-of-service-container">
       <div class="terms-of-service-policy-card">
         <div class="terms-of-service-policy-header">
@@ -88,56 +89,20 @@
           </div>
         </div>
 
-        <a href="/auth/login" class="terms-of-service-back-link">
+        <a href="/" class="terms-of-service-back-link">
           <i class="fas fa-arrow-left"></i>
-          <span data-i18n="back_to_login">Back to Login</span>
+          <span data-i18n="back_to_home">Back to Home Page</span>
         </a>
       </div>
     </div>
 
     <script type="module">
-      import LanguageManager from "/js/modules/language.js";
-      import ThemeManager from "/js/modules/theme.js";
+      import LanguageManager from "../js/i18n/i18n.js";
+      import ThemeManager from "../js/modules/theme.js";
 
+      // Initialize managers
       const languageManager = new LanguageManager();
       const themeManager = new ThemeManager();
-
-      document.querySelectorAll(".lang-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const lang = btn.dataset.lang;
-          languageManager.applyLanguage(lang);
-        });
-      });
-
-      document.getElementById("themeToggle").addEventListener("click", () => {
-        themeManager.toggleTheme();
-        updateThemeIcon();
-      });
-
-      function updateThemeIcon() {
-        const icon = document.getElementById("themeIcon");
-        const isDark =
-          document.documentElement.getAttribute("data-theme") === "dark";
-        icon.className = isDark ? "fas fa-sun" : "fas fa-moon";
-      }
-
-      updateThemeIcon();
-    </script>
-    <script>
-      document.getElementById("current-date").textContent =
-        new Date().toLocaleDateString();
-
-      document.addEventListener("DOMContentLoaded", function () {
-        document.querySelectorAll(".lang-btn").forEach((btn) => {
-          btn.addEventListener("click", function (e) {
-            e.preventDefault();
-            const lang = this.dataset.lang;
-            const url = new URL(window.location.href);
-            url.searchParams.set("lang", lang);
-            window.location.href = url.toString();
-          });
-        });
-      });
     </script>
   </body>
 </html>

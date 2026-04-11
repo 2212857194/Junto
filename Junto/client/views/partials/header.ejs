@@ -1,0 +1,107 @@
+﻿<header id="home" class="home-header-container">
+  <div class="home-header-content">
+    <div class="home-header-inner">
+      <div class="home-site-logo-wrapper">
+        <div class="home-logo-icon-bg">
+          <img src="/assets/images/logo.png" alt="Junto Logo" />
+        </div>
+        <span class="home-logo-text">Junto</span>
+      </div>
+
+      <nav class="home-main-nav">
+        <!-- <a href="#home" class="home-nav-link" data-i18n="nav_home">Home</a>
+        <a href="#features" class="home-nav-link" data-i18n="nav_features"
+          >Features</a
+        >
+        <a href="#pricing" class="home-nav-link" data-i18n="nav_pricing"
+          >Pricing</a
+        >
+        <a
+          href="#integrations"
+          class="home-nav-link"
+          data-i18n="nav_integrations"
+          >Integrations</a
+        > -->
+      </nav>
+
+      <div class="home-auth-actions">
+        <% if (user) { %>
+        <!-- Authenticated user: show notifications and account/avatar -->
+        <div class="user-nav-items">
+          <div class="user-avatar">
+            <div class="avatar-circle">
+              <% if (profile.avatar_url) { %>
+              <img src="<%= profile.avatar_url %>" alt="avatar" />
+              <% } else if (user.email) { %>
+              <div class="avatar-initials">
+                <%= (user.email || '').charAt(0).toUpperCase() %>
+              </div>
+              <% } else { %>
+              <i class="fas fa-user-circle fa-2x"></i>
+              <% } %>
+            </div>
+            <div class="user-dropdown">
+              <a href="/profile" class="dropdown-item"
+                ><i class="fas fa-user"></i>
+                <span data-i18n="profile">Profile</span></a
+              >
+              <a href="/settings" class="dropdown-item"
+                ><i class="fas fa-cog"></i>
+                <span data-i18n="settings">Settings</span></a
+              >
+              <div class="dropdown-divider"></div>
+              <a href="/auth/logout" class="dropdown-item"
+                ><i class="fas fa-sign-out-alt"></i>
+                <span data-i18n="logout">Logout</span></a
+              >
+            </div>
+          </div>
+        </div>
+        <% } else { %>
+        <!-- Guest visitor: show login and sign up buttons -->
+        <div class="home-guest-buttons">
+          <a href="/auth/login" class="btn btn-secondary" data-i18n="login"
+            >Log in</a
+          >
+          <a href="/auth/register" class="btn btn-primary" data-i18n="sign_up"
+            >Sign Up</a
+          >
+        </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</header>
+<script>
+  window.APP_CONFIG = {
+    SUPABASE_URL: "<%= process.env.SUPABASE_URL %>",
+    SUPABASE_ANON_KEY: "<%= process.env.SUPABASE_ANON_KEY %>",
+  };
+  window.APP_SETTINGS = {
+    lang: "<%= appSettings && appSettings.lang ? appSettings.lang : 'ar' %>",
+    theme:
+      "<%= appSettings && appSettings.theme ? appSettings.theme : 'light' %>",
+    timezone:
+      "<%= appSettings && appSettings.timezone ? appSettings.timezone : 'Africa/Tripoli' %>",
+  };
+
+  // Ensure axios sends cookies for same-origin requests by default (works whether axios is loaded before or after this script)
+  (function () {
+    if (window.axios) {
+      try {
+        axios.defaults.withCredentials = true;
+      } catch (e) {}
+    } else {
+      const _t = setInterval(() => {
+        if (window.axios) {
+          try {
+            axios.defaults.withCredentials = true;
+          } catch (e) {}
+          clearInterval(_t);
+        }
+      }, 50);
+      setTimeout(() => clearInterval(_t), 5000);
+    }
+  })();
+</script>
+<!-- Language and Theme managers are initialized once in the main layout (e.g., user-dashboard.ejs) -->

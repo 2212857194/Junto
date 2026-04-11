@@ -1,0 +1,213 @@
+<%
+// 1. تعريف المتغيرات مرة واحدة فقط في بداية الملف
+// نستخدم "var" أو نكتفي بالتعيين لتجنب مشاكل إعادة التصريح في EJS
+var isAjax = !!locals.isAjaxRequest;
+var isChatIdPresent = (typeof chatId !== 'undefined' && chatId);
+// نحدد ما إذا كان الطلب هو "جزء" من المحادثة فقط (عند النقر على اسم شخص)
+var isConversationOnly = isAjax && isChatIdPresent;
+%>
+
+<link rel="stylesheet" href="/css/components/user-dashboard/chat.css" />
+<link rel="stylesheet" href="/css/components/user-dashboard/chat-ui-revamp.css" />
+<link rel="stylesheet" href="/css/components/user-dashboard/whatsapp-chat-style.css" />
+
+<% if (!isConversationOnly) { %>
+  <div class="chat-dashboard-container">
+    <aside class="chat-sidebar">
+      <div class="chat-sidebar-header">
+        <h3 data-i18n="chats">المحادثات</h3>
+        <input type="text" id="chat-search" placeholder="البحث..." />
+      </div>
+      <ul id="chat-list" class="chat-list">
+        <%- typeof serverChatListHtml !== 'undefined' ? serverChatListHtml : '' %>
+      </ul>
+    </aside>
+
+    <main class="chat-main-content" id="chat-main-content">
+      <% if (isChatIdPresent) { %>
+        <div class="workspace-chat-wrapper whatsapp-theme">
+            <div class="workspace-chat-container">
+                <div class="chat-messages-container" id="chat-messages">
+                    <div class="whatsapp-bg-overlay"></div>
+                    <div class="messages-list" id="messages-list">
+                      <% 
+                        // server-side render messages into messages-list (old -> new placement)
+                        if (Array.isArray(messages) && messages.length) {
+                          messages = messages.slice().sort(function(a,b){
+                            var ta = new Date(a.created_at || a.createdAt || 0).getTime();
+                            var tb = new Date(b.created_at || b.createdAt || 0).getTime();
+                            return ta - tb;
+                          });
+                        }
+                      %>
+
+                      <% if (Array.isArray(messages) && messages.length) { %>
+                        <% messages.forEach(function(message) { %>
+                          <% 
+                            const senderId = message.sender_id || (message.sender && message.sender.user_id) || null;
+                            const isMe = String(senderId) === String((locals.user && locals.user.id) || '');
+                            const senderName = message.sender && (message.sender.full_name || message.sender.name) ? (message.sender.full_name || message.sender.name) : (isMe ? 'أنت' : 'مستخدم');
+                            const avatar = (message.sender && message.sender.avatar_url) || (chatInfo && chatInfo.avatar) || '/assets/images/avatars/default.svg';
+                            const text = message.message_text || message.content || '';
+                            const time = message.created_at ? new Date(message.created_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : '';
+                            const msgId = message.message_id || message.id || '';
+                            const clientId = message.client_id || '';
+                          %>
+                          <div class="message-item <%= isMe ? 'sent' : 'received' %>" data-message-id="<%= msgId %>" data-sender-id="<%= senderId %>">
+                            <img class="message-avatar" src="<%= avatar %>" alt="<%= senderName %>">
+                            <div class="message-bubble">
+                              <div class="message-text"><%= text %></div>
+                              <div class="message-time"><%= time %></div>
+                            </div>
+                          </div>
+                        <% }); %>
+                      <% } else { %>
+                        <div class="chat-empty-state">
+                          <p>لا توجد رسائل بعد.</p>
+                        </div>
+                      <% } %>
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <div id="reply-preview" class="reply-preview hidden"></div>
+                    <div class="whatsapp-input-bar">
+                        <div class="input-card">
+                            <button class="icon-btn" id="emoji-btn"><i class="far fa-smile"></i></button>
+                            <textarea id="chat-input" placeholder="مراسلة" rows="1"></textarea>
+                            <button class="icon-btn" id="chat-attach-btn"><i class="fas fa-paperclip"></i></button>
+                        </div>
+                        <button class="send-btn-circle" id="chat-send-btn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- keep original hidden file input for backward compatibility with existing listeners -->
+        <input id="file-input" type="file" multiple hidden />
+        <input type="file" id="file-upload-input" multiple style="display: none;" />
+      <% } else { %>
+        <div class="workspace-chat-wrapper whatsapp-theme">
+            <div class="workspace-chat-container">
+                <div class="chat-messages-container" id="chat-messages">
+                    <div class="whatsapp-bg-overlay"></div>
+                    <div class="messages-list" id="messages-list">
+                      <% if (Array.isArray(messages) && messages.length) { %>
+                        <% messages.forEach(function(message) { %>
+                          <% 
+                            const senderId = message.sender_id || (message.sender && message.sender.user_id) || null;
+                            const isMe = String(senderId) === String((locals.user && locals.user.id) || '');
+                            const senderName = message.sender && (message.sender.full_name || message.sender.name) ? (message.sender.full_name || message.sender.name) : (isMe ? 'أنت' : 'مستخدم');
+                            const avatar = (message.sender && message.sender.avatar_url) || (chatInfo && chatInfo.avatar) || '/assets/images/avatars/default.svg';
+                            const text = message.message_text || message.content || '';
+                            const time = message.created_at ? new Date(message.created_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : '';
+                          %>
+                          <div class="message-item <%= isMe ? 'sent' : 'received' %>" data-message-id="<%= message.message_id || message.id %>" data-sender-id="<%= senderId %>">
+                            <img class="message-avatar" src="<%= avatar %>" alt="<%= senderName %>">
+                            <div class="message-bubble">
+                              <div class="message-text"><%= text %></div>
+                              <div class="message-time"><%= time %></div>
+                            </div>
+                          </div>
+                        <% }); %>
+                      <% } else { %>
+                        <div class="chat-empty-state">
+                          <p>لا توجد رسائل بعد.</p>
+                        </div>
+                      <% } %>
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <div id="reply-preview" class="reply-preview hidden"></div>
+                    <div class="whatsapp-input-bar">
+                        <div class="input-card">
+                            <button class="icon-btn" id="emoji-btn"><i class="far fa-smile"></i></button>
+                            <textarea id="chat-input" placeholder="مراسلة" rows="1"></textarea>
+                            <button class="icon-btn" id="chat-attach-btn"><i class="fas fa-paperclip"></i></button>
+                        </div>
+                        <button class="send-btn-circle" id="chat-send-btn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <input id="file-input" type="file" multiple hidden />
+        <input type="file" id="file-upload-input" multiple style="display: none;" />
+      <% } %>
+    </main>
+  </div>
+<% } else { %>
+  <div class="chat-container-inner" 
+       data-chat-id="<%= chatId %>" 
+       data-chat-type="<%= typeof chatType !== 'undefined' ? chatType : 'dm' %>"
+       <% if (typeof chatInfo !== 'undefined' && chatInfo.otherUserId) { %> data-other-user-id="<%= chatInfo.otherUserId %>" <% } %>>
+
+    <!-- Messages wrapper (required by DirectChat) -->
+    <div class="chat-messages-container" id="chat-messages-wrapper">
+      <div id="chat-messages" class="chat-messages">
+        <% if (Array.isArray(messages) && messages.length) { %>
+          <% messages.forEach(function(message) { %>
+            <% 
+              const senderId = message.sender_id || (message.sender && message.sender.user_id) || null;
+              const isMe = String(senderId) === String((locals.user && locals.user.id) || '');
+              const senderName = message.sender && (message.sender.full_name || message.sender.name) ? (message.sender.full_name || message.sender.name) : (isMe ? 'أنت' : 'مستخدم');
+              const avatar = (message.sender && message.sender.avatar_url) || (chatInfo && chatInfo.avatar) || '/assets/images/avatars/default.svg';
+              const text = message.message_text || message.content || '';
+              const time = message.created_at ? new Date(message.created_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : '';
+            %>
+            <div class="chat-message <%= isMe ? 'my-message' : 'other-message' %>" data-message-id="<%= message.message_id || message.id %>" data-sender-id="<%= senderId %>">
+              <img class="message-avatar" src="<%= avatar %>" alt="<%= senderName %>">
+              <div class="message-content-wrapper">
+                <div class="message-header"><span class="message-sender"><%= senderName %></span></div>
+                <div class="message-body"><p><%= text %></p></div>
+                <div class="message-footer"><span class="message-time"><%= time %></span></div>
+              </div>
+            </div>
+          <% }); %>
+        <% } else { %>
+          <div class="chat-empty-state">
+            <p>لا توجد رسائل بعد.</p>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Composer -->
+    <div class="chat-composer">
+      <textarea id="message-input" class="chat-textarea" placeholder="اكتب رسالة..."></textarea>
+      <button id="send-button" class="btn btn-primary">إرسال</button>
+    </div>
+
+  </div>
+<% } %>
+
+<script id="chat-context" type="application/json">
+<%- JSON.stringify({
+  currentUserId: (locals.user && locals.user.id) ? locals.user.id : null,
+  currentUserName: locals.user
+    ? (locals.user.preferred_display_name || locals.user.full_name || locals.user.username || 'User')
+    : 'User',
+  chatId: typeof chatId !== 'undefined' ? chatId : null,
+  chatType: typeof chatType !== 'undefined' ? chatType : null,
+  workspaceId: typeof workspaceId !== 'undefined' ? workspaceId : null,
+}) %>
+</script>
+
+<script>
+  (function() {
+    try {
+      const el = document.getElementById('chat-context');
+      if (el) {
+        const ctx = JSON.parse(el.textContent || '{}');
+        window.CURRENT_USER_ID = ctx.currentUserId || window.CURRENT_USER_ID;
+        window.CURRENT_USER_NAME = ctx.currentUserName || 'User';
+        window.CHAT_ID = ctx.chatId || null;
+        window.CHAT_TYPE = ctx.chatType || null;
+        window.WORKSPACE_ID = ctx.workspaceId || null;
+      }
+    } catch (e) {
+      console.error("Error parsing chat context:", e);
+    }
+  })();
+</script>

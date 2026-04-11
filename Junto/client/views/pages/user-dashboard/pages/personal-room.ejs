@@ -1,0 +1,409 @@
+<link
+  rel="stylesheet"
+  href="/css/components/user-dashboard/personal-room.css"
+/>
+<div class="personal-room-container">
+  <!-- Room Header - مع زر Start والحالة في الأعلى -->
+  <div class="room-header">
+    <div class="header-content">
+      <div class="room-title-section">
+        <h1 class="room-title" data-i18n="personal_room_title">
+          Personal Room
+        </h1>
+        <p class="text-gray-600" data-i18n="personal_room_description">
+          Your permanent virtual room with a fixed link
+        </p>
+      </div>
+    </div>
+
+    <!-- زر Start والحالة في الأعلى يمين -->
+    <div class="start-section">
+      <a
+        href="#"
+        id="openPersonalRoomBtn"
+        class="btn-start-room"
+        target="_blank"
+      >
+        <i class="fas fa-video"></i> <span data-i18n="start">Start</span>
+      </a>
+
+      <div class="room-actions">
+        <div
+          class="room-link"
+          style="display: flex; gap: 8px; align-items: center; margin-top: 8px"
+        >
+          <input
+            type="text"
+            id="personalRoomLink"
+            class="form-control"
+            readonly
+            placeholder="Room link"
+            data-i18n-placeholder="room_link"
+          />
+          <button
+            id="copyRoomLinkBtn"
+            class="btn btn-secondary btn-sm"
+            data-i18n="copy"
+          >
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <script type="module">
+        // Keep the open button logic as a compatibility hook (module also updates href)
+        document.addEventListener("DOMContentLoaded", function () {
+          const openPersonalRoomBtn = document.getElementById(
+            "openPersonalRoomBtn",
+          );
+
+          if (openPersonalRoomBtn) {
+            openPersonalRoomBtn.addEventListener("click", async function (e) {
+              e.preventDefault();
+              try {
+                const response = await fetch("/api/v1/personal-room/data", {
+                  method: "GET",
+                  headers: {
+                    Accept: "application/json",
+                    "X-Requested-With": "XMLHttpRequest",
+                  },
+                  credentials: "include",
+                });
+
+                const ct = response.headers.get("content-type") || "";
+                if (!ct.includes("application/json")) {
+                  const text = await response.text();
+                  console.error(
+                    "openPersonalRoom fallback: expected JSON but received:",
+                    text,
+                  );
+                  alert(
+                    "فشل فتح الغرفة الشخصية. يرجى تسجيل الدخول أو إعادة المحاولة.",
+                  );
+                  return;
+                }
+
+                if (!response.ok) {
+                  const err = await response.json().catch(() => null);
+                  alert(err?.message || "فشل فتح الغرفة الشخصية");
+                  return;
+                }
+
+                const result = await response.json();
+                if (result.success && result.personalRoom) {
+                  const roomSlug = result.personalRoom.room_slug;
+                  window.open(`/room/${roomSlug}`, "_blank");
+                  return;
+                }
+
+                // Create personal room as a fallback
+                const createResponse = await fetch(
+                  "/api/v1/personal-room/create",
+                  {
+                    method: "POST",
+                    headers: {
+                      "Content-Type": "application/json",
+                      Accept: "application/json",
+                      "X-Requested-With": "XMLHttpRequest",
+                    },
+                    credentials: "include",
+                  },
+                );
+
+                const createCt =
+                  createResponse.headers.get("content-type") || "";
+                if (!createCt.includes("application/json")) {
+                  const t = await createResponse.text();
+                  console.error("create personal room returned non-json:", t);
+                  alert("فشل إنشاء الغرفة الشخصية");
+                  return;
+                }
+
+                const createResult = await createResponse.json();
+                if (createResult.success) {
+                  window.open(`/room/${createResult.roomSlug}`, "_blank");
+                } else {
+                  alert(
+                    createResult.message ||
+                      "فشل إنشاء الغرفة الشخصية. الرجاء المحاولة مرة أخرى.",
+                  );
+                }
+              } catch (err) {
+                console.error("Error opening personal room:", err);
+                alert("خطأ أثناء فتح الغرفة الشخصية");
+              }
+            });
+          }
+        });
+      </script>
+    </div>
+    <!-- end start-section -->
+
+    <div class="room-content">
+      <div class="room-main">
+        <div class="setting-item p-3 mb-4">
+          <div class="setting-info">
+            <label class="setting-label" data-i18n="password_protected"
+              >Password protected</label
+            >
+            <p class="setting-description" data-i18n="password_protected_desc">
+              Require a password to join this room.
+            </p>
+          </div>
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              id="passwordEnabledToggle"
+              data-setting="password_enabled"
+            />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div
+          class="form-group w-full mt-3"
+          id="passwordFieldGroup"
+          style="display: none"
+        >
+          <label for="roomPassword" data-i18n="new_password"
+            >New Password (Minimum 4 characters)</label
+          >
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="roomPassword"
+              class="form-control flex-1"
+              placeholder="New Password"
+              data-i18n-placeholder="enter_new_password"
+            />
+            <button
+              class="btn btn-primary"
+              id="savePasswordBtn"
+              data-i18n="save"
+            >
+              Save Password
+            </button>
+          </div>
+        </div>
+
+        <!-- Allow Guests -->
+        <div class="setting-item p-3 mb-4">
+          <div class="setting-info">
+            <label class="setting-label" data-i18n="allow_guests"
+              >Allow guests</label
+            >
+            <p class="setting-description" data-i18n="allow_guests_desc">
+              Allow non-registered users to join as guests.
+            </p>
+          </div>
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              id="allowGuestsToggle"
+              data-setting="allow_guests"
+            />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <!-- Chat enabled -->
+        <div class="setting-item p-3 mb-4">
+          <div class="setting-info">
+            <label class="setting-label" data-i18n="chat_enabled"
+              >Chat enabled</label
+            >
+            <p class="setting-description" data-i18n="chat_enabled_desc">
+              Enable in-meeting chat for participants.
+            </p>
+          </div>
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              id="chatEnabledToggle"
+              data-setting="chat_enabled"
+            />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <!-- Recording enabled -->
+        <div class="setting-item p-3 mb-4">
+          <div class="setting-info">
+            <label class="setting-label" data-i18n="recording_enabled"
+              >Recording enabled</label
+            >
+            <p class="setting-description" data-i18n="recording_enabled_desc">
+              Allow meeting recording for this room.
+            </p>
+          </div>
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              id="recordingEnabledToggle"
+              data-setting="recording_enabled"
+            />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <!-- Mute on join -->
+        <div class="setting-item p-3 mb-4">
+          <div class="setting-info">
+            <label class="setting-label" data-i18n="mute_on_join"
+              >Mute on join</label
+            >
+            <p class="setting-description" data-i18n="mute_on_join_desc">
+              If enabled, participants will be muted when they join.
+            </p>
+          </div>
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              id="muteOnJoinToggle"
+              data-setting="mute_on_join"
+            />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <!-- Hide video on join -->
+        <div class="setting-item p-3 mb-4">
+          <div class="setting-info">
+            <label class="setting-label" data-i18n="hide_video_on_join"
+              >Hide video on join</label
+            >
+            <p class="setting-description" data-i18n="hide_video_on_join_desc">
+              If enabled, participants' video will be off by default.
+            </p>
+          </div>
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              id="hideVideoOnJoinToggle"
+              data-setting="hide_video_on_join"
+            />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <!-- Entry Permissions -->
+        <div class="setting-item flex-col items-start p-3 mb-4">
+          <label class="setting-label w-full mb-2" data-i18n="entry_permissions"
+            >Entry Permissions</label
+          >
+          <div class="form-group w-full">
+            <select
+              id="entryPermissions"
+              class="form-control"
+              data-setting="permissions"
+            >
+              <option value="open" data-i18n="open">
+                Open (Entry without restrictions)
+              </option>
+              <option value="restricted" data-i18n="restricted">
+                Restricted (Invitees only)
+              </option>
+              <option value="manual_approval" data-i18n="manual_approval">
+                Manual Approval (Waiting Room)
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Enable Waiting Room -->
+        <div class="setting-item p-3 mb-4">
+          <div class="setting-info">
+            <label class="setting-label" data-i18n="enable_waiting_room"
+              >Enable Waiting Room</label
+            >
+            <p class="setting-description" data-i18n="enable_waiting_room_desc">
+              Places participants in a waiting room until you manually allow
+              them to enter.
+            </p>
+          </div>
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              id="waitingRoomToggle"
+              data-setting="waiting_room_enabled"
+            />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <!-- Default Audio -->
+        <div class="setting-item p-3 mb-4">
+          <div class="setting-info">
+            <label class="setting-label" data-i18n="default_audio"
+              >Default Audio</label
+            >
+            <p class="setting-description" data-i18n="default_audio_desc">
+              Enable/Disable audio for participants upon joining.
+            </p>
+          </div>
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              id="audioEnabledToggle"
+              data-setting="audio_enabled"
+            />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <!-- Default Video -->
+        <div class="setting-item p-3 mb-4">
+          <div class="setting-info">
+            <label class="setting-label" data-i18n="default_video"
+              >Default Video</label
+            >
+            <p class="setting-description" data-i18n="default_video_desc">
+              Enable/Disable video for participants upon joining.
+            </p>
+          </div>
+          <label class="toggle-switch">
+            <input
+              type="checkbox"
+              id="videoEnabledToggle"
+              data-setting="video_enabled"
+            />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- زر Copy Invitation -->
+    <div class="room-actions">
+      <button class="action-btn" id="copyInvitationBtn">
+        <i class="fas fa-envelope"></i>
+        <span data-i18n="copy_invitation">Copy Invitation Info</span>
+      </button>
+    </div>
+  </div>
+
+  <script src="/js/lib/socket.io.js"></script>
+  <script src="/js/lib/peerjs.min.js"></script>
+  <script
+    type="module"
+    src="/js/modules/user-dashboard/personal-room.js"
+  ></script>
+  <script type="module">
+    import { initializePersonalRoom } from "/js/modules/user-dashboard/personal-room.js";
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initializePersonalRoom);
+    } else {
+      initializePersonalRoom();
+    }
+  </script>
+
+  <script type="module">
+    import LanguageManager from "/js/i18n/i18n.js";
+    import ThemeManager from "/js/modules/theme.js";
+
+    // Initialize managers
+    const languageManager = new LanguageManager();
+    const themeManager = new ThemeManager();
+  </script>
+</div>

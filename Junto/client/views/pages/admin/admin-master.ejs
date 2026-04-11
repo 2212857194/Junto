@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title || 'لوحة التحكم' %> - <%= appName %></title>
+
+    <!-- CSS الأساسي -->
+    <link rel="stylesheet" href="/css/style.css" />
+    <!-- CSS خاص بلوحة التحكم: تصميم مخصص للوحة الأدمن -->
+    <link rel="stylesheet" href="/css/components/admin/dashboard-admin.css" />
+    
+    <link rel="stylesheet" href="/css/components/shared/scrollbar.css" />
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <!-- مكتبات JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2/dist/fuse.basic.min.js"></script>
+
+    <!-- Socket.IO -->
+    <script src="/js/lib/socket.io.js"></script>
+  </head>
+  <body class="admin-body">
+
+    <div class="admin-wrapper">
+      <!-- Sidebar الخاص بالأدمن -->
+      <aside class="admin-sidebar">
+        <div class="sidebar-header">
+          <h3><i class="fas fa-cogs"></i> لوحة التحكم</h3>
+          <button class="sidebar-toggle" id="sidebarToggle">
+            <i class="fas fa-bars"></i>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav">
+          <ul>
+            <li>
+              <a
+                href="/admin-dashboard"
+                class="nav-link <%= currentPage === 'dashboard' ? 'active' : '' %>"
+              >
+                <i class="fas fa-tachometer-alt"></i>
+                <span>لوحة التحكم</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="/admin/users"
+                class="nav-link <%= currentPage === 'users' ? 'active' : '' %>"
+              >
+                <i class="fas fa-users"></i>
+                <span>إدارة المستخدمين</span>
+                <span class="badge" id="usersCount">0</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="/admin/roles"
+                class="nav-link <%= currentPage === 'roles' ? 'active' : '' %>"
+              >
+                <i class="fas fa-user-tag"></i>
+                <span>الأدوار والصلاحيات</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="/admin/rooms"
+                class="nav-link <%= currentPage === 'rooms' ? 'active' : '' %>"
+              >
+                <i class="fas fa-comments"></i>
+                <span>إدارة الغرف</span>
+                <span class="badge" id="roomsCount">0</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="/admin/storage"
+                class="nav-link <%= currentPage === 'storage' ? 'active' : '' %>"
+              >
+                <i class="fas fa-database"></i>
+                <span>التخزين</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="/admin/settings"
+                class="nav-link <%= currentPage === 'settings' ? 'active' : '' %>"
+              >
+                <i class="fas fa-cog"></i>
+                <span>الإعدادات</span>
+              </a>
+            </li>
+            <li class="nav-divider"></li>
+            <li>
+              <a
+                href="/admin/activity"
+                class="nav-link <%= currentPage === 'activity' ? 'active' : '' %>"
+              >
+                <i class="fas fa-history"></i>
+                <span>سجل النشاط</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="/admin/workspaces"
+                class="nav-link <%= currentPage === 'workspaces' ? 'active' : '' %>"
+              >
+                <i class="fas fa-th-large"></i>
+                <span>مساحات العمل</span>
+              </a>
+            </li>
+            <!-- Integrations removed from sidebar per configuration -->
+            <li>
+              <a
+                href="/admin/analytics"
+                class="nav-link <%= currentPage === 'analytics' ? 'active' : '' %>"
+              >
+                <i class="fas fa-chart-bar"></i>
+                <span>التحليلات</span>
+              </a>
+            </li>
+          </ul>
+
+          <div class="sidebar-footer">
+            <div class="user-info">
+              <div class="user-avatar">
+                <i class="fas fa-user-shield"></i>
+              </div>
+              <div class="user-details">
+                <strong><%= adminUser?.name || 'مدير النظام' %></strong>
+                <small>مدير النظام</small>
+              </div>
+            </div>
+            <a href="/auth/logout" class="logout-btn">
+              <i class="fas fa-sign-out-alt"></i>
+            </a>
+          </div>
+        </nav>
+      </aside>
+
+      <!-- المحتوى الرئيسي -->
+      <main class="admin-main">
+        <!-- شريط التحكم -->
+        <div class="admin-control-bar" id="adminControlBar">
+          <div class="control-bar-left">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input
+                type="text"
+                id="adminSearch"
+                placeholder="بحث سريع..."
+                class="search-input"
+              />
+            </div>
+            <div class="filter-dropdown">
+              <select id="statusFilter" class="filter-select">
+                <option value="">جميع الحالات</option>
+                <option value="active">نشط</option>
+                <option value="inactive">غير نشط</option>
+                <option value="pending">قيد الانتظار</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="control-bar-right">
+            <div class="export-toolbox">
+              <button class="export-btn" id="exportBtn" title="تصدير البيانات">
+                <i class="fas fa-download"></i> تصدير
+              </button>
+              <div class="export-dropdown">
+                <a href="#" class="export-option" data-type="csv">
+                  <i class="fas fa-file-csv"></i> CSV
+                </a>
+                <a href="#" class="export-option" data-type="pdf">
+                  <i class="fas fa-file-pdf"></i> PDF
+                </a>
+                <a href="#" class="export-option" data-type="excel">
+                  <i class="fas fa-file-excel"></i> Excel
+                </a>
+              </div>
+            </div>
+
+            <button class="btn-primary" id="addNewBtn">
+              <i class="fas fa-plus"></i> إضافة جديد
+            </button>
+
+           
+          </div>
+        </div>
+
+        <!-- بطاقات الإحصائيات -->
+        <div class="stats-cards" id="statsCards">
+          <!-- سيتم ملؤها ديناميكياً -->
+        </div>
+
+        <!-- المحتوى الديناميكي -->
+        <div class="admin-content dashboard-content" id="adminContent">
+          <% /* Render the requested admin page template if provided. Guard includes so missing templates don't crash the whole page. */ %>
+          <% if (typeof adminPageTemplate === 'string' && adminPageTemplate.length) { %>
+            <% try { %>
+              <%- include(adminPageTemplate) %>
+            <% } catch (includeErr) { %>
+              <div class="admin-template-missing">
+                <strong>قالب غير موجود:</strong> <%= adminPageTemplate %>
+                <p>الرجاء التأكد من وجود الملف تحت مجلد <code>client/views/pages/admin</code>.</p>
+              </div>
+            <% } %>
+          <% } else { %>
+            <%- (typeof body !== 'undefined' ? body : '') %>
+          <% } %>
+
+          <% if (currentPage === 'roles') { %>
+            <% try { %>
+              <%- include('./users/_roles_modal.ejs') %>
+            <% } catch (err) { %>
+              <!-- roles modal missing: safe fallback -->
+            <% } %>
+          <% } %>
+        </div>
+
+        <!-- الجدول الديناميكي (سيتم إنشاؤه بواسطة JavaScript) -->
+        <div id="dynamicTableContainer"></div>
+      </main>
+    </div>
+
+    <!-- Modal ديناميكي -->
+    <div class="modal" id="adminModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 id="modalTitle"></h4>
+          <button class="close-modal" id="closeModal">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody">
+          <!-- سيتم ملؤه ديناميكياً -->
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" id="cancelBtn">إلغاء</button>
+          <button class="btn-primary" id="submitBtn">حفظ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script>
+      // إعدادات عامة
+      window.APP_CONFIG = {
+          baseUrl: '<%= baseUrl || "/" %>',
+          lang: '<%= lang || "ar" %>',
+          isAdmin: true,
+          socketEnabled: true,
+          adminId: '<%= adminUser?.id || "" %>'
+      };
+
+      // تكوين الصفحة الحالية (سيتم تعيينه في كل صفحة)
+      window.ADMIN_PAGE_CONFIG = <%- JSON.stringify(pageConfig || {}) %>;
+    </script>
+
+    <!-- Load admin modules (helpers first). Admin engine is imported later to control timing -->
+    <script type="module" src="/js/modules/admin/admin-export.js"></script>
+    <script type="module" src="/js/modules/admin/admin-stats.js"></script>
+    <script type="module" src="/js/modules/admin/admin-sidebar.js"></script>
+    <script src="/js/components/ui/custom-alert.js"></script>
+    <script
+      type="module"
+      src="/js/components/ui/toast-notifications.js"
+    ></script>
+    <script src="/js/i18n/admin/<%= lang || 'ar' %>.js"></script>
+    <!-- SocketManager: ensure a single socket owner for the app -->
+    <script type="module" src="/js/modules/socket/socket-manager.js"></script>
+
+    <script type="module">
+    // استيراد المحرك مباشرة لضمان التوقيت
+    import AdminEngine from "/js/modules/admin/admin-engine.js";
+
+    document.addEventListener("DOMContentLoaded", function () {
+        // نتحقق من وجود الإعدادات
+        if (window.ADMIN_PAGE_CONFIG) {
+            console.log("Starting Admin Engine manually...");
+            
+            // تشغيل المحرك
+            AdminEngine.init(window.ADMIN_PAGE_CONFIG);
+            
+            // إظهار المحتوى قسرياً في حال كان الـ CSS يخفيه
+            const mainContent = document.querySelector('.admin-main');
+            if (mainContent) {
+                mainContent.style.opacity = '1';
+                mainContent.style.visibility = 'visible';
+                mainContent.style.display = 'block';
+            }
+        } else {
+            console.error("ADMIN_PAGE_CONFIG not found!");
+        }
+    });
+</script>
+    <!-- Admin visibility guard: detect and restore accidental hiding/emptying -->
+    <script>
+      (function () {
+        try {
+          const el = document.querySelector(".admin-main");
+          if (!el) return;
+
+          const ensureVisible = () => {
+            try {
+              const cs = getComputedStyle(el);
+              const hidden =
+                cs.display === "none" ||
+                cs.visibility === "hidden" ||
+                Number(cs.opacity) === 0 ||
+                (el.style && /none|hidden|0/.test(el.style.display + el.style.visibility + el.style.opacity));
+
+              if (hidden) {
+                console.warn("[admin-guard] Restoring admin main visibility");
+                el.style.display = "block";
+                el.style.visibility = "visible";
+                el.style.opacity = "1";
+              }
+
+              // if content was emptied by client-side navigation, log it
+              if (!el.innerHTML || el.innerHTML.trim().length === 0) {
+                console.warn("[admin-guard] admin-main content is empty (possible client-side replace)");
+              }
+            } catch (e) {
+              /* ignore */
+            }
+          };
+
+          // run checks shortly after load and periodically for a short window
+          setTimeout(ensureVisible, 500);
+          setTimeout(ensureVisible, 1500);
+          setTimeout(ensureVisible, 4000);
+
+          const mo = new MutationObserver((mutations) => {
+            for (const m of mutations) {
+              if (m.type === "attributes" && (m.attributeName === "style" || m.attributeName === "class")) {
+                ensureVisible();
+              }
+              if (m.type === "childList") {
+                // log when children removed
+                if (!el.innerHTML || el.innerHTML.trim() === "") {
+                  console.warn("[admin-guard] Detected childList mutation that emptied admin-main:", m);
+                }
+              }
+            }
+          });
+
+          // mo.observe(el, { attributes: true, childList: true, subtree: false });
+          // NOTE: Observer disabled temporarily to avoid interfering with legitimate
+          // client-side rendering that may remove/add children during data updates.
+
+          // also observe body-level changes to catch scripts that replace large parts of DOM
+          // const bodyMo = new MutationObserver(() => ensureVisible());
+          // bodyMo.observe(document.body, { attributes: true, childList: true, subtree: true });
+
+          // expose for manual troubleshooting (disabled by default)
+          // window.__ADMIN_GUARD = { ensureVisible };
+        } catch (err) {
+          /* silent */
+        }
+      })();
+    </script>
+  </body>
+</html>

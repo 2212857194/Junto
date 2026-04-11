@@ -1,0 +1,122 @@
+/* الحاوية الرئيسية */
+.whatsapp-theme {
+  background-color: #efeae2; /* لون خلفية واتساب التقليدي */
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* خلفية الرسائل (النقشة الشهيرة) */
+.chat-messages-container {
+  position: relative;
+  background-image: url("https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png");
+  background-repeat: repeat;
+  background-size: 400px;
+  flex-grow: 1;
+  overflow-y: auto;
+  padding: 20px 5%;
+}
+
+/* فقاعات الرسائل */
+.message-item {
+  max-width: 65%;
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  position: relative;
+  font-size: 14.5px;
+  line-height: 1.5;
+  box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.13);
+}
+
+/* رسالة المستخدم (المرسل) */
+.message-item.sent {
+  background-color: #dcf8c6; /* أخضر واتساب للرسائل المرسلة */
+  align-self: flex-end;
+  margin-right: 0;
+  margin-left: auto;
+  border-top-right-radius: 0;
+}
+
+/* رسالة الطرف الآخر (المستقبل) */
+.message-item.received {
+  background-color: #ffffff;
+  align-self: flex-start;
+  border-top-left-radius: 0;
+}
+
+/* شريط الإدخال السفلي */
+.chat-input-area {
+  background-color: #f0f2f5;
+  padding: 10px 15px;
+}
+
+.whatsapp-input-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.input-card {
+  background: white;
+  border-radius: 25px;
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  padding: 5px 12px;
+  min-height: 45px;
+}
+
+.input-card textarea {
+  flex-grow: 1;
+  border: none;
+  outline: none;
+  padding: 8px;
+  resize: none;
+  max-height: 150px;
+  font-size: 15px;
+  background: transparent;
+}
+
+.icon-btn {
+  background: none;
+  border: none;
+  color: #54656f;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 5px;
+}
+
+/* زر الإرسال الدائري الأخضر */
+.send-btn-circle {
+  background-color: #00a884;
+  color: white;
+  border: none;
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
+.send-btn-circle:hover {
+  background-color: #008f72;
+}
+
+/* تعديل اتجاه المحاذاة للغة العربية */
+[dir="rtl"] .message-item.sent {
+  margin-left: 0;
+  margin-right: auto;
+  border-top-left-radius: 0;
+  border-top-right-radius: 8px;
+}
+
+[dir="rtl"] .message-item.received {
+  border-top-right-radius: 0;
+  border-top-left-radius: 8px;
+}

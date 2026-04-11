@@ -1,0 +1,214 @@
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title data-i18n="meeting_room_page_title">Meeting Room</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <!-- Load Roboto + Material Icons to match Google Meet visual identity -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/icon?family=Material+Icons"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/components/meeting/room.css" />
+    <!-- Icons: Font Awesome (used for control bar icons) -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+      referrerpolicy="no-referrer"
+    />
+    <link rel="icon" href="/assets/images/favicon.ico" type="image/x-icon" />
+    <link
+      rel="shortcut icon"
+      href="/assets/images/favicon.ico"
+      type="image/x-icon"
+    />
+  </head>
+  <body>
+    <div
+      id="app"
+      class="meeting-room"
+      data-room-id="<%= typeof room !== 'undefined' ? room.room_id : '' %>"
+    >
+      <main class="stage" id="video-stage" aria-live="polite">
+        <div id="primary-content" class="primary-content">
+          <div class="primary-placeholder">Waiting for content</div>
+        </div>
+        <div id="tiles" class="tiles" role="list"></div>
+      </main>
+
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <h3 id="room-title">
+            <%= typeof room !== 'undefined' ? room.title || 'Meeting' :
+            'Meeting' %>
+          </h3>
+        </div>
+        <div id="panel-container" class="panel-container"></div>
+      </aside>
+
+      <div class="control-bar" id="control-bar" role="toolbar">
+        <div class="controls-left">
+          <button id="leave-btn" class="btn leave" title="Leave">
+            <span class="material-icons">call_end</span>
+          </button>
+          <div class="meeting-info" id="meeting-link"></div>
+        </div>
+
+        <div class="controls-center">
+          <button
+            id="mic-btn"
+            class="btn toggle"
+            data-media="audio"
+            title="Toggle Mic"
+          >
+            <span class="material-icons">mic</span>
+          </button>
+          <button
+            id="cam-btn"
+            class="btn toggle"
+            data-media="video"
+            title="Toggle Camera"
+          >
+            <span class="material-icons">videocam</span>
+          </button>
+          <button id="share-btn" class="btn" title="Share Screen">
+            <span class="material-icons">screen_share</span>
+          </button>
+          <button id="hand-btn" class="btn" title="Raise Hand">
+            <span class="material-icons">pan_tool</span>
+          </button>
+          <div class="ai-menu">
+            <button id="ai-btn" class="btn" title="AI Tools">
+              <span class="material-icons">auto_awesome</span>
+            </button>
+            <div id="ai-popup" class="ai-popup hidden">
+              <button id="transcribe-btn" class="btn">Transcription</button>
+              <button id="translate-btn" class="btn">Translation</button>
+              <button id="summary-btn" class="btn">Request Summary</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-right">
+          <button id="chat-btn" class="btn" title="Chat">
+            <span class="material-icons">chat</span>
+          </button>
+          <button id="participants-btn" class="btn" title="Participants">
+            <span class="material-icons">people</span>
+          </button>
+          <button id="notes-btn" class="btn" title="Notes">
+            <span class="material-icons">sticky_note_2</span>
+          </button>
+          <button id="layout-btn" class="btn" title="Layout">
+            <span class="material-icons">grid_view</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pre-Join Modal -->
+    <div id="prejoin-modal" class="prejoin-modal">
+      <div class="prejoin-card">
+        <h2>Before you join</h2>
+        <div class="prejoin-grid">
+          <div class="preview">
+            <video id="preview-video" autoplay playsinline muted></video>
+            <div id="preview-placeholder" class="preview-placeholder">
+              Video Preview
+            </div>
+          </div>
+          <div class="controls">
+            <div
+              id="prejoin-error"
+              class="error-message hidden"
+              style="color: #ffb4b4; margin-bottom: 8px"
+            ></div>
+            <label
+              >Camera
+              <select id="video-devices"></select>
+            </label>
+            <label
+              >Microphone
+              <select id="audio-devices"></select>
+            </label>
+            <label
+              >Speakers
+              <select id="output-devices"></select>
+            </label>
+            <div
+              id="room-error-banner"
+              class="hidden"
+              style="
+                background: #2b0b0b;
+                padding: 8px;
+                border-radius: 6px;
+                margin-bottom: 8px;
+                color: #ffdddd;
+              "
+            ></div>
+            <div class="audio-meter" id="audio-meter">
+              <div id="audio-level" class="audio-level"></div>
+            </div>
+            <div class="toggles">
+              <button id="pj-toggle-cam" class="btn">Camera</button>
+              <button id="pj-toggle-mic" class="btn">Mic</button>
+            </div>
+            <div class="prejoin-actions">
+              <button id="pj-join" class="btn primary" disabled>
+                Join now
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Layout menu (hidden) -->
+    <div
+      id="layout-menu"
+      class="hidden"
+      style="
+        position: fixed;
+        right: 24px;
+        bottom: 96px;
+        z-index: 2000;
+        background: var(--card);
+        padding: 8px;
+        border-radius: 8px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      "
+    >
+      <button class="btn" data-layout="grid">Grid</button>
+      <button class="btn" data-layout="speaker">Speaker</button>
+      <button class="btn" data-layout="focus">Focus</button>
+    </div>
+
+    <!-- Global stats panel -->
+    <div
+      id="stats-panel"
+      class="hidden"
+      style="
+        position: fixed;
+        right: 24px;
+        top: 96px;
+        z-index: 2000;
+        background: var(--panel);
+        padding: 10px;
+        border-radius: 8px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+        color: var(--muted);
+        min-width: 220px;
+      "
+    >
+      <h4 style="margin: 0 0 8px 0; color: var(--white)">Connection Stats</h4>
+      <div id="stats-content">No data</div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/modules/meeting/room-logic.js"></script>
+  </body>
+</html>

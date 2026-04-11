@@ -1,0 +1,209 @@
+<div class="workspace-dashboard-wrapper">
+  <!-- محتوى مساحة العمل -->
+  <div class="workspace-dashboard-content">
+    <div class="workspace-loading" id="workspace-loading">
+      <div class="spinner"></div>
+      <p data-i18n="workspace_loading_message">
+        جاري تحميل بيانات مساحة العمل...
+      </p>
+    </div>
+
+    <div
+      class="workspace-main-content"
+      id="workspace-main-content"
+      style="display: none"
+    >
+      <!-- رأس مساحة العمل -->
+      <header class="workspace-info-header">
+        <div class="workspace-avatar" id="workspace-avatar">
+          <span id="workspace-avatar-letter">W</span>
+        </div>
+        <div class="workspace-details">
+          <h2 id="workspace-name" data-i18n="workspace_default_name">
+            مساحة العمل
+          </h2>
+          <p
+            class="workspace-description"
+            id="workspace-description"
+            data-i18n="workspace_default_description"
+          >
+            وصف مساحة العمل
+          </p>
+          <div class="workspace-stats"></div>
+        </div>
+        <div class="workspace-actions"></div>
+      </header>
+
+      <!-- شريط التبويبات -->
+      <nav class="workspace-tabs">
+        <div class="tabs-container">
+          <button class="tab active" data-tab="home">
+            <i class="fa-solid fa-home"></i>
+            <span data-i18n="nav_home">الرئيسية</span>
+          </button>
+          <button class="tab" data-tab="chat">
+            <i class="fa-solid fa-comments"></i>
+            <span data-i18n="common.chat">المحادثات</span>
+          </button>
+          <button class="tab" data-tab="calendar">
+            <i class="fa-solid fa-calendar"></i>
+            <span data-i18n="calendar.calendar">التقويم</span>
+          </button>
+          <button class="tab" data-tab="files">
+            <i class="fa-solid fa-folder"></i>
+            <span data-i18n="recent_files">الملفات</span>
+          </button>
+          <button class="tab" data-tab="statistics">
+            <i class="fa-solid fa-chart-bar"></i>
+            <span data-i18n="common.statistics">التقارير</span>
+          </button>
+          <button class="tab" data-tab="settings">
+            <i class="fa-solid fa-cog"></i>
+            <span data-i18n="settings">الإعدادات</span>
+          </button>
+        </div>
+
+        <button class="scroll-tab-btn scroll-left" aria-label="Scroll left">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button class="scroll-tab-btn scroll-right" aria-label="Scroll right">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+
+        <!-- خط افتراضي تحت التبويبات -->
+        <div class="tabs-bottom-line"></div>
+      </nav>
+
+      <!-- محتوى التبويبات -->
+      <main class="workspace-content-area">
+        <div id="tab-content">
+          <!-- سيتم تحميل المحتوى الديناميكي هنا -->
+        </div>
+      </main>
+    </div>
+
+    <!-- رسالة خطأ -->
+    <div class="workspace-error" id="workspace-error" style="display: none">
+      <i class="fa-solid fa-exclamation-triangle"></i>
+      <h3 data-i18n="workspace_load_error_title">فشل في تحميل مساحة العمل</h3>
+      <p id="error-message" data-i18n="workspace_load_error_message">
+        حدث خطأ أثناء تحميل بيانات مساحة العمل
+      </p>
+      <button class="btn btn-primary" onclick="window.location.reload()">
+        <span data-i18n="retry">إعادة المحاولة</span>
+      </button>
+    </div>
+  </div>
+  <div id="workspace-calendar-container"></div>
+</div>
+
+<link
+  rel="stylesheet"
+  href="/css/components/workspace/workspace-dashboard.css"
+/>
+<link rel="stylesheet" href="/css/components/workspace/chat.css" />
+<link rel="stylesheet" href="/css/components/workspace/files.css" />
+<link rel="stylesheet" href="/css/components/workspace/workspace-tabs.css" />
+<link rel="stylesheet" href="/css/components/user-dashboard/calendar.css" />
+<link rel="stylesheet" href="/css/components/workspace/settings.css" />
+<link rel="stylesheet" href="/css/components/workspace/statistics.css" />
+
+<input type="hidden" id="user-id" value="<%= user?.id || '' %>" />
+
+<script>
+    const WORKSPACE_ID = "<%= workspaceId %>";
+    window.serverUser = <%- JSON.stringify(user || {}) %>;
+</script>
+<script src="/js/modules/calendar/calendar-core.js"></script>
+<script src="/js/modules/workspace/workspace-dashboard.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (typeof workspaceDashboard !== "undefined") {
+      workspaceDashboard.init(WORKSPACE_ID);
+    }
+
+    // **منطق التحكم بالتمرير والأزرار (Tab Scrolling Logic)**
+    const tabsContainer = document.querySelector(".tabs-container");
+    const tabsWrapper = document.querySelector(".workspace-tabs");
+    const scrollLeftBtn = document.querySelector(".scroll-left");
+    const scrollRightBtn = document.querySelector(".scroll-right");
+
+    // كمية التمرير بالبكسل
+    const SCROLL_AMOUNT = 200;
+
+    // دالة تحديث حالة الأزرار (Visible/Hidden)
+    function checkScrollState() {
+      if (!tabsContainer || !tabsWrapper) return;
+
+      const maxScroll = tabsContainer.scrollWidth - tabsContainer.clientWidth;
+      const currentScroll = tabsContainer.scrollLeft;
+
+      let scrollingState = "none";
+
+      // 5px buffer لمرونة الحساب
+      const canScrollLeft = currentScroll > 5;
+      const canScrollRight = currentScroll < maxScroll - 5;
+
+      if (canScrollLeft && canScrollRight) {
+        scrollingState = "both";
+      } else if (canScrollLeft) {
+        scrollingState = "left";
+      } else if (canScrollRight) {
+        scrollingState = "right";
+      }
+
+      // تحديث الخاصية التي يتحكم بها CSS
+      tabsWrapper.setAttribute("data-scrolling", scrollingState);
+    }
+
+    // دالة التمرير الفعلي
+    function scrollTabs(direction) {
+      const currentScroll = tabsContainer.scrollLeft;
+      const targetScroll =
+        direction === "left"
+          ? currentScroll - SCROLL_AMOUNT
+          : currentScroll + SCROLL_AMOUNT;
+
+      tabsContainer.scrollTo({
+        left: targetScroll,
+        behavior: "smooth",
+      });
+      // لا نحتاج لاستدعاء checkScrollState هنا، لأن حدث 'scroll' سيفعله
+    }
+
+    // ربط الأحداث بالأزرار
+    if (scrollLeftBtn) {
+      scrollLeftBtn.addEventListener("click", () => scrollTabs("left"));
+    }
+    if (scrollRightBtn) {
+      scrollRightBtn.addEventListener("click", () => scrollTabs("right"));
+    }
+
+    // تحديث الحالة عند التحميل وتغيير الحجم
+    checkScrollState();
+    window.addEventListener("resize", checkScrollState);
+
+    // تحديث الحالة عند التمرير (يغطي التمرير اليدوي أو بالماوس)
+    tabsContainer.addEventListener("scroll", checkScrollState);
+
+    // عند التحميل، قم بالتمرير للتأكد من أن التبويب النشط ظاهر بالكامل
+    const activeTab = tabsContainer.querySelector(".tab.active");
+    if (activeTab) {
+      // تمرير التبويب النشط إلى العرض إذا كان خارج الإطار
+      activeTab.scrollIntoView({
+        behavior: "smooth",
+        inline: "center",
+      });
+    }
+
+    // استدعاء للتأكد من الحالة النهائية بعد التمرير الأولي
+    setTimeout(checkScrollState, 350);
+  });
+</script>
+<script type="module">
+  import LanguageManager from "../js/i18n/i18n.js";
+  import ThemeManager from "../js/modules/theme.js";
+
+  const languageManager = new LanguageManager();
+  const themeManager = new ThemeManager();
+</script>

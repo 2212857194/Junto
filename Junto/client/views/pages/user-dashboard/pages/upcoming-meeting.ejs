@@ -1,0 +1,21 @@
+<section class="user-meetings-page">
+  <div
+    id="meetings-loading"
+    style="display: block; text-align: center; padding: 20px"
+    data-i18n="loading_content"
+  >
+    Loading meetings...
+  </div>
+
+  <div class="meetings-section">
+    <h2 data-i18n="upcoming_meetings">Upcoming Meetings</h2>
+    <div id="upcoming-meetings-list"></div>
+  </div>
+</section>
+<script type="module">
+  import LanguageManager from "../js/i18n/i18n.js";
+  import ThemeManager from "../js/modules/theme.js";
+
+  const languageManager = new LanguageManager();
+  const themeManager = new ThemeManager();
+</script>

@@ -1,0 +1,138 @@
+<section class="admin-page">
+  <h2>سجل النشاط</h2>
+  <p>عرض سجلات النشاط والإجراءات الادارية.</p>
+  <div class="card">
+    <div
+      style="
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-bottom: 8px;
+      "
+    >
+      <select id="filterAction" style="min-width: 160px">
+        <option value="">كل أنواع الإجراءات</option>
+        <option value="admin_create_workspace">إنشاء مساحة</option>
+        <option value="admin_end_meeting">إنهاء اجتماع</option>
+        <option value="admin_delete_file">حذف ملف</option>
+        <option value="LOGIN">تسجيل دخول</option>
+      </select>
+
+      <select id="filterResource" style="min-width: 160px">
+        <option value="">كل الموارد</option>
+        <option value="workspace">Workspace</option>
+        <option value="room">Room</option>
+        <option value="workspace_file">File</option>
+        <option value="user">User</option>
+      </select>
+
+      <input id="filterUser" placeholder="User ID" />
+      <input id="filterStart" type="date" />
+      <input id="filterEnd" type="date" />
+      <input id="filterSearch" placeholder="بحث نصي" />
+      <button id="applyFilters" class="btn-primary">تطبيق</button>
+      <button id="clearFilters" class="btn-secondary">مسح</button>
+    </div>
+
+    <div id="activityContainer"></div>
+    <div id="activityPagination" style="margin-top: 8px"></div>
+  </div>
+
+  <script>
+    (function () {
+      let currentPage = 1;
+      const limit = 25;
+
+      async function loadLogs(page = 1) {
+        currentPage = page;
+        const params = new URLSearchParams();
+        params.set("page", page);
+        params.set("limit", limit);
+        const action = document.getElementById("filterAction").value;
+        const resource = document.getElementById("filterResource").value;
+        const user = document.getElementById("filterUser").value.trim();
+        const start = document.getElementById("filterStart").value;
+        const end = document.getElementById("filterEnd").value;
+        const search = document.getElementById("filterSearch").value.trim();
+        if (action) params.set("action_type", action);
+        if (resource) params.set("resource_type", resource);
+        if (user) params.set("user_id", user);
+        if (start && end) {
+          params.set("start_date", start);
+          params.set("end_date", end);
+        }
+        if (search) params.set("search_term", search);
+
+        const url = `/api/v1/admin/logs?${params.toString()}`;
+        const container = document.getElementById("activityContainer");
+        container.innerHTML = '<div class="card">جارٍ التحميل...</div>';
+        try {
+          const res = await axios.get(url, { withCredentials: true });
+          if (res.data && res.data.success) {
+            const logs = res.data.data || [];
+            if (!logs.length) {
+              container.innerHTML = '<div class="card">لا توجد سجلات</div>';
+              renderPagination(0);
+              return;
+            }
+            const table = document.createElement("table");
+            table.className = "admin-table small";
+            table.innerHTML = `<thead><tr><th>ID</th><th>الزمن</th><th>المستخدم</th><th>النوع</th><th>المورد</th><th>التفاصيل</th></tr></thead><tbody></tbody>`;
+            const tb = table.querySelector("tbody");
+            for (const l of logs) {
+              const tr = document.createElement("tr");
+              tr.innerHTML = `
+                <td>${l.log_id || ""}</td>
+                <td>${new Date(l.created_at).toLocaleString()}</td>
+                <td>${l.user_id || ""}</td>
+                <td>${l.action_type || ""}</td>
+                <td>${l.resource_type || ""} ${l.resource_id ? "(" + l.resource_id + ")" : ""}</td>
+                <td><pre style="white-space:pre-wrap">${l.action_details || ""}</pre></td>
+              `;
+              tb.appendChild(tr);
+            }
+            container.innerHTML = "";
+            container.appendChild(table);
+            renderPagination(logs.length);
+          } else {
+            container.innerHTML = '<div class="card">خطأ في جلب السجلات</div>';
+          }
+        } catch (e) {
+          console.error("load logs", e);
+          container.innerHTML = '<div class="card">خطأ في الاتصال</div>';
+        }
+      }
+
+      function renderPagination(received) {
+        const p = document.getElementById("activityPagination");
+        p.innerHTML = "";
+        const prev = document.createElement("button");
+        prev.textContent = "« السابق";
+        prev.disabled = currentPage <= 1;
+        prev.onclick = () => loadLogs(currentPage - 1);
+        const next = document.createElement("button");
+        next.textContent = "التالي »";
+        next.onclick = () => loadLogs(currentPage + 1);
+        p.appendChild(prev);
+        p.appendChild(document.createTextNode(" "));
+        p.appendChild(next);
+      }
+
+      document
+        .getElementById("applyFilters")
+        .addEventListener("click", () => loadLogs(1));
+      document.getElementById("clearFilters").addEventListener("click", () => {
+        document.getElementById("filterAction").value = "";
+        document.getElementById("filterResource").value = "";
+        document.getElementById("filterUser").value = "";
+        document.getElementById("filterStart").value = "";
+        document.getElementById("filterEnd").value = "";
+        document.getElementById("filterSearch").value = "";
+        loadLogs(1);
+      });
+
+      loadLogs(1);
+    })();
+  </script>
+</section>

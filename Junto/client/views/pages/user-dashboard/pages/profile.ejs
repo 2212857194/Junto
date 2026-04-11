@@ -1,0 +1,427 @@
+<link rel="stylesheet" href="/css/components/user-dashboard/profile.css" />
+<style>
+  .user-profile-avatar-container {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .user-profile-avatar-modal {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    min-width: 250px;
+    display: none;
+  }
+
+  .user-profile-avatar-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 15px;
+  }
+
+  .avatar-option {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+  }
+
+  .avatar-option:hover {
+    border-color: #3b82f6;
+    transform: scale(1.1);
+  }
+
+  .avatar-upload-btn {
+    width: 100%;
+    padding: 10px;
+    background: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .avatar-upload-btn:hover {
+    background: #2563eb;
+  }
+
+  .user-profile-avatar-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .user-profile-avatar-container:hover .user-profile-avatar-overlay {
+    opacity: 1;
+  }
+
+  .user-profile-avatar-overlay i {
+    color: white;
+    font-size: 20px;
+  }
+  .user-profile-avatar-modal {
+    position: absolute !important;
+    top: 100% !important;
+    left: 0 !important;
+    background: white !important;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 8px !important;
+    padding: 15px !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+    z-index: 1000 !important;
+    min-width: 250px !important;
+    display: none !important;
+  }
+
+  .user-profile-avatar-modal.show {
+    display: block !important;
+  }
+
+  .user-profile-avatar-container {
+    cursor: pointer !important;
+    position: relative !important;
+  }
+</style>
+<div class="user-profile-main">
+  <div class="user-profile-container">
+    <!-- Banner -->
+    <div class="user-profile-banner">
+      <img
+        src="/assets/images/backgrounds/hero-bg.jpg"
+        alt="Profile banner"
+        class="user-profile-banner-image"
+        data-i18n="[alt]profile_banner_alt"
+      />
+      <button class="user-profile-upload-cover-btn" data-i18n="upload_cover_btn">
+        <i class="fas fa-camera"></i> Upload Cover
+      </button>
+    </div>
+
+    <!-- Profile Info -->
+    <div class="user-profile-info">
+      <!-- Profile Header -->
+      <div class="user-profile-header">
+        <!-- Avatar with Status -->
+        <div class="user-profile-avatar-wrapper">
+          <div class="user-profile-avatar-container">
+            <img
+              src="<%= profile.avatar_url || '/assets/images/avatars/default.svg' %>"
+              alt="<%= profile.full_name || 'User' %>"
+              class="user-profile-avatar"
+              data-i18n="[alt]profile_avatar_alt"
+            />
+            <!-- Camera Icon for Change Avatar -->
+            <div class="user-profile-avatar-overlay">
+              <i class="fas fa-camera"></i>
+            </div>
+            <!-- Avatar Selection Modal (Hidden by default) -->
+            <div class="user-profile-avatar-modal">
+              <div class="user-profile-avatar-grid">
+                <img
+                  src="https://api.dicebear.com/7.x/avataaars/svg?seed=John"
+                  alt="Avatar 1"
+                  class="avatar-option"
+                  data-i18n="[alt]avatar_1_alt"
+                />
+                <img
+                  src="https://api.dicebear.com/7.x/avataaars/svg?seed=Jane"
+                  alt="Avatar 2"
+                  class="avatar-option"
+                  data-i18n="[alt]avatar_2_alt"
+                />
+                <img
+                  src="https://api.dicebear.com/7.x/avataaars/svg?seed=Mike"
+                  alt="Avatar 3"
+                  class="avatar-option"
+                  data-i18n="[alt]avatar_3_alt"
+                />
+                <img
+                  src="https://api.dicebear.com/7.x/avataaars/svg?seed=Sarah"
+                  alt="Avatar 4"
+                  class="avatar-option"
+                  data-i18n="[alt]avatar_4_alt"
+                />
+                <img
+                  src="https://api.dicebear.com/7.x/avataaars/svg?seed=David"
+                  alt="Avatar 5"
+                  class="avatar-option"
+                  data-i18n="[alt]avatar_5_alt"
+                />
+                <img
+                  src="https://api.dicebear.com/7.x/avataaars/svg?seed=Emma"
+                  alt="Avatar 6"
+                  class="avatar-option"
+                  data-i18n="[alt]avatar_6_alt"
+                />
+              </div>
+              <button class="avatar-upload-btn" data-i18n="upload_custom_avatar_btn">
+                <i class="fas fa-upload"></i> Upload Custom
+              </button>
+            </div>
+          </div>
+          <!-- Status Indicator -->
+          <% let statusClass = 'status-active'; if (profile.status === 'مشغول'
+          || profile.status === 'Busy') { statusClass = 'status-inactive'; }
+          else if (profile.status === 'غير متصل' || profile.status === 'Away') {
+          statusClass = 'status-no-share'; } %>
+          <span class="user-profile-status-indicator <%= statusClass %>"></span>
+        </div>
+
+        <!-- User Details -->
+        <div class="user-profile-details">
+          <h2 class="user-profile-name"><%= profile.full_name || 'User' %></h2>
+          <p class="user-profile-job-title">
+            <%= profile.job_title || 'Not specified' %>
+          </p>
+          <div class="user-profile-meta">
+            <% if (profile.location) { %>
+            <div class="user-profile-meta-item">
+              <i class="fas fa-map-marker-alt"></i>
+              <span><%= profile.location %></span>
+            </div>
+            <% } %> <% if (profile.web_profile_link) { %>
+            <div class="user-profile-meta-item">
+              <i class="fas fa-globe"></i>
+              <a href="<%= profile.web_profile_link %>" target="_blank"
+                ><%= profile.web_profile_link.replace(/^https?:\/\//, '') %></a
+              >
+            </div>
+            <% } %>
+          </div>
+          <div class="user-profile-stats">
+            <div class="stat-item">
+              <span class="stat-value"
+                ><%= profile.total_ratings_given || 0 %></span
+              >
+              <span class="stat-label" data-i18n="ratings_given_label">Ratings Given</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value"
+                ><%= profile.avg_rating_received || '0.00' %>/5.0</span
+              >
+              <span class="stat-label" data-i18n="avg_rating_label">Avg. Rating</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value"
+                ><%= profile.feedback_score || 100 %>/100</span
+              >
+              <span class="stat-label" data-i18n="feedback_score_label">Feedback Score</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Personal Info Section -->
+      <div class="user-profile-section">
+        <div class="section-header">
+          <h3 class="section-title" data-i18n="personal_info_title">Personal Info</h3>
+          <button class="section-edit-btn" data-section="personal-info" data-i18n="edit_button">
+            <i class="fas fa-pen"></i> Edit
+          </button>
+        </div>
+        <div class="section-content" id="personal-info-content">
+          <div class="info-row">
+            <div class="info-item">
+              <label data-i18n="full_name_label">Full Name</label>
+              <span class="info-value"
+                ><%= profile.full_name || 'Not provided' %></span
+              >
+            </div>
+            <div class="info-item">
+              <label data-i18n="email_label">Email</label>
+              <span class="info-value"
+                ><%= profile.email || 'Not available' %></span
+              >
+              <small class="info-note" data-i18n="email_note">Email cannot be changed</small>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-item">
+              <label data-i18n="phone_number_label">Phone Number</label>
+              <span class="info-value"
+                ><%= profile.phone_number || 'Not provided' %></span
+              >
+            </div>
+            <div class="info-item">
+              <label data-i18n="location_label">Location</label>
+              <span class="info-value"
+                ><%= profile.location || 'Not specified' %></span
+              >
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-item">
+              <label data-i18n="job_title_label">Job Title</label>
+              <span class="info-value"
+                ><%= profile.job_title || 'Not specified' %></span
+              >
+            </div>
+            <div class="info-item">
+              <label data-i18n="website_label">Website</label>
+              <span class="info-value"
+                ><%= profile.web_profile_link || 'Not provided' %></span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bio Section -->
+      <div class="user-profile-section">
+        <div class="section-header">
+          <h3 class="section-title" data-i18n="bio_title">Bio</h3>
+          <button class="section-edit-btn" data-section="bio" data-i18n="edit_button">
+            <i class="fas fa-pen"></i> Edit
+          </button>
+        </div>
+        <div class="section-content" id="bio-content">
+          <div class="bio-content-wrapper">
+            <p class="bio-text"><%= profile.bio || 'No bio added yet.' %></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Account Settings Section -->
+      <div class="user-profile-section">
+        <div class="section-header">
+          <h3 class="section-title" data-i18n="account_settings_title">Account Settings</h3>
+          <button class="section-edit-btn" data-section="account-settings" data-i18n="edit_button">
+            <i class="fas fa-pen"></i> Edit
+          </button>
+        </div>
+        <div class="section-content" id="account-settings-content">
+          <div class="info-row">
+            <div class="info-item">
+              <label data-i18n="preferred_display_name_label">Preferred Display Name</label>
+              <span class="info-value"
+                ><%= profile.preferred_display_name || profile.full_name ||
+                'User' %></span
+              >
+            </div>
+            <div class="info-item">
+              <label data-i18n="status_label">Status</label>
+              <span class="info-value"
+                ><%= profile.status_custom || profile.status || 'متاح' %></span
+              >
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-item">
+              <label data-i18n="privacy_setting_label">Privacy Setting</label>
+              <% let privacyDisplay = profile.privacy_setting || 'public';
+              privacyDisplay = privacyDisplay.charAt(0).toUpperCase() +
+              privacyDisplay.slice(1); %>
+              <span class="info-value"><%= privacyDisplay %></span>
+            </div>
+            <div class="info-item">
+              <label data-i18n="password_label">Password</label>
+              <span class="info-value">••••••••</span>
+              <button class="change-password-btn" data-i18n="change_password_btn">Change</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Account Information Section (Read-only) -->
+      <div class="user-profile-section readonly-section">
+        <div class="section-header">
+          <h3 class="section-title" data-i18n="account_information_title">Account Information</h3>
+        </div>
+        <div class="section-content">
+          <div class="info-row">
+            <div class="info-item">
+              <label data-i18n="user_type_label">User Type</label>
+              <% let userTypeDisplay = 'Registered User'; if (profile.user_type
+              === 'guest') { userTypeDisplay = 'Guest User'; } else if
+              (profile.user_type === 'registered') { userTypeDisplay =
+              'Registered User'; } %>
+              <span class="info-value"><%= userTypeDisplay %></span>
+            </div>
+            <div class="info-item">
+              <label data-i18n="user_role_label">User Role</label>
+              <% let userRoleDisplay = 'User'; if (profile.user_role ===
+              'admin') { userRoleDisplay = 'Administrator'; } else if
+              (profile.user_role === 'moderator') { userRoleDisplay =
+              'Moderator'; } else { userRoleDisplay = 'User'; } %>
+              <span class="info-value"><%= userRoleDisplay %></span>
+            </div>
+          </div>
+          <div class="info-row">
+            <div class="info-item">
+              <label data-i18n="account_created_label">Account Created</label>
+              <% const createdDate = new Date(profile.created_at); const
+              createdFormatted = createdDate.toLocaleDateString('en-US', { year:
+              'numeric', month: 'long', day: 'numeric' }); %>
+              <span class="info-value"><%= createdFormatted %></span>
+            </div>
+            <div class="info-item">
+              <label data-i18n="last_updated_label">Last Updated</label>
+              <% const updatedDate = new Date(profile.updated_at); const
+              updatedFormatted = updatedDate.toLocaleDateString('en-US', { year:
+              'numeric', month: 'long', day: 'numeric' }); %>
+              <span class="info-value"><%= updatedFormatted %></span>
+            </div>
+          </div>
+          <% if (profile.sso_provider) { %>
+          <div class="info-row">
+            <div class="info-item">
+              <label data-i18n="login_method_label">Login Method</label>
+              <span class="info-value">
+                <i class="fab fa-google"></i> Google
+              </span>
+            </div>
+            <div class="info-item">
+              <label data-i18n="personal_room_id_label">Personal Room ID</label>
+              <span class="info-value"
+                ><%= profile.personal_room_id || 'Not assigned' %></span
+              >
+            </div>
+          </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Device Management Section -->
+      <div class="user-profile-section">
+        <div class="section-header">
+          <h3 class="section-title" data-i18n="device_management_title">Device Management</h3>
+        </div>
+        <div class="section-content">
+          <button class="delete-account-btn" data-i18n="delete_account_btn">
+            <i class="fas fa-sign-out-alt"></i> Delete Account
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module">
+  import LanguageManager from "../js/i18n/i18n.js";
+  import ThemeManager from "../js/modules/theme.js";
+
+  const languageManager = new LanguageManager();
+  const themeManager = new ThemeManager();
+</script>

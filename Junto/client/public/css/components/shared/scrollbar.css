@@ -1,0 +1,38 @@
+@import url("../../style.css");
+
+.custom-scrollbar,
+.sidebar-scroll-area,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+/* مسار شريط التمرير */
+.custom-scrollbar::-webkit-scrollbar-track,
+*::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: var(--radius-xs);
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb,
+*::-webkit-scrollbar-thumb {
+  background: rgba(var(--color-primary-rgb), 0.6);
+  border-radius: var(--radius-xs);
+  transition: background 0.3s ease;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover,
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--color-primary-rgb), 0.8);
+}
+
+:root[data-theme="dark"] .custom-scrollbar::-webkit-scrollbar-thumb,
+:root[data-theme="dark"] *::-webkit-scrollbar-thumb {
+  background: var(--color-gray-500);
+}
+
+:root[data-theme="dark"] .custom-scrollbar::-webkit-scrollbar-thumb:hover,
+:root[data-theme="dark"] *::-webkit-scrollbar-thumb:hover {
+  background: var(--color-gray-400);
+}

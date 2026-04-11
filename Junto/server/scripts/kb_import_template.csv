@@ -1,0 +1,11 @@
+id,question,answer,context,tags,source,language,external_id,created_at,embedding
+1,"كيف أغير كلمة المرور؟","لتغيير كلمة المرور، انتقل إلى صفحة إعدادات الحساب > تغيير كلمة المرور. أدخل كلمة المرور الحالية ثم الجديدة وأكدها.","إجراءات الحساب","account,security","docs","ar","kb-001","2026-01-20",""
+2,"How do I reset my password?","To reset your password, go to Account Settings > Reset Password. Enter your current password then the new one and confirm.","Account procedures","account,security","docs","en","kb-002","2026-01-20",""
+3,"ما هي ساعات الدعم؟","فريق الدعم متاح من الأحد إلى الخميس من 9 صباحًا حتى 6 مساءً بتوقيت المنطقة.","Support info","support,hours","docs","ar","kb-003","2026-01-20",""
+4,"Where can I find the API docs?","The API documentation is available at /docs/api and includes examples and reference for all endpoints.","Developer resources","api,developer","docs","en","kb-004","2026-01-20",""
+
+# Notes:
+# - Keep the header row exactly as shown. Fields containing commas must be quoted.
+# - Leave the `embedding` column empty if you want the import script to generate embeddings.
+# - `external_id` is optional but helps avoid duplicates when re-importing.
+# - `language` should be a two-letter code (e.g., "ar", "en").

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>تأكيد الحساب</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f6f7fb;
+        color: #222;
+        margin: 0;
+        padding: 20px;
+      }
+      .container {
+        max-width: 700px;
+        margin: 0 auto;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+        overflow: hidden;
+      }
+      .header {
+        background: linear-gradient(135deg, #ea9836, #f0b55a);
+        padding: 18px 20px;
+        color: #fff;
+      }
+      .header h1 {
+        margin: 0;
+        font-size: 18px;
+        text-align: center;
+      }
+      .content {
+        padding: 18px 20px;
+      }
+      .button {
+        display: inline-block;
+        padding: 12px 30px;
+        background: #ea9836;
+        color: white;
+        text-decoration: none;
+        border-radius: 6px;
+        font-weight: bold;
+        font-size: 15px;
+      }
+      .url-box {
+        background: #f8f9fa;
+        padding: 12px;
+        border-radius: 6px;
+        margin: 12px 0;
+        word-break: break-all;
+        font-family: monospace;
+        font-size: 14px;
+        border: 1px solid #eee;
+      }
+      .footer {
+        padding: 12px 20px;
+        background: #fafafa;
+        font-size: 12px;
+        color: #777;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header"><h1>تأكيد الحساب</h1></div>
+      <div class="content">
+        <p>مرحباً،</p>
+        <p>
+          شكراً لتسجيلك في <strong style="color: #ea9836">Junto</strong> —
+          الرجاء النقر على الزر التالي لتأكيد حسابك:
+        </p>
+        <p style="text-align: center">
+          <a href="%CONFIRM_URL%?redirect=/login" class="button"
+            >تأكيد الحساب</a
+          >
+        </p>
+        <p>إذا لم يعمل الزر، انسخ الرابط التالي والصقه في متصفحك:</p>
+        <div class="url-box">%CONFIRM_URL%?redirect=/login</div>
+        <p style="margin-top: 12px">
+          إذا لم تقم بتسجيل حساب، يمكنك تجاهل هذا البريد.
+        </p>
+        <p style="margin-top: 12px">
+          مع التحية،<br />فريق <strong>Junto</strong>
+        </p>
+      </div>
+      <div class="footer">هذا البريد مُرسل تلقائياً من نظام Junto</div>
+    </div>
+  </body>
+</html>

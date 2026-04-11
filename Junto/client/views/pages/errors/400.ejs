@@ -1,0 +1,38 @@
+<html lang="<%= htmlLang || currentLang || 'ar' %>" dir="<%= dir || 'rtl' %>">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>400 - Bad Request</title>
+    <link rel="stylesheet" href="/css/components/errors.css" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="error-code">400</div>
+      <div class="error-message" id="error-text" data-i18n="Bad_Request">
+        You've sent a Bad Request.
+      </div>
+      <div class="placeholder-image">
+        <img
+          style="width: 400px"
+          src="/assets/images/icons/errors/400.png"
+          alt="طلب غير صحيح"
+        />
+      </div>
+      <div class="controls">
+        <a href="/" class="btn theme-toggle" id="theme-toggle">
+          <span id="theme-text" data-i18n="back_to_home"
+            >Back to Home Page</span
+          >
+        </a>
+      </div>
+    </div>
+    <script type="module">
+      import LanguageManager from "../js/i18n/i18n.js";
+      import ThemeManager from "../js/modules/theme.js";
+
+      // Initialize managers
+      const languageManager = new LanguageManager();
+      const themeManager = new ThemeManager();
+    </script>
+  </body>
+</html>
