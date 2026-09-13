@@ -1,0 +1,485 @@
+# ============================================================
+
+# Junto
+
+# Production-ready Git Ignore
+
+# ============================================================
+
+# ============================================================
+
+# ENVIRONMENT & SECRETS
+
+# ============================================================
+
+# All environment files
+
+.env
+.env.*
+!.env.example
+
+# Local environment overrides
+
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Local configuration files
+
+config/local.json
+config/*.local.json
+
+# ============================================================
+
+# NODE.JS / NPM
+
+# ============================================================
+
+# Dependencies
+
+node_modules/
+
+# npm
+
+npm-debug.log*
+npm-error.log*
+
+# Yarn
+
+yarn-debug.log*
+yarn-error.log*
+
+# pnpm
+
+pnpm-debug.log*
+
+# Package manager caches
+
+.npm/
+.yarn/
+.pnpm-store/
+
+# ============================================================
+
+# LOGS
+
+# ============================================================
+
+*.log
+logs/
+
+# Server logs
+
+server/logs/
+
+# Application debug logs
+
+debug/
+*.log.json
+
+# ============================================================
+
+# RUNTIME / TEMPORARY FILES
+
+# ============================================================
+
+tmp/
+temp/
+server/tmp/
+server/temp/
+
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# ============================================================
+
+# USER UPLOADS
+
+# ============================================================
+
+# User-uploaded files
+
+client/public/assets/uploads/*
+server/uploads/
+uploads/
+
+# Keep upload directories in Git
+
+!client/public/assets/uploads/.gitkeep
+!server/uploads/.gitkeep
+!uploads/.gitkeep
+
+# ============================================================
+
+# GENERATED / RUNTIME DATA
+
+# ============================================================
+
+# Locally generated application data
+
+data/
+runtime/
+storage/
+
+# Local generated sessions
+
+sessions/
+
+# Local verification / token stores
+
+.verification/
+verification/
+
+# Generated caches
+
+.cache/
+server/.cache/
+
+# ============================================================
+
+# DATABASE / LOCAL DATABASE FILES
+
+# ============================================================
+
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.db-journal
+
+# Database dumps / backups
+
+*.dump
+*.sql.gz
+*.bak
+
+# Local database directories
+
+database/data/
+db/data/
+
+# ============================================================
+
+# BACKUPS
+
+# ============================================================
+
+backups/
+backup/
+
+# Generated backup archives
+
+*.backup
+*.tar
+*.tar.gz
+*.zip
+
+# ============================================================
+
+# TEST / COVERAGE OUTPUT
+
+# ============================================================
+
+coverage/
+.nyc_output/
+*.lcov
+
+# Test-generated files
+
+test-results/
+playwright-report/
+test-results/
+
+# ============================================================
+
+# BUILD / GENERATED OUTPUT
+
+# ============================================================
+
+dist/
+build/
+out/
+
+# Temporary frontend build output
+
+client/dist/
+client/build/
+
+# Temporary server build output
+
+server/dist/
+server/build/
+
+# ============================================================
+
+# SECURITY / DEPLOYMENT SECRETS
+
+# ============================================================
+
+# Private keys and certificates
+
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+
+# SSH keys
+
+id_rsa
+id_rsa.pub
+id_ed25519
+id_ed25519.pub
+
+# Cloud / deployment credentials
+
+credentials.json
+service-account.json
+service-account-key.json
+
+# Generic secret files
+
+secrets.json
+secret.json
+secrets/
+.local-secrets/
+
+# ============================================================
+
+# PRODUCTION CONFIGURATION
+
+# ============================================================
+
+# IMPORTANT:
+
+# Only ignore these if they contain secrets.
+
+#
+
+# config/production.json
+
+#
+
+# If production.json contains ONLY non-sensitive configuration,
+
+# keep it tracked and manage secrets through environment variables.
+
+# ============================================================
+
+# IDE / EDITORS
+
+# ============================================================
+
+# Visual Studio Code
+
+.vscode/
+
+# Keep shared VS Code project configuration if desired
+
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# JetBrains
+
+.idea/
+*.iml
+
+# Sublime Text
+
+*.sublime-workspace
+*.sublime-project
+
+# Vim
+
+*.swp
+*.swo
+
+# Emacs
+
+*~
+.#*
+
+# ============================================================
+
+# OPERATING SYSTEM FILES
+
+# ============================================================
+
+# macOS
+
+.DS_Store
+.DS_Store?
+._*
+
+# Windows
+
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+desktop.ini
+
+# Linux
+
+.directory
+.Trash-*
+
+# ============================================================
+
+# PERFORMANCE / PROFILING
+
+# ============================================================
+
+*.prof
+*.cpuprofile
+*.heapprofile
+
+# ============================================================
+
+# GENERATED DOCUMENTATION
+
+# ============================================================
+
+*.generated.*
+docs/generated/
+
+# ============================================================
+
+# LOCAL DEVELOPMENT OVERRIDES
+
+# ============================================================
+
+*.local
+*.local.json
+
+# Exception: tracked example configuration
+
+!*.example
+!*.example.*
+!config/default.json
+!config/development.json
+!config/test.json
+
+# ============================================================
+
+# DEPLOYMENT / INFRASTRUCTURE LOCAL STATE
+
+# ============================================================
+
+# Terraform
+
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+
+# Serverless / deployment caches
+
+.serverless/
+.aws-sam/
+
+# Docker local overrides
+
+docker-compose.override.yml
+
+# ============================================================
+
+# GENERATED MEDIA / RECORDINGS
+
+# ============================================================
+
+# Locally generated recordings
+
+recordings/
+recording/
+*.webm
+*.wav
+*.mp3
+*.m4a
+
+# Temporary exported media
+
+exports/
+generated/
+
+# ============================================================
+
+# OS / TOOL METADATA
+
+# ============================================================
+
+*.orig
+*.rej
+*.patch
+EOF
+
+# ============================================================
+
+# Junto-specific safety
+
+# ============================================================
+
+# Never commit local runtime state
+
+client/public/runtime/
+client/public/cache/
+
+# Never commit locally generated user/session data
+
+client/public/data/
+
+# Never commit server-generated files
+
+server/generated/
+server/runtime/
+
+# ============================================================
+# Junto - Large Media / Local Runtime Files
+# ============================================================
+
+# Large demonstration videos
+media/videos/
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+
+# LibreTranslate Argos translation models
+*.argosmodel
+Junto/libretranslate/models/
+
+# Node.js dependencies
+node_modules/
+**/node_modules/
+
+# Local Supabase CLI binary
+Junto/node_modules/supabase/bin/supabase.exe
+
+# Python virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Local environment / secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
