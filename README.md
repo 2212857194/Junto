@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="client/public/assets/images/logo.png" alt="Junto Logo" width="90" />
+  <img src="client/public/assets/images/favicon.ico" alt="Junto Favicon" width="48" height="48" />
 </p>
 
 <h1 align="center">Junto — Real-Time Smart Virtual Collaboration</h1>
@@ -19,11 +19,9 @@
   <img src="https://img.shields.io/badge/EJS-B4CA65?style=for-the-badge&logo=javascript&logoColor=black" />
 </p>
 
-> ⚠️ **A note on the assets in this README:** Diagrams under `media/images/Diagrams/` (methodology, architecture, ERD, use case, activity) were extracted directly from the project's graduation documentation (`media/Documentation.pdf`) and are bundled with this README, so they will render as-is once placed in the repository. Final UI screenshots, Lo-Fi wireframes, the logo, sequence diagrams, and the feature demo videos are referenced by **relative path** using the exact folder/file names from the project's own `media/` and `client/` folders — since this README was generated outside your repository, those files were not directly accessible, so file extensions (assumed `.png` / `.mp4`) should be double-checked once this file is placed alongside the real assets.
-
 ---
 
-## 📑 Table of Contents
+## Table of Contents
 
 1. [About Junto](#-about-junto)
 2. [Why Junto Was Built](#-why-junto-was-built)
@@ -50,15 +48,15 @@
 
 ---
 
-## 📖 About Junto
+## About Junto
 
 **Junto – Real-Time Smart Virtual Collaboration** is a full-stack, web-based virtual collaboration platform designed to support real-time meetings, lectures, and professional/educational interaction. It goes beyond a simple video-conferencing page: Junto is a complete platform that lets users create **workspaces**, manage **instant or persistent meeting rooms**, communicate through **audio, video, and text chat**, share files, manage a shared **calendar**, and run **intelligent, AI-assisted search** — all inside one unified system, in both **Arabic (RTL)** and **English (LTR)**.
 
 The platform was built as a Bachelor of Information Technology graduation research project at the **University of Tripoli**, authored by **Danya Mahmoud Saleh Musbah**, supervised by **Dr. Mohamed E. Gumah Abdulrahman** (Fall 2025).
 
-🎬 **Full feature walkthrough:** [`media/videos/Junto-All-Features.mp4`](media/videos/Junto-All-Features.mp4)
+**Full feature walkthrough:** [`media/videos/Junto-All-Features.mp4`](media/videos/Junto-All-Features.mp4)
 
-## 💡 Why Junto Was Built
+## Why Junto Was Built
 
 Junto was born out of a real, recurring problem rather than a hypothetical one. In Libya, internet connectivity is often unstable — network drops are frequent, and reconnecting can take time. Losing connection mid-lecture commonly means losing the lecture's content entirely, since there is usually no recording, transcript, or auto-generated summary to fall back on. This is made worse by limited access to schools, universities, and workplaces in many areas, combined with poor transportation infrastructure (traffic congestion is heavy even for those with a car, and non-existent public alternatives for those without) — which is precisely why universities, schools, and companies in Libya rely so heavily on online platforms in the first place.
 
@@ -69,23 +67,45 @@ Junto was designed from the ground up to address this gap: a collaboration platf
 - A **layered, modular backend**, where each concern (auth, meetings, workspaces, AI, etc.) is isolated into its own layer/service so the system degrades gracefully and remains maintainable.
 - **AI-powered meeting summarization and live transcription**, so that even if a connection drops or a student misses a live session, the content of the meeting isn't lost.
 
-## 🖥️ Screenshots (Final UI)
+## Screenshots (Final UI)
 
 > Final, high-fidelity interface screenshots (desktop, tablet, and mobile) are stored in `media/images/UI/Final UI/`. Referenced below by their existing file names — add them to the same relative path in your repository for them to render.
 
 <p align="center">
-  <img src="media/images/UI/Final UI/Desktop.png" alt="Junto — Desktop UI" width="32%" />
-  <img src="media/images/UI/Final UI/Tablet.png" alt="Junto — Tablet UI" width="32%" />
-  <img src="media/images/UI/Final UI/Mobile.png" alt="Junto — Mobile UI" width="32%" />
+  <img src="media/images/post 2 , without backgorund.png" alt="Junto — Desktop, Tablet & Mobile Poster" width="80%" />
 </p>
+
+<p align="center">
+  <img src="media/images/UI/Final UI/Mobile.png" alt="Junto — Mobile UI" width="32%" />
+  <img src="media/images/UI/Final UI/Tablet.png" alt="Junto — Tablet UI" width="32%" />
+  <img src="media/images/UI/Final UI/Desktop.png" alt="Junto — Desktop UI" width="32%" />
+</p>
+
+<details>
+<summary><b>More screens</b> (additional desktop views)</summary>
+
+<p align="center">
+  <img src="media/images/UI/Final UI/Desktop 2.png" width="32%" />
+  <img src="media/images/UI/Final UI/Desktop 3.png" width="32%" />
+  <img src="media/images/UI/Final UI/Desktop 4.png" width="32%" />
+  <img src="media/images/UI/Final UI/Desktop 5.png" width="32%" />
+  <img src="media/images/UI/Final UI/Desktop 6.png" width="32%" />
+  <img src="media/images/UI/Final UI/Desktop 7.png" width="32%" />
+  <img src="media/images/UI/Final UI/Desktop 8.png" width="32%" />
+  <img src="media/images/UI/Final UI/Desktop 9.png" width="32%" />
+  <img src="media/images/UI/Final UI/Desktop 10.png" width="32%" />
+  <img src="media/images/UI/Final UI/Desktop 11.png" width="32%" />
+</p>
+
+</details>
 
 The full set of final interface screens (home, dashboard, authentication, meeting rooms, workspaces, admin panel, error pages, and more) is available as a gallery under `media/images/UI/Final UI/`.
 
-## ✨ Key Features
+## Key Features
 
 Junto's functionality was formally derived from a full requirements-engineering pass (102 functional requirements, structured per **IEEE Std 830-1998** for Software Requirements Specifications). The major functional areas are summarized below, each with a link to its recorded feature walkthrough.
 
-### 🔐 Authentication & Account Management
+### Authentication & Account Management
 
 - Registration with full name, email, and password, with real-time validation (disposable-email detection, password strength, duplicate-email checks).
 - Mandatory acceptance of Terms of Use and Privacy Policy before account creation.
@@ -95,9 +115,9 @@ Junto's functionality was formally derived from a full requirements-engineering 
 - Password recovery and reset via secure, time-limited tokens.
 - Logout from the current device or from all active sessions/devices.
 
-🎬 [`media/videos/Authentication-System.mp4`](media/videos/Authentication-System.mp4)
+[`media/videos/Authentication-System.mp4`](media/videos/Authentication-System.mp4)
 
-### 👤 Profile & Settings
+### Profile & Settings
 
 - Auto-generated profile on registration; view/update personal information.
 - Interface language toggle (Arabic / English) and theme toggle (light / dark).
@@ -105,9 +125,9 @@ Junto's functionality was formally derived from a full requirements-engineering 
 - Management of active linked devices.
 - Permanent account deletion with confirmation.
 
-🎬 [`media/videos/Profile-Management-System.mp4`](media/videos/Profile-Management-System.mp4) · [`media/videos/Language-and-Theme-System.mp4`](media/videos/Language-and-Theme-System.mp4)
+[`media/videos/Profile-Management-System.mp4`](media/videos/Profile-Management-System.mp4) · [`media/videos/Language-and-Theme-System.mp4`](media/videos/Language-and-Theme-System.mp4)
 
-### 🗂️ Workspaces
+### Workspaces
 
 - Create workspaces with configurable settings; join existing workspaces via a join code.
 - Workspaces categorized as "owned" vs. "joined."
@@ -117,9 +137,9 @@ Junto's functionality was formally derived from a full requirements-engineering 
 - File upload, listing, opening, downloading, replacing, and permission-based deletion within a workspace.
 - Workspace deletion protected by a double-confirmation mechanism.
 
-🎬 [`media/videos/Workspace-System.mp4`](media/videos/Workspace-System.mp4) · [`media/videos/File-Management-System.mp4`](media/videos/File-Management-System.mp4)
+[`media/videos/Workspace-System.mp4`](media/videos/Workspace-System.mp4) · [`media/videos/File-Management-System.mp4`](media/videos/File-Management-System.mp4)
 
-### 📅 Calendar
+### Calendar
 
 - Create, edit, and delete events, including recurring events.
 - Link events directly to meeting/lecture rooms.
@@ -127,9 +147,9 @@ Junto's functionality was formally derived from a full requirements-engineering 
 - Day / week / month views, with reminders/notifications for upcoming events.
 - Dedicated workspace calendars synchronized across members.
 
-🎬 [`media/videos/calendar system.mp4`](media/videos/calendar%20system.mp4)
+[`media/videos/calendar system.mp4`](media/videos/calendar%20system.mp4)
 
-### 💬 Chat
+### Chat
 
 - Direct (1:1) messaging and workspace-level group chat.
 - Real-time delivery via Socket.io, with message replies, edits, deletion, and pinning.
@@ -137,9 +157,9 @@ Junto's functionality was formally derived from a full requirements-engineering 
 - Typing indicators and read receipts.
 - In-chat file sharing.
 
-🎬 [`media/videos/Chat-System.mp4`](media/videos/Chat-System.mp4)
+[`media/videos/Chat-System.mp4`](media/videos/Chat-System.mp4)
 
-### 🎥 Meeting / Lecture Rooms
+### Meeting / Lecture Rooms
 
 - Instant or scheduled rooms, with a **pre-join device-check screen** (camera/mic test) before entry.
 - Unique room links/IDs for controlled, private access.
@@ -155,22 +175,22 @@ Junto's functionality was formally derived from a full requirements-engineering 
 - In-room screen sharing, text chat, and collaborative note-taking with real-time sync and persistence.
 - Whiteboard content persistence, hand-raise, and emoji reactions.
 
-🎬 [`media/videos/Rooms-System-and-AI-Real-Time-Features.mp4`](media/videos/Rooms-System-and-AI-Real-Time-Features.mp4)
+[`media/videos/Rooms-System-and-AI-Real-Time-Features.mp4`](media/videos/Rooms-System-and-AI-Real-Time-Features.mp4)
 
-### 🔎 Search & AI Chatbot
+### Search & AI Chatbot
 
 - Platform-wide search across all system resources.
 - Fuzzy/"smart" search with typo tolerance.
 - Persistent, manageable search history (delete one entry or clear all).
 - Bilingual (Arabic/English) **AI chatbot** with conversation history for answering user questions.
 
-🎬 [`media/videos/Search-System.mp4`](media/videos/Search-System.mp4) · [`media/videos/chatbot.mp4`](media/videos/chatbot.mp4)
+[`media/videos/Search-System.mp4`](media/videos/Search-System.mp4) · [`media/videos/chatbot.mp4`](media/videos/chatbot.mp4)
 
-### 🏠 Personal Room
+### Personal Room
 
 - A private, always-available personal meeting room accessible after authentication, with account-linked content management.
 
-### 🛡️ Admin Dashboard
+### Admin Dashboard
 
 - User management and role editing.
 - Live monitoring of active rooms, with the ability to force-end a room.
@@ -179,9 +199,9 @@ Junto's functionality was formally derived from a full requirements-engineering 
 - Full activity/audit log.
 - System settings and role/permission management.
 
-🎬 [`media/videos/Admin Dashboard.mp4`](media/videos/Admin%20Dashboard.mp4)
+[`media/videos/Admin Dashboard.mp4`](media/videos/Admin%20Dashboard.mp4)
 
-## 🧠 AI & Real-Time Intelligence
+## AI & Real-Time Intelligence
 
 Junto integrates a hybrid stack of cloud and local AI/NLP services, chosen specifically to balance capability, cost, latency, and Libya's bandwidth constraints:
 
@@ -193,7 +213,7 @@ Junto integrates a hybrid stack of cloud and local AI/NLP services, chosen speci
 | Text-to-speech                                 | **Google Cloud Text-to-Speech REST API** (e.g., `ar-XA-Standard-A` voice), with audio cached in **Tebi Storage**                                           | Natural-sounding speech output while avoiding repeated processing of identical text                                           |
 | Local NLP / tokenization                       | **`natural`** (Node.js NLP library), used inside `TranscriptionService.js`                                                                                 | Instant keyword/tokenization without round-tripping every word to the cloud, preserving real-time performance                 |
 
-## 🏗️ System Architecture
+## System Architecture
 
 Junto follows a **Client–Server architecture** with a clear separation between the user-facing interface and the backend, and an **advanced layered architecture** on the server side to separate concerns, reduce coupling, and support long-term maintainability and scalability.
 
@@ -231,7 +251,7 @@ Below is each layer on its own, as documented in the system design chapter:
 
 This layered separation means each layer — presentation, application logic, real-time transport, AI services, data, and storage — can be modified, scaled, or replaced with minimal impact on the others.
 
-## 🧰 Tech Stack
+## Tech Stack
 
 Logos are shown where a standard icon exists; smaller utility libraries are listed as plain text.
 
@@ -250,7 +270,7 @@ Logos are shown where a standard icon exists; smaller utility libraries are list
 | **Dev Tooling**             | ![VS Code](https://img.shields.io/badge/-VS_Code-007ACC?logo=visualstudiocode&logoColor=white) ![Git](https://img.shields.io/badge/-Git-F05032?logo=git&logoColor=white) ![GitHub](https://img.shields.io/badge/-GitHub-181717?logo=github&logoColor=white) ![Nodemon](https://img.shields.io/badge/-Nodemon-76D04B?logo=nodemon&logoColor=white)                                                                                   |
 | **Methodology**             | Modified Waterfall (with selective Agile practices) — see [Development Methodology](#-development-methodology)                                                                                                                                                                                                                                                                                                                      |
 
-## 📁 Repository Structure
+## Repository Structure
 
 ```
 Junto/
@@ -308,7 +328,7 @@ Junto/
 └── README.md
 ```
 
-## 🖼️ Design & Analysis Diagrams
+## Design & Analysis Diagrams
 
 Supporting design and analysis artifacts are included under `media/`. The wireframes, ERD, use case, and activity diagrams below were produced during the system analysis and design phases documented in `media/Documentation.pdf`.
 
@@ -323,12 +343,19 @@ Supporting design and analysis artifacts are included under `media/`. The wirefr
   <img src="media/images/UI/Lofi wireframes/Screenshot 2026-02-04 152751.png" width="24%" />
 </p>
 
+<p align="center">
+  <img src="media/images/UI/Lofi wireframes/Screenshot 2026-02-04 152536.png" width="24%" />
+  <img src="media/images/UI/Lofi wireframes/Screenshot 2026-02-04 152551.png" width="24%" />
+  <img src="media/images/UI/Lofi wireframes/Screenshot 2026-02-04 153030.png" width="24%" />
+  <img src="media/images/UI/Lofi wireframes/Screenshot 2026-02-04 153003.png" width="24%" />
+</p>
+
 ### Database Design (ERD)
 
 The full, system-wide Entity–Relationship Diagram (all entities and relationships in one model, rather than one diagram per module):
 
 <p align="center">
-  <img src="media/images/Diagrams/erd/erd-overview.png" alt="Junto — System-wide ERD" width="95%" />
+  <img src="media/images/Diagrams/erd/ERD.jpg" alt="Junto — System-wide ERD" width="95%" />
 </p>
 
 ### Use Case Diagram
@@ -336,8 +363,27 @@ The full, system-wide Entity–Relationship Diagram (all entities and relationsh
 The comprehensive use case diagram, covering every actor (Workspace Administrator, Workspace Member, Registered User, Guest User, Meeting Host, Meeting Participant, System Administrator) and their interactions with the system, including external actors (Google Calendar, External Notification Service):
 
 <p align="center">
-  <img src="media/images/Diagrams/use cases/use-case-overview.png" alt="Junto — Comprehensive Use Case Diagram" width="80%" />
+  <img src="media/images/Diagrams/use cases/use-case-overview.jpg" alt="Junto — Comprehensive Use Case Diagram" width="80%" />
 </p>
+
+The overview above groups every use case into packages per functional area. The detailed use case diagram for each individual package:
+
+<details>
+<summary><b>Click to expand all 9 per-feature use case diagrams</b></summary>
+
+| Diagram                                                            | Package                 |
+| ------------------------------------------------------------------ | ----------------------- |
+| ![](media/images/Diagrams/use%20cases/auth-system.jpg)             | Authentication System   |
+| ![](media/images/Diagrams/use%20cases/profile.jpg)                 | Profile                 |
+| ![](media/images/Diagrams/use%20cases/workspace.jpg)               | Workspace               |
+| ![](media/images/Diagrams/use%20cases/workspace-calendar.jpg)      | Workspace Calendar      |
+| ![](media/images/Diagrams/use%20cases/personal-calendar.jpg)       | Personal Calendar       |
+| ![](media/images/Diagrams/use%20cases/real-time-chat.jpg)          | Real-Time Chat          |
+| ![](media/images/Diagrams/use%20cases/rooms.jpg)                   | Meeting / Lecture Rooms |
+| ![](media/images/Diagrams/use%20cases/search and chatbot.jpg)      | Search & Chatbot        |
+| ![](media/images/Diagrams/use%20cases/admin-system-management.jpg) | Admin System Management |
+
+</details>
 
 ### Activity Diagrams
 
@@ -371,9 +417,32 @@ The comprehensive use case diagram, covering every actor (Workspace Administrato
 
 ### Sequence Diagrams
 
-> Sequence diagrams are stored in `media/images/Diagrams/sequence diagram/` in the project folder. These were not part of the extracted documentation text, so they are referenced here by relative path only — the gallery will populate once this README sits in the actual project folder alongside those files.
+<details>
+<summary><b>Click to expand all 17 sequence diagrams</b></summary>
 
-## 🎥 Feature Walkthrough Videos
+| Diagram                                                                              | Flow                        |
+| ------------------------------------------------------------------------------------ | --------------------------- |
+| ![](media/images/Diagrams/sequence%20diagram/sign%20up.png)                          | Sign Up                     |
+| ![](media/images/Diagrams/sequence%20diagram/local%20login.png)                      | Local Login                 |
+| ![](media/images/Diagrams/sequence%20diagram/OAuth%20login.png)                      | OAuth Login                 |
+| ![](media/images/Diagrams/sequence%20diagram/password%20reset.png)                   | Password Reset              |
+| ![](media/images/Diagrams/sequence%20diagram/create%20and%20manage%20workspace.png)  | Create & Manage Workspace   |
+| ![](media/images/Diagrams/sequence%20diagram/member%20workspace%20management.png)    | Workspace Member Management |
+| ![](media/images/Diagrams/sequence%20diagram/file%20management.png)                  | File Management             |
+| ![](media/images/Diagrams/sequence%20diagram/calendar.png)                           | Calendar                    |
+| ![](media/images/Diagrams/sequence%20diagram/real-time%20chat.png)                   | Real-Time Chat              |
+| ![](media/images/Diagrams/sequence%20diagram/join%20and%20pre-set%20flow%20room.png) | Join & Pre-Set Room Flow    |
+| ![](media/images/Diagrams/sequence%20diagram/room%20management.png)                  | Room Management             |
+| ![](media/images/Diagrams/sequence%20diagram/In-room%20interaction.png)              | In-Room Interaction         |
+| ![](media/images/Diagrams/sequence%20diagram/AI%20integration.png)                   | AI Integration              |
+| ![](media/images/Diagrams/sequence%20diagram/search.png)                             | Search                      |
+| ![](media/images/Diagrams/sequence%20diagram/chatbot.png)                            | Chatbot                     |
+| ![](media/images/Diagrams/sequence%20diagram/personal%20room%20flow.png)             | Personal Room Flow          |
+| ![](media/images/Diagrams/sequence%20diagram/statistic.png)                          | Statistics                  |
+
+</details>
+
+## Feature Walkthrough Videos
 
 Recorded demo videos are organized under `media/videos/` (also linked individually under each feature above):
 
@@ -393,12 +462,12 @@ Recorded demo videos are organized under `media/videos/` (also linked individual
 | `chatbot.mp4`                                | AI chatbot                                           |
 | `Admin Dashboard.mp4`                        | Admin dashboard                                      |
 
-## 🔧 Development Methodology
+## Development Methodology
 
 Junto was developed using a **Modified Waterfall model**, selectively combined with Agile principles — a hybrid approach chosen to balance strict phase-based organization with the flexibility needed for a resource-constrained, individually developed project. Development proceeded through clearly defined phases: requirements analysis → system design → implementation → testing → refinement, with the ability to revisit earlier phases as needed, and iterative, modular development of critical components.
 
 <p align="center">
-  <img src="media/images/Diagrams/methodology/methodology-waterfall.png" alt="Modified Waterfall methodology used in Junto" width="55%" />
+  <img src="media/images/waterfall.png" alt="Modified Waterfall methodology used in Junto" width="55%" />
 </p>
 
 **Project timeline (Fall 2025 – Winter 2026):**
@@ -420,7 +489,7 @@ Junto was developed using a **Modified Waterfall model**, selectively combined w
 | Comprehensive Testing (Integration & Performance)                | 1 week   | Jan 7, 2026  | Jan 13, 2026 |
 | Final Release & Documentation                                    | 1 week   | Jan 14, 2026 | Jan 20, 2026 |
 
-## 🧪 Testing Strategy
+## Testing Strategy
 
 Quality was verified using a multi-level testing strategy, as documented in the project's Testing and Results chapter:
 
@@ -428,7 +497,7 @@ Quality was verified using a multi-level testing strategy, as documented in the 
 - **Black-Box Testing** — functional behavior validated against requirements without inspecting internal implementation.
 - **Integration Testing** — verifying correct interaction between system components/services (backend services, repositories, and cross-module communication).
 
-## 🚀 Getting Started
+## Getting Started
 
 > ⚠️ **Note on accuracy:** The exact environment variable names, npm scripts, and database migration commands are defined in `server/.env.example` and `server/package.json`, which were not included in the source documentation used to write this README. The steps below describe the general setup flow — please verify exact commands/variable names against those files before running the project.
 
@@ -464,7 +533,7 @@ npm run dev   # or: node server.js — check package.json for the exact script n
 
 The application will then be available at the local address/port configured in your environment file.
 
-## 🌍 Localization (i18n)
+## Localization (i18n)
 
 Junto was designed with full bilingual support from the ground up, not as an afterthought:
 
@@ -472,24 +541,24 @@ Junto was designed with full bilingual support from the ground up, not as an aft
 - Client-side i18n via `client/public/js/i18n/` (`i18n.js`, `ar.json`, `en.json`) and server-side localization via `server/locales/` (`ar.json`, `en.json`).
 - Native RTL support in the presentation layer (no external RTL polyfills required).
 
-## 🏷️ Naming Rationale
+## Naming Rationale
 
 - **"Junto"** is a Spanish word meaning _"together"_ / _"as one"_, reflecting the platform's core theme of collaboration and collective interaction.
 - The name is short (5 letters) and easy to pronounce in both Arabic and English.
 - It is also used as a backronym: **J**oin **U**s **N**ow, **T**alk **O**nline.
 
-## 👤 Author & Supervision
+## Author & Supervision
 
 - **Author:** Danya Mahmoud Saleh Musbah — Bachelor of Information Technology, University of Tripoli
 - **Supervisor:** Dr. Mohamed E. Gumah Abdulrahman
 - **Department:** Software Engineering Department, Faculty of Information Technology
 - **Term:** Fall 2025
 
-## 📄 License
+## License
 
 This project is licensed under the **MIT License** — see the [`LICENSE`](LICENSE) file for the full text. In short, you're free to use, copy, modify, merge, publish, and distribute this software, provided the original copyright notice is retained.
 
-> ℹ️ MIT was chosen as a permissive default since no license was specified in the original project documentation. Feel free to replace it with a different license if you'd prefer different terms before publishing.
+> ℹ MIT was chosen as a permissive default since no license was specified in the original project documentation. Feel free to replace it with a different license if you'd prefer different terms before publishing.
 
 ---
 
