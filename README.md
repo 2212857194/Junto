@@ -54,7 +54,7 @@
 
 The platform was built as a Bachelor of Information Technology graduation research project at the **University of Tripoli**, authored by **Danya Mahmoud Saleh Musbah**, supervised by **Dr. Mohamed E. Gumah Abdulrahman** (Fall 2025).
 
-**Full feature walkthrough:** [`media/videos/Junto-All-Features.mp4`](media/videos/Junto-All-Features.mp4)
+**Full feature walkthrough:**  [Watch the Demo Video](https://youtu.be/K1SkB1EjjYQ?si=Ex0uzjx7cXZhrJD6)
 
 ## Why Junto Was Built
 
@@ -115,7 +115,7 @@ Junto's functionality was formally derived from a full requirements-engineering 
 - Password recovery and reset via secure, time-limited tokens.
 - Logout from the current device or from all active sessions/devices.
 
-[`media/videos/Authentication-System.mp4`](media/videos/Authentication-System.mp4)
+[Watch the Demo Video](https://youtu.be/uzW5L4riirg?si=2-f6tdMXYlypgj6t)
 
 ### Profile & Settings
 
@@ -125,7 +125,7 @@ Junto's functionality was formally derived from a full requirements-engineering 
 - Management of active linked devices.
 - Permanent account deletion with confirmation.
 
-[`media/videos/Profile-Management-System.mp4`](media/videos/Profile-Management-System.mp4) · [`media/videos/Language-and-Theme-System.mp4`](media/videos/Language-and-Theme-System.mp4)
+[Watch the Profile Demo Video](https://youtu.be/LGvfG9ube0E?si=ghgCY868n6mxHGSk) · [Watch the Settings Demo Video](https://youtu.be/uQ4dFaXRRqM?si=pGnMgmLUDRWCKywC)
 
 ### Workspaces
 
@@ -137,7 +137,7 @@ Junto's functionality was formally derived from a full requirements-engineering 
 - File upload, listing, opening, downloading, replacing, and permission-based deletion within a workspace.
 - Workspace deletion protected by a double-confirmation mechanism.
 
-[`media/videos/Workspace-System.mp4`](media/videos/Workspace-System.mp4) · [`media/videos/File-Management-System.mp4`](media/videos/File-Management-System.mp4)
+[Watch the Workspace Demo Video](https://youtu.be/8H4kD_NhQmI?si=yFTQAWFWkO7_2OEC) · [Watch the File Management Demo Video](https://youtu.be/7eZV960aclw?si=NrAVAy6cOIhiTjQO)
 
 ### Calendar
 
@@ -147,7 +147,7 @@ Junto's functionality was formally derived from a full requirements-engineering 
 - Day / week / month views, with reminders/notifications for upcoming events.
 - Dedicated workspace calendars synchronized across members.
 
-[`media/videos/calendar system.mp4`](media/videos/calendar%20system.mp4)
+[Watch the Demo Video](https://youtu.be/jBMtO6VKPao?si=sKHksywXeDlRY_fu)
 
 ### Chat
 
@@ -157,7 +157,7 @@ Junto's functionality was formally derived from a full requirements-engineering 
 - Typing indicators and read receipts.
 - In-chat file sharing.
 
-[`media/videos/Chat-System.mp4`](media/videos/Chat-System.mp4)
+[Watch the Demo Video](https://youtu.be/Sv9izvv94YI?si=PPW0QinNvOp8flfF)
 
 ### Meeting / Lecture Rooms
 
@@ -175,7 +175,7 @@ Junto's functionality was formally derived from a full requirements-engineering 
 - In-room screen sharing, text chat, and collaborative note-taking with real-time sync and persistence.
 - Whiteboard content persistence, hand-raise, and emoji reactions.
 
-[`media/videos/Rooms-System-and-AI-Real-Time-Features.mp4`](media/videos/Rooms-System-and-AI-Real-Time-Features.mp4)
+[Watch the Demo Video](https://youtu.be/4Iz3bvGi2Y8?si=qOCAelq2qUaE8Mg6)
 
 ### Search & AI Chatbot
 
@@ -184,7 +184,7 @@ Junto's functionality was formally derived from a full requirements-engineering 
 - Persistent, manageable search history (delete one entry or clear all).
 - Bilingual (Arabic/English) **AI chatbot** with conversation history for answering user questions.
 
-[`media/videos/Search-System.mp4`](media/videos/Search-System.mp4) · [`media/videos/chatbot.mp4`](media/videos/chatbot.mp4)
+[Watch the Search Demo Video](https://youtu.be/J05CVCrMu88?si=YITcQ9Uw6VE5PKC2) · [Watch the Chatbot Demo Video](https://youtu.be/01NT4S8Xd9s?si=YtW42hxZRSfYH5hK)
 
 ### Personal Room
 
@@ -199,7 +199,7 @@ Junto's functionality was formally derived from a full requirements-engineering 
 - Full activity/audit log.
 - System settings and role/permission management.
 
-[`media/videos/Admin Dashboard.mp4`](media/videos/Admin%20Dashboard.mp4)
+[Watch the Demo Video](https://youtu.be/iUWdVZcYgoM?si=dfhh_ronMxDcJNIm)
 
 ## AI & Real-Time Intelligence
 
