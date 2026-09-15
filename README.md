@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Junto/client/public/assets/images/logo.v.png" alt="Junto Favicon" width="48" height="48" />
+  <img src="Junto/client/public/assets/images/logo.v.png" alt="Junto Favicon" width="100" height="100" />
 </p>
 
 <h1 align="center">Junto — Real-Time Smart Virtual Collaboration</h1>
