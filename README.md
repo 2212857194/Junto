@@ -72,7 +72,7 @@ Junto was designed from the ground up to address this gap: a collaboration platf
 > Final, high-fidelity interface screenshots (desktop, tablet, and mobile) are stored in `media/images/UI/Final UI/`. Referenced below by their existing file names — add them to the same relative path in your repository for them to render.
 
 <p align="center">
-  <img src="media/images/post 2 , without backgorund.png" alt="Junto — Desktop, Tablet & Mobile Poster" width="80%" />
+  <img src="media/images/post 2 , without backgorund.png" alt="Junto — Desktop, Tablet & Mobile Poster" width="60%" />
 </p>
 
 <p align="center">
@@ -363,7 +363,7 @@ The full, system-wide Entity–Relationship Diagram (all entities and relationsh
 The comprehensive use case diagram, covering every actor (Workspace Administrator, Workspace Member, Registered User, Guest User, Meeting Host, Meeting Participant, System Administrator) and their interactions with the system, including external actors (Google Calendar, External Notification Service):
 
 <p align="center">
-  <img src="media/images/Diagrams/use cases/use-case-overview.jpg" alt="Junto — Comprehensive Use Case Diagram" width="80%" />
+  <img src="media/images/Diagrams/use cases/use-case-overview.jpg" alt="Junto — Comprehensive Use Case Diagram" width="60%" />
 </p>
 
 The overview above groups every use case into packages per functional area. The detailed use case diagram for each individual package:
